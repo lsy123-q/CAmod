@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -18,6 +18,12 @@ namespace CAmod
 		public override void HandlePacket(System.IO.BinaryReader reader, int whoAmI)
 		{
 			byte messageType = reader.ReadByte();
+            if (messageType == UnlimitedPlayer.StatePacket) { UnlimitedPlayer.Receive(reader, whoAmI); return; }
+            if (messageType == global::CAmod.Globals.PyromancerBrandGlobalNPC.ClearOwnerPacket)
+            {
+                global::CAmod.Globals.PyromancerBrandGlobalNPC.HandleClearOwnerPacket(reader, whoAmI);
+                return;
+            }
             if (messageType == global::CAmod.NPCs.LauncherPhantomDragonHead.ContactPacket)
             {
                 global::CAmod.NPCs.LauncherPhantomDragonHead.HandleContactPacket(reader, whoAmI);

@@ -1,4 +1,4 @@
-﻿using Terraria;
+using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 using CAmod.Players;
@@ -8,6 +8,7 @@ using System;
 using CAmod.Systems;
 namespace CAmod.Items
 {
+    [Autoload(false)]
     public class GlassCannon : ModItem
     {
         public override void SetStaticDefaults()
@@ -34,17 +35,7 @@ namespace CAmod.Items
             int stage = LeafWardSystem.GetStage();
 
 
-            float normalized = stage / 40f;
-            // 성장 단계를 0~1로 정규화한다
-
-            float priceGold = normalized * normalized * 40f;
-            // 정규화값을 제곱 후 40골드를 곱한다
-
-            int priceCopper = (int)(priceGold * 10000f);
-
-
-            int copper = priceCopper;
-            Item.value = Item.sellPrice(copper: priceCopper);
+            Item.value = global::CAmod.Globals.ArcaneAccessoryPricing.GetValue();
 
             // 최종 판매가를 설정한다
         }
@@ -78,17 +69,7 @@ namespace CAmod.Items
             int stage = LeafWardSystem.GetStage(); 
 
 
-            float normalized = stage / 40f;
-            // 성장 단계를 0~1로 정규화한다
-
-            float priceGold = normalized * normalized * 40f;
-            // 정규화값을 제곱 후 40골드를 곱한다
-
-            int priceCopper = (int)(priceGold * 10000f);
-
-
-            int copper = priceCopper;
-            Item.value = Item.sellPrice(copper: priceCopper);
+            Item.value = global::CAmod.Globals.ArcaneAccessoryPricing.GetValue();
 
         }
 
@@ -100,17 +81,7 @@ namespace CAmod.Items
             int stage = LeafWardSystem.GetStage(); 
 
 
-            float normalized = stage / 40f;
-            // 성장 단계를 0~1로 정규화한다
-
-            float priceGold = normalized * normalized * 40f;
-            // 정규화값을 제곱 후 40골드를 곱한다
-
-            int priceCopper = (int)(priceGold * 10000f);
-
-
-            int copper = priceCopper;
-            Item.value = Item.sellPrice(copper: priceCopper);
+            Item.value = global::CAmod.Globals.ArcaneAccessoryPricing.GetValue();
         }
         public override bool PreDrawTooltipLine(DrawableTooltipLine line, ref int yOffset)
         {

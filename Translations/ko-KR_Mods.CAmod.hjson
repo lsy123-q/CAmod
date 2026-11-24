@@ -1,0 +1,369 @@
+﻿{
+  "Items": {
+    "SpellScorchBrimstone": {
+      "DisplayName": "주문작열 : 유황불꽃",
+      "Tooltip": "마법 피해 15%, 마법 치명타 확률 5%p 증가\n마법 투사체 적중 시 유황 불꽃을 5초간 부여합니다.\n주문작열 시리즈의 능력치 보너스는 중첩되지 않습니다."
+    },
+    "SpellScorchHoly": {
+      "DisplayName": "주문작열 : 신성한 불꽃",
+      "Tooltip": "마법 피해 15%, 마법 치명타 확률 5%p 증가\n마법 투사체 적중 시 신성한 불꽃을 5초간 부여합니다.\n주문작열 시리즈의 능력치 보너스는 중첩되지 않습니다."
+    },
+    "SpellScorchGodSlayer": {
+      "DisplayName": "주문작열 : 신살자의 불길",
+      "Tooltip": "마법 피해 15%, 마법 치명타 확률 5%p 증가\n마법 투사체 적중 시 신살자의 불길을 5초간 부여합니다.\n주문작열 시리즈의 능력치 보너스는 중첩되지 않습니다."
+    },
+    "SpellScorchDragonfire": {
+      "DisplayName": "주문작열 : 드래곤 파이어",
+      "Tooltip": "마법 피해 15%, 마법 치명타 확률 5%p 증가\n마법 투사체 적중 시 드래곤 파이어를 5초간 부여합니다.\n주문작열 시리즈의 능력치 보너스는 중첩되지 않습니다."
+    },
+    "PhantomDragonLauncher": {
+      "DisplayName": "무제한",
+      "Tooltip": "최대 마나 50, 마법 피해 15%, 마법 치명타 확률 5%p 증가\n기존 아드레날린을 무제한으로 대체합니다.\n보스전 중 30초간 피해를 받지 않으면 충전되며, 아드레날린 단축키로 발동합니다.\n기본 지속시간 60초, 아드레날린 강화 아이템마다 10초 증가합니다. (최대 90초)\n발동 중 마나를 소모하지 않으며, 마법 공격 적중 시 성장에 비례한 확률로 추가타가 발생합니다.\n추가타 확률은 기본 초당 약 1.0714%p 증가하며, 강화 아이템마다 성장 속도가 15%씩 증가합니다.\n추가타는 원본 피해의 100%이며, 확률 100% 초과분은 추가타 피해량을 증가시킵니다.\n대상의 피해 감소와 본타에서 차감하지 못한 잔여 방어력이 적용됩니다.\n피격 시 10초간 성장이 중단되며, 이미 얻은 성장치는 유지됩니다.\n재피격 시 성장 중단 시간이 갱신되며, 중단 중에도 남은 지속시간은 감소합니다.\n드레이돈의 심장과 함께 착용할 수 없습니다.\n착용 해제 시 발동 효과와 충전이 초기화됩니다."
+    },
+    "HiveLauncher": {
+      "DisplayName": "벌집 발사기",
+      "Tooltip": "5초마다 벌통 1개 충전, 최대 5개 저장\n마법 공격 적중 시 벌통 NPC를 연속 발사\n벌통이 충돌하거나 요격되면 소형 벌 NPC 10마리 방출\n소형 벌은 각각 25의 기본 피해를 주며 적 투사체에 요격당할 수 있음\n지속 적중 기준 기본 DPS 50 (방어력, 요격 및 빗나감 미포함)"
+    },
+    "TentacleLauncher": {
+      "DisplayName": "촉수 발사기",
+      "Tooltip": "5초마다 촉수 1개 충전, 최대 5개 저장\n마법 공격 적중 시 플랜테라 촉수 NPC를 연속 발사\n충돌 피해량 625, 적 투사체에 요격당할 수 있음\n지속 적중 기준 기본 DPS 125 (방어력, 요격 및 빗나감 미포함)"
+    },
+    "SharkLauncher": {
+      "DisplayName": "상어 발사기",
+      "Tooltip": "5초마다 상어 1마리 충전, 최대 5마리 저장\n마법 공격 적중 시 듀크 피쉬론의 상어 NPC를 연속 발사\n충돌 피해량 1,250, 적 투사체에 요격당할 수 있음\n지속 적중 기준 기본 DPS 250 (방어력, 요격 및 빗나감 미포함)"
+    },
+    "MageCharm": {
+      "DisplayName": "마법사의 부적",
+      "Tooltip": ""
+    },
+    "DimGate": {
+      "DisplayName": "디멘션 게이트",
+      "Tooltip": ""
+    },
+    "DimensionGate": {
+      "DisplayName": "디멘션 게이트",
+      "Tooltip": "마법 피해 15%, 마법 치명타 확률 5%p, 이동 속도 15% 증가\n마법 투사체 적중 시 신살자의 불길을 3초간 부여합니다.\n[KEY] 키를 누르면 5초간 다른 차원으로 이동하여 모든 공격에 면역이 됩니다.\n다른 차원에서는 공격하거나 돌진할 수 없습니다.\n[KEY] 키를 다시 누르면 일찍 돌아올 수 있습니다.\n돌아오면 사방으로 신살자 다트 8개를 발사하며 각각 750의 피해를 줍니다.\n재사용 대기시간 25초, 마나 500 소모"
+    },
+    "FlameEcho": {
+      "Tooltip": "적 사이를 전이하는 신성한 광선을 생성합니다.",
+      "DisplayName": "화염의 메아리"
+    },
+    "BloodMage": {
+      "DisplayName": "포르피리아",
+      "Tooltip": "최대 체력 25% 증가\n잃은 체력에 비례하여 마법 치명타 피해량이 최대 20%, 마법 치명타 확률이 최대 10%p 증가합니다.\n모든 회복을 마법 투사체 적중으로만 발동하는 고유 에너지 흡수 효과로 대체합니다.\n효율은 체력 재생과 잃은 체력에 비례하며, 달의 이빨 디버프를 무시합니다."
+    },
+    "BrimstoneBombTerror": {
+      "DisplayName": "유황 폭탄의 공포",
+      "Tooltip": "\n\n"
+    },
+    "GlassCannon": {
+      "DisplayName": "유리대포",
+      "Tooltip": "기본 최대 체력의 25%만큼 최대 체력 감소\n방어력 25% 감소\n체력 회복 포션과 체력 재생 효과 25% 감소\n이동 관련 능력치 25% 증가\n마법 피해 25%, 마법 치명타 확률 12.5%p 증가\n마법 공격이 방어력 25를 무시합니다.\n마법 공격 적중 시 25% 확률로 추가 타격을 가합니다."
+    },
+    "ArcaneAugmenter": {
+      "Tooltip": "",
+      "DisplayName": "비전 증폭기"
+    },
+    "AncientEmblem": {
+      "DisplayName": "고대의 휘장",
+      "Tooltip": "고대 마법의 잔재\n비전 장신구 제작 재료"
+    },
+    "MonsterController": {
+      "DisplayName": "몬스터 조종기",
+      "Tooltip": ""
+    },
+    "SpeedFreak": {
+      "DisplayName": "속도광",
+      "Tooltip": ""
+    },
+    "LeafShield": {
+      "Tooltip": "",
+      "DisplayName": "첫번째 드라이어드의 축복"
+    },
+    "OmegaManaPotion": {
+      "DisplayName": "오메가 마나 포션",
+      "Tooltip": ""
+    },
+    "BlazingRevenant": {
+      "Tooltip": "적을 집요하게 추적하는 분노한 오릭 화염구를 발사합니다.\n잃은 체력에 비례하여 공격 속도가 폭발적으로 증가합니다.",
+      "DisplayName": "불타는 레버넌트"
+    },
+    "DivineRetribution": {
+      "DisplayName": "신의 응징",
+      "Tooltip": ""
+    },
+    "BloodGodHeart": {
+      "DisplayName": "선혈신의 심장",
+      "Tooltip": "마법 피해 10%, 최대 체력 25% 증가\n치명적인 피해를 받으면 강화된 선혈불 영혼 16개를 방출하고 체력 10으로 생존합니다.\n재사용 대기시간은 60초이며, 대기 중 초당 체력 재생이 2 증가합니다."
+    },
+    "AsteroidStaff": {
+      "DisplayName": "소행성 지팡이",
+      "Tooltip": ""
+    },
+    "Pyromancer": {
+      "DisplayName": "파이로맨서",
+      "Tooltip": "마법 투사체 적중 시 적에게 중첩되는 화염낙인을 새깁니다.\n낙인의 위력은 마법 피해와 마법 치명타 확률에 비례하며 디버프 면역을 무시합니다.\n화상 디버프 하나당 낙인 피해가 25% 증가합니다.\n현재 최대 낙인 피해: [fire]\n현재 낙인 피해 보너스: +[damage]%\n장신구를 해제하면 자신이 남긴 모든 화염낙인이 즉시 사라집니다."
+    },
+    "ArcaneHook123": {
+      "DisplayName": "비전 갈고리 123",
+      "Tooltip": ""
+    },
+    "ArcaneHook": {
+      "DisplayName": "비전 갈고리",
+      "Tooltip": ""
+    },
+    "Lazhar": {
+      "DisplayName": "라자르",
+      "Tooltip": ""
+    },
+    "RuneBolt": {
+      "Tooltip": "",
+      "DisplayName": "룬 볼트"
+    },
+    "UltraCosmicDivide": {
+      "Tooltip": "",
+      "DisplayName": "초 은하 절단기"
+    },
+    "HarmonyCycle": {
+      "Tooltip": "",
+      "DisplayName": "조화와 순환"
+    },
+    "WorldBurner": {
+      "DisplayName": "세계를 불태우는 자",
+      "Tooltip": "최대 마나 50 증가\n마법 피해 15%, 마법 치명타 확률 5%p 증가\n마법 투사체 적중 시 유황 불꽃, 신성한 불꽃, 신살자의 불길, 드래곤 파이어를 5초간 부여합니다.\n주문작열 시리즈와 능력치 보너스가 중첩되지 않습니다.\n마나 화상을 포함한 화상 디버프 피해를 초당 최대 20 막습니다.\n이 효과는 마나를 소모하지 않습니다.\n역병보석과 광채 등의 지속 피해 상쇄 효과를 먼저 적용합니다.\n한도를 초과한 화상 피해는 정상적으로 받습니다."
+    },
+    "RabbitLauncher": {
+      "Tooltip": "",
+      "DisplayName": "토끼 발사기"
+    },
+    "Aureola": {
+      "Tooltip": "마법 피해 20%, 마법 치명타 확률 10%p 증가\n최대 마나 150 증가, 마나 소모량 10% 감소\n마나 별 획득 범위 증가\n필요할 때 마나 포션 자동 사용\n마법 투사체로 가한 피해의 10%만큼 마나를 시간에 걸쳐 회복합니다.\n최대 마나에 비례하여 이 효과의 재사용 대기시간이 감소합니다.",
+      "DisplayName": "아우레올라"
+    },
+    "LumenAegis": {
+      "Tooltip": "최대 체력의 5% 이상에 해당하는 피해를 받으면 피해를 흡수하는 과충전 양자 보호막을 생성합니다.\n보호막 용량은 최대 마나 +120이며, 피해 감소 10%를 부여하고 3초 뒤 사라집니다.\n재사용 대기시간은 흡수한 피해량에 따라 15~75초입니다.\n착용 15초 후부터 보호막을 사용할 수 있습니다.\n보호막 대기 중 자연 체젠량이 75% 증가하고 타이머가 100% 빠르게 진행됩니다.\n추가로 잃은 체력에 비례하여 체력 재생이 1~4 증가합니다.",
+      "DisplayName": "루멘 이지스"
+    }
+  },
+  "Keybinds": {
+    "Dimension Gate.DisplayName": "차원 관문",
+    "Monster Control.DisplayName": "몬스터 조종",
+    "SummonControlledMonster.DisplayName": "조종 몬스터 소환",
+    "Leaf Ward.DisplayName": "나뭇잎 수호",
+    "Leaf Shield": {
+      ".DisplayName": "나뭇잎 방패",
+      "DisplayName": "나뭇잎 방패"
+    },
+    "Harmony Cycle Toggle.DisplayName": "조화와 순환 전환",
+    "Phantom Dragon Mode.DisplayName": "팬텀 드래곤 모드 전환"
+  },
+  "Buffs": {
+    "DimensionGateCooltime": {
+      "DisplayName": "차원 관문 재사용 대기",
+      "Description": "아직 다른 차원으로 이동할 수 없습니다."
+    },
+    "DimensionGate": {
+      "DisplayName": "차원 관문",
+      "Description": "다른 차원에 머무르고 있습니다."
+    },
+    "ToAnotherWorld": {
+      "DisplayName": "다른 세계로",
+      "Description": "달려!"
+    },
+    "BloodMageCooldown": {
+      "DisplayName": "혈액 포화",
+      "Description": "아직 적의 에너지를 흡수할 수 없습니다."
+    },
+    "BloodMageOn": {
+      "DisplayName": "피의 갈증",
+      "Description": "다음 마법 공격이 적의 에너지를 흡수합니다."
+    },
+    "LeafShieldCooltime": {
+      "DisplayName": "나뭇잎 방패 재사용 대기",
+      "Description": "아직 나뭇잎 방패를 사용할 수 없습니다."
+    },
+    "BloodflareSoul": {
+      "DisplayName": "선혈불 영혼의 속삭임",
+      "Description": "체력 재생 증가"
+    },
+    "UltimateCool": {
+      "DisplayName": "능력 재사용 대기",
+      "Description": "능력이 재충전 중입니다."
+    },
+    "ManaOverheat": {
+      "DisplayName": "마나 과열",
+      "Description": "마나가 과열되었습니다."
+    },
+    "CosmicDivideCooltime": {
+      "DisplayName": "우주 분열 재사용 대기",
+      "Description": "우주 분열이 재충전 중입니다."
+    }
+  },
+  "Projectiles": {
+    "FlameEcho_Controller.DisplayName": "화염 메아리",
+    "FlameEcho_Explosion.DisplayName": "화염 메아리 폭발",
+    "FlameEcho_CastVisual.DisplayName": "화염 메아리 시전",
+    "BloodHealOrb.DisplayName": "선혈 회복 구체",
+    "bomb.DisplayName": "폭탄",
+    "GlassCannonBonusHit.DisplayName": "유리대포 추가 타격",
+    "LeafBlowerOrbit.DisplayName": "회전하는 나뭇잎",
+    "GodKiller.DisplayName": "신살자",
+    "fire.DisplayName": "화염",
+    "DivineRetributionSpear.DisplayName": "신성한 응징의 창",
+    "BloodflareSoul.DisplayName": "선혈불 영혼",
+    "Magic": {
+      "Asteroid.DisplayName": "소행성",
+      "LazharSolarBeam.DisplayName": "라자르 태양 광선"
+    },
+    "HolyFlame.DisplayName": "신성한 불꽃",
+    "ArcaneHookProj.DisplayName": "비전 갈고리",
+    "ArcaneHookCore.DisplayName": "비전 갈고리 중심핵",
+    "ArcaneHookDamage.DisplayName": "비전 갈고리 타격",
+    "FlameEcho_ChainNode.DisplayName": "화염 메아리 전이",
+    "FuckYou.DisplayName": "추적 마법탄",
+    "RuneBoltProj.DisplayName": "룬 볼트",
+    "UltraCosmicBeam.DisplayName": "초우주 광선",
+    "CosmicAttack.DisplayName": "우주 공격",
+    "UltraCosmicDoGBeam.DisplayName": "초우주 포식자 광선",
+    "CosmicAttackHitbox.DisplayName": "우주 공격 타격",
+    "ExoProj.DisplayName": "엑소 투사체",
+    "MaskingProjectile.DisplayName": "마스크 투사체",
+    "RabbitDamageProjectile.DisplayName": "토끼 타격",
+    "LumenAegisProjectile.DisplayName": "루멘 이지스 보호막",
+    "SimpleAlchemicalSealProjectile.DisplayName": "연금술 마법진",
+    "PhantomDragonContactHit.DisplayName": "팬텀 드래곤 접촉 타격",
+    "PhantomDragonHealOrb.DisplayName": "팬텀 드래곤 회복 구체"
+  },
+  "Configs": {
+    "MonsterControlConfig": {
+      "DisplayName": "몬스터 조종 설정",
+      "Headers.MonsterControl": "몬스터 조종",
+      "SummonNPCType": {
+        "Label": "소환할 NPC 종류",
+        "Tooltip": "예: Zombie, 3 또는 ModName/NPCName"
+      }
+    },
+    "UIConfig": {
+      "DisplayName": "인터페이스 설정",
+      "UIPosX": {
+        "Label": "UI 가로 위치",
+        "Tooltip": ""
+      },
+      "UIPosY": {
+        "Label": "UI 세로 위치",
+        "Tooltip": ""
+      },
+      "ArcaneCooldownUIScale": {
+        "Label": "재사용 대기 UI 크기",
+        "Tooltip": ""
+      },
+      "Headers": {
+        "BloodMageCooldownUI": "포르피린증 재사용 대기",
+        "DimensionGateCooldownUI": "차원 관문 재사용 대기",
+        "LeafShieldCooldownUI": "나뭇잎 방패 재사용 대기",
+        "ArcaneCooldownUI": "재사용 대기 표시",
+        "LumenAegisCooldownUI": "루멘 이지스 재사용 대기",
+        "BloodGodHeartCooldownUI": "선혈신의 심장 재사용 대기",
+        "BorderlessCooldownUI": "무제한 재사용 대기"
+      },
+      "BloodMageUIPosX": {
+        "Label": "포르피린증 UI 가로 위치",
+        "Tooltip": ""
+      },
+      "BloodMageUIPosY": {
+        "Label": "포르피린증 UI 세로 위치",
+        "Tooltip": ""
+      },
+      "DimensionGateUIPosX": {
+        "Label": "차원 관문 UI 가로 위치",
+        "Tooltip": ""
+      },
+      "DimensionGateUIPosY": {
+        "Label": "차원 관문 UI 세로 위치",
+        "Tooltip": ""
+      },
+      "LeafShieldUIPosX": {
+        "Label": "나뭇잎 방패 UI 가로 위치",
+        "Tooltip": ""
+      },
+      "LeafShieldUIPosY": {
+        "Label": "나뭇잎 방패 UI 세로 위치",
+        "Tooltip": ""
+      },
+      "CooldownUIIconAlpha": {
+        "Label": "재사용 대기 아이콘 불투명도",
+        "Tooltip": ""
+      },
+      "CooldownUIOverallAlpha": {
+        "Label": "재사용 대기 UI 불투명도",
+        "Tooltip": ""
+      },
+      "LumenAegisUIPosX": {
+        "Label": "루멘 이지스 UI 가로 위치",
+        "Tooltip": ""
+      },
+      "LumenAegisUIPosY": {
+        "Label": "루멘 이지스 UI 세로 위치",
+        "Tooltip": ""
+      },
+      "BloodGodHeartUIPosX": {
+        "Label": "선혈신의 심장 UI 가로 위치",
+        "Tooltip": ""
+      },
+      "BorderlessUIPosX": {
+        "Label": "무제한 UI 가로 위치",
+        "Tooltip": ""
+      },
+      "BorderlessUIPosY": {
+        "Label": "무제한 UI 세로 위치",
+        "Tooltip": ""
+      },
+      "BloodGodHeartUIPosY": {
+        "Label": "선혈신의 심장 UI 세로 위치",
+        "Tooltip": ""
+      }
+    },
+    "LanguageConfig": {
+      "DisplayName": "언어 설정",
+      "UseKorean": {
+        "Label": "한국어 사용",
+        "Tooltip": "CA모드 문구를 한국어로 표시합니다. 끄면 영어를 사용합니다. 변경 후 모드를 리로드하세요."
+      }
+    }
+  },
+  "NPCs": {
+    "LauncherPhantomDragonHead.DisplayName": "팬텀 드래곤",
+    "LauncherPhantomDragonBody1.DisplayName": "팬텀 드래곤 몸통",
+    "LauncherPhantomDragonBody2.DisplayName": "팬텀 드래곤 몸통",
+    "LauncherPhantomDragonBody3.DisplayName": "팬텀 드래곤 몸통",
+    "LauncherPhantomDragonBody4.DisplayName": "팬텀 드래곤 몸통",
+    "LauncherPhantomDragonTail.DisplayName": "팬텀 드래곤 꼬리",
+    "LauncherHiveNPC.DisplayName": "발사된 벌통",
+    "LauncherBeeNPC.DisplayName": "소형 벌",
+    "LauncherTentacleNPC.DisplayName": "플랜테라 촉수",
+    "LauncherSharkNPC.DisplayName": "상어",
+    "ControlledMonster.DisplayName": "조종 몬스터",
+    "AdaptationSensorNPC.DisplayName": "적응 감지기",
+    "RabbitMissileNPC.DisplayName": "토끼 미사일"
+  },
+  "UI": {
+    "Unbound": "미지정",
+    "DragonDamage": "머리 {0:N0} / 몸통·꼬리 {1:N0}",
+    "DragonHealth": "팬텀 드래곤  {0:N0} / {1:N0}",
+    "DragonDeath": "{0}의 팬텀 드래곤이 쓰러졌습니다.",
+    "BossSummary": "보스 교전시간: {0} | 파이로맨서 낙인 총 피해량: {1:N0} | 팬텀 드래곤 총 피해량: {2:N0} | 무제한 추가타 총 피해량: {3:N0} | 아드레날린 추가 피해량: {4:N0}",
+    "LeafActivate": "[{0}] 키를 눌러 드라이어드의 나뭇잎 방패를 사용합니다.",
+    "LeafDebuff": "마법 투사체 적중 시 드라이어드의 파멸을 3초간 부여합니다.",
+    "LeafLight": "희미한 초록빛을 내며 심연의 어둠 강도를 2 줄입니다.",
+    "LeafGrowth": "새로운 보스를 처치할 때마다 성장합니다. 실바 갑옷 세트 효과 활성화 시 최대 성장합니다.",
+    "LeafProgress": "성장도: {0:F1}%",
+    "LeafBonuses": "현재 적용 능력치:",
+    "LeafDamage": "마법 피해 +{0:F1}%",
+    "LeafCrit": "마법 치명타 확률 +{0:F1}%p",
+    "LeafLife": "최대 체력 +{0:F1}%",
+    "LeafRegen": "체력 재생 +{0}",
+    "LeafMana": "최대 마나 +{0}",
+    "LeafCooldown": "나뭇잎 방패 재사용 대기시간: {0:F1}초",
+    "LeafTitle": "나뭇잎 방패"
+  }
+}

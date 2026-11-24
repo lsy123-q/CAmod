@@ -10,6 +10,7 @@ namespace CAmod.Players
     public class PyromancerPlayer : ModPlayer
     {
         public bool HasConduitEquipped = false;
+        private bool wasConduitEquipped;
 
         public int TargetDebuffsApplied = 0;
 
@@ -38,6 +39,14 @@ namespace CAmod.Players
         {
             HasConduitEquipped = false;
             BrandDamageBonus = 0f;
+        }
+
+        public override void PostUpdateEquips()
+        {
+            // Equipment flags are finalized here; ResetEffects alone cannot detect removal.
+            if (wasConduitEquipped && !HasConduitEquipped && Player.whoAmI == Main.myPlayer)
+                global::CAmod.Globals.PyromancerBrandGlobalNPC.ClearOwnerBrands(Player.whoAmI, sync: true);
+            wasConduitEquipped = HasConduitEquipped;
         }
 
         public override void PostUpdate()

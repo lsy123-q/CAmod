@@ -247,6 +247,8 @@ namespace CAmod.UI
             shader.Parameters["BackgroundColor"]?.SetValue(new Vector4(0.12f, 0.12f, 0.12f, 1f));
             shader.Parameters["Progress"]?.SetValue(progress);
             Vector2 iconDrawSize = IconDrawSize;
+            if (global::CAmod.Globals.ArcaneIconRendering.AppliesToTexture(ItemTexturePath))
+                iconDrawSize *= global::CAmod.Globals.ArcaneIconRendering.Multiplier * (1.15f / 1.35f);
             shader.Parameters["ImageScale"]?.SetValue(iconDrawSize / BaseSize);
             UIConfig config = ModContent.GetInstance<UIConfig>();
             shader.Parameters["ImageAlpha"]?.SetValue(MathHelper.Clamp(config.CooldownUIIconAlpha, 0f, 1f));

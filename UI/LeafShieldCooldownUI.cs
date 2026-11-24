@@ -10,7 +10,7 @@ namespace CAmod.UI
     {
         private static UIConfig Config => ModContent.GetInstance<UIConfig>();
         protected override string ItemTexturePath => "CAmod/Items/LeafShield";
-        protected override string TooltipTitle => "Leaf Shield";
+        protected override string TooltipTitle => Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafTitle");
         protected override float Cooldown => Main.LocalPlayer.GetModPlayer<LeafWardPlayer>().leafShieldCooldown;
         protected override float CooldownMax => Main.LocalPlayer.GetModPlayer<LeafWardPlayer>().leafShieldCooldownmax;
         protected override Vector2 ItemPosition

@@ -1,4 +1,7 @@
 using System;
+using CAmod.Particles;
+using Microsoft.Xna.Framework;
+using ParticleLibrary.Core.V3.Particles;
 using CalamityMod.CalPlayer;
 using CalamityMod.CalPlayer.Dashes;
 using CalamityMod.Items.Accessories;
@@ -12,21 +15,29 @@ namespace CAmod.Players
     {
         public const int MaximumRegenConverted = 40;
         public bool Equipped;
-        private double prepaidMana;
+        private float particleCredit;
+        // At the 20 HP/s mitigation cap: 6 particles/tick (360/second).
+        private const float MaximumParticlesPerTick = 6f;
+        private static readonly Color[] SpiralPalette =
+        {
+            new Color(45, 95, 255),
+            new Color(95, 195, 255),
+            new Color(35, 235, 220)
+        };
         private double vanillaFire, calamityFire, holyFire;
         private int crownRemaining, infectedRemaining, radianceRemaining;
         private int residualFire;
         private bool prepared;
 
         public override void ResetEffects() => Equipped = false;
-        public override void UpdateDead() { prepaidMana = 0d; prepared = false; }
+        public override void UpdateDead() { prepared = false; particleCredit = 0f; }
 
         internal void Begin()
         {
             vanillaFire = calamityFire = holyFire = 0d;
             residualFire = 0;
             prepared = false;
-            if (!Equipped) prepaidMana = 0d;
+            if (!Equipped) particleCredit = 0f;
         }
 
         internal bool DeferVanilla(bool active, int amount, bool burningBlock)
@@ -105,25 +116,10 @@ namespace CAmod.Players
         internal void ApplyFire()
         {
             if (!Equipped || !prepared) return;
-            int eligible = Math.Min(MaximumRegenConverted, residualFire);
-            // Use vanilla potion handling so inventory selection, sickness, and mod hooks
-            // behave exactly like Mana Flower. Only the owning client consumes items.
-            int neededMana = (int)Math.Ceiling(Math.Max(0d, eligible / 12d - prepaidMana) - 1e-9d);
-            if (neededMana > 0 && Player.manaFlower && Player.statMana < neededMana
-                && Player.whoAmI == Main.myPlayer)
-                Player.QuickMana();
-            double available = Math.Max(0, Player.statMana) + prepaidMana;
-            int converted = Math.Min(eligible, (int)Math.Floor(Math.Min(eligible, available * 12d) + 1e-6d));
-            if (converted > 0)
-            {
-                // 2 regeneration units = 1 HP/sec; 1 unit costs 1/12 mana per tick.
-                double cost = converted / 12d;
-                int payment = (int)Math.Ceiling(Math.Max(0d, cost - prepaidMana) - 1e-9d);
-                Player.statMana -= payment;
-                prepaidMana = Math.Max(0d, prepaidMana + payment - cost);
-                Player.manaRegenDelay = Math.Max(Player.manaRegenDelay, (int)Player.maxRegenDelay);
-                residualFire -= converted;
-            }
+            // Two lifeRegen units equal 1 HP/sec. Free mitigation, no mana handling.
+            int converted = Math.Min(MaximumRegenConverted, residualFire);
+            residualFire -= converted;
+            EmitWardSpiral(converted);
             // Fully blocked fire never zeros existing regeneration or its recovery timer.
             if (residualFire > 0)
             {
@@ -131,6 +127,43 @@ namespace CAmod.Players
                 if (Player.lifeRegen > 0) Player.lifeRegen = 0;
                 Player.lifeRegenTime = 0f;
                 Player.lifeRegen -= residualFire;
+            }
+        }
+
+        private void EmitWardSpiral(int converted)
+        {
+            if (converted <= 0 || Main.dedServ || !Player.active || Player.dead
+                || FlameWardSpiralSystem.Buffer == null || FlameWardSpiralSystem.FrontBuffer == null)
+            {
+                particleCredit = 0f;
+                return;
+            }
+
+            // converted is actual prevented damage in regen units: 2 units = 1 HP/s.
+            // Fractional credit keeps small debuffs proportional instead of rounding up.
+            particleCredit += MaximumParticlesPerTick * converted / MaximumRegenConverted;
+            int count = (int)particleCredit;
+            particleCredit -= count;
+            for (int i = 0; i < count; i++)
+            {
+                Vector2 position = Player.Center + new Vector2(
+                    Main.rand.NextFloat(-Player.width * 0.5f, Player.width * 0.5f),
+                    Main.rand.NextFloat(-Player.height * 0.5f, Player.height * 0.5f))
+                    + new Vector2(-Player.direction * 2f, 0f);
+                Vector2 velocity = Main.rand.NextVector2Unit() * Main.rand.NextFloat(0.8f, 1.8f);
+                float colorPosition = Main.GlobalTimeWrappedHourly * 0.65f + Main.rand.NextFloat(0.3f);
+                int index = (int)colorPosition;
+                Color color = Color.Lerp(SpiralPalette[index % SpiralPalette.Length],
+                    SpiralPalette[(index + 1) % SpiralPalette.Length], colorPosition - index);
+                float size = Main.rand.NextFloat(6f, 12f) * 1.3f;
+                var buffer = Main.rand.NextBool(4)
+                    ? FlameWardSpiralSystem.FrontBuffer : FlameWardSpiralSystem.Buffer;
+                buffer.Create(new ParticleInfo(
+                    new System.Numerics.Vector2(position.X, position.Y),
+                    new System.Numerics.Vector2(velocity.X, velocity.Y),
+                    Main.rand.NextFloat(MathHelper.TwoPi),
+                    new System.Numerics.Vector2(size, size), color,
+                    Main.rand.Next(50, 81) / 2, 0f, 0f, 0f, 0f, Player.direction));
             }
         }
 

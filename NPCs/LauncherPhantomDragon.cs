@@ -263,7 +263,7 @@ namespace CAmod.NPCs
         public bool DefenseMode => Owner >= 0 && Owner < Main.maxPlayers
             && Main.player[Owner].GetModPlayer<CreatureLauncherPlayer>().DragonDefense;
 
-        internal static int GetMaxHealth(Player owner)
+        public static int GetMaxHealth(Player owner)
         {
             int max = Math.Max(1, owner.statLifeMax2 + owner.statManaMax2 + owner.statDefense * 5);
             var calamity = owner.Calamity();
@@ -543,7 +543,7 @@ namespace CAmod.NPCs
             return MathHelper.Lerp(2f / 3f, 2f, owner.GetModPlayer<PhantomDragonProgressPlayer>().DamageProgress);
         }
 
-        internal static (int Head, int Body) GetAttackDamage(Player owner)
+        public static (int Head, int Body) GetAttackDamage(Player owner)
         {
             float multiplier = GetDamageMultiplier(owner);
             var magicDamage = owner.GetTotalDamage(DamageClass.Magic);

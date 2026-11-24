@@ -1,3 +1,7 @@
+﻿using System;
+using System.Reflection;
+using CalamityMod;
+using CalamityMod.Items.Armor.Demonshade;
 using System.Collections.Generic;
 using System.Linq;
 using Terraria;
@@ -12,6 +16,38 @@ namespace CAmod.Players
         private int fightTimer = 0;
         private long pyromancerDamage;
         private long phantomDragonDamage;
+        private long unlimitedDamage, adrenalineDamage;
+        private int adrenalineHitTarget = -1, adrenalineHitDamage;
+        private static readonly float TrueMeleeFactor = (float)typeof(CalamityMod.Balancing.BalancingConstants)
+            .GetField("TrueMeleeRipperReductionFactor", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
+        private void PrepareAdrenaline(NPC target, bool trueMelee)
+        {
+            adrenalineHitTarget = -1; adrenalineHitDamage = 0;
+            var cal = Player.Calamity();
+            if (!inBossFight || Player.whoAmI != Main.myPlayer || !cal.adrenalineModeActive || cal.draedonsHeart) return;
+            float total = 1f;
+            CalamityUtils.ApplyRippersToDamage(cal, trueMelee, ref total);
+            if (cal.enraged) total += DemonshadeHelm.MultDamageBoost;
+            if (cal.witheredDebuff && cal.witheringWeaponEnchant) total += .6f;
+            float bonus = cal.GetAdrenalineDamage() * (trueMelee ? TrueMeleeFactor : 1f);
+            if (total > 0f) global::CAmod.Systems.UnlimitedSystem.PrepareAdrenalineHit(Player.whoAmI, target.whoAmI, Math.Clamp(bonus / total, 0f, 1f));
+        }
+        public override void ModifyHitNPCWithItem(Item item, NPC target, ref NPC.HitModifiers modifiers) => PrepareAdrenaline(target, item.IsTrueMelee());
+        public override void ModifyHitNPCWithProj(Projectile proj, NPC target, ref NPC.HitModifiers modifiers) => PrepareAdrenaline(target, proj.IsTrueMelee());
+        internal void StoreAdrenalineDamage(int target, int damage) { adrenalineHitTarget = target; adrenalineHitDamage = damage; }
+        private void RecordAdrenaline(NPC target, int damageDone)
+        {
+            if (inBossFight && Player.whoAmI == Main.myPlayer && target.whoAmI == adrenalineHitTarget)
+                adrenalineDamage += Math.Max(0, Math.Min(damageDone, adrenalineHitDamage));
+            adrenalineHitTarget = -1; adrenalineHitDamage = 0;
+        }
+        public override void OnHitNPCWithItem(Item item, NPC target, NPC.HitInfo hit, int damageDone) => RecordAdrenaline(target, damageDone);
+        public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone) => RecordAdrenaline(target, damageDone);
+
+        public void RecordUnlimitedDamage(int damage)
+        {
+            if (inBossFight && Player.whoAmI == Main.myPlayer && damage > 0) unlimitedDamage += damage;
+        }
 
         public void RecordPyromancerDamage(int damage)
         {
@@ -55,7 +91,7 @@ namespace CAmod.Players
                     inBossFight = true;
                     fightTimer = 0;
                     pyromancerDamage = 0;
-                    phantomDragonDamage = 0;
+                    phantomDragonDamage = 0; unlimitedDamage = 0; adrenalineDamage = 0; adrenalineHitTarget = -1; adrenalineHitDamage = 0;
                     lastBossCount = bossCount;
                 }
             }
@@ -78,12 +114,12 @@ namespace CAmod.Players
 
                     if (Main.netMode != 2) // 서버에서는 로컬 채팅 출력 안 한다
                     {
-                        Main.NewText($"보스 교전시간: {timeText} | 파이로맨서 낙인 총 피해량: {pyromancerDamage:N0} | 팬텀드래곤 총 피해량: {phantomDragonDamage:N0}", 255, 200, 80); // 교전시간을 출력한다
+                        Main.NewText(Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.BossSummary", timeText, pyromancerDamage, phantomDragonDamage, unlimitedDamage, adrenalineDamage), 255, 200, 80); // 교전시간을 출력한다
                     }
 
                     fightTimer = 0;
                     pyromancerDamage = 0;
-                    phantomDragonDamage = 0;
+                    phantomDragonDamage = 0; unlimitedDamage = 0; adrenalineDamage = 0; adrenalineHitTarget = -1; adrenalineHitDamage = 0;
                     lastBossCount = 0;
                 }
                 else

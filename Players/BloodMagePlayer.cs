@@ -14,6 +14,10 @@ namespace CAmod.Players
 {
     public class BloodMagePlayer : ModPlayer
     {
+        // 마스크 내부 레이어 색. 런타임에 변경하면 즉시 반영된다.
+        public Color BloodOrbLayerColor = new Color(172, 43, 76);
+        public float BloodOrbLayerSpeed = 25f; // 레이어 이동속도(px/초). 0이면 정지, 음수면 반대 방향.
+
         public double manaHealBuffer; // 마나 회복 버퍼
         public double manaHealPartial; // 소수점 누적
         private const double ManaDecay = 0.0083333333333; // Chalice 동일값
@@ -32,6 +36,7 @@ namespace CAmod.Players
         public float vampCooldown;
         public bool wasBloodMageEquipped;
         public int lastLife;
+        internal int NaturalRegenThisTick;
 
         SoundStyle[] sounds =
         {
@@ -42,6 +47,7 @@ namespace CAmod.Players
 
         public override void ResetEffects()
         {
+            NaturalRegenThisTick = 0;
             wasBloodMageEquipped = bloodMageEquipped;
             bloodMageEquipped = false;
             allowBloodHeal = false;
@@ -114,102 +120,24 @@ namespace CAmod.Players
                 vampCooldown = 0f;
             }
 
-            if (!Player.dead && bloodMageEquipped)
+            if ((bloodMageEquipped || vampCooldown > 0f) && !allowBloodHeal && !Player.creativeGodMode)
             {
-                int missingLife = Player.statLifeMax2 - Player.statLife;
-
-                if (missingLife > 0)
+                int restored = Math.Max(0, Player.statLife - lastLife);
+                if (restored > 0)
                 {
-                    float ratio = MathHelper.Clamp(
-                        missingLife / (float)Player.statLifeMax2,
-                        0f,
-                        1f
-                    );
-                    // 잃은 체력이 최대 체력 대비 몇 %인지다
-
-                    int dustCount = (int)MathHelper.Lerp(0, 5, ratio * ratio);
-                    // 잃은 체력이 많을수록 더 많이 흘린다
-
-                    for (int i = 0; i < dustCount; i++)
-                    {
-                        int d = Dust.NewDust(
-                            Player.position,
-                            Player.width,
-                            Player.height,
-                            DustID.Blood,
-                            0f,
-                            Main.rand.NextFloat(0.2f, 0.4f),
-                            120,
-                            default,
-                            MathHelper.Lerp(0.6f, 0.8f, ratio)
-                        );
-
-                        Main.dust[d].fadeIn = 1.25f;
-
-                        Main.dust[d].velocity.X = 0f;
-                        Main.dust[d].noGravity = false;
-                        Main.dust[d].velocity.Y *= 0.4f;
-                        // 바닥으로 질척하게 떨어지게 만든다
-                    }
-                }
-            }
-
-            if (vampCooldown > 0f && !allowBloodHeal && !Player.creativeGodMode)
-            {
-                if (Player.statLife > lastLife)
-                {
-                    int diff = Player.statLife - lastLife;
-
                     Player.statLife = lastLife;
-
-                    // 현재 프레임 기준 자연 체젠량을 계산한다
-                    float regenPerSecond = Player.lifeRegen / 2f;
-                    int naturalRegenInt = (int)Math.Floor(regenPerSecond / 60f);
-
-                    // 최소 자연회복 허용량을 1로 보정한다
-                    naturalRegenInt = Math.Max(naturalRegenInt, 1);
-
-                    if (diff > naturalRegenInt)
+                    // Regen still contributes to the accessory's cooldown instead of HP.
+                    // Only the rejected gain beyond actual native regen receives combat text.
+                    int rejectedExternalHealing = Math.Max(0, restored - NaturalRegenThisTick);
+                    if (rejectedExternalHealing > 0)
                     {
-                        CombatText.NewText(
-                            Player.getRect(),
-                            new Color(180, 30, 30),
-                            "-" + diff
-                        );
+                        CombatText.NewText(Player.getRect(), new Color(180, 30, 30),
+                            "-" + rejectedExternalHealing);
                     }
                 }
-
                 if (Player.statLife < lastLife)
-                {
                     lastLife = Player.statLife;
-                }
             }
-
-            if (bloodMageEquipped && !allowBloodHeal && !Player.creativeGodMode)
-            {
-                if (Player.statLife > lastLife)
-                {
-                    int diff = Player.statLife - lastLife;
-
-                    Player.statLife = lastLife;
-                    // 기준 체력보다 증가한 모든 회복을 차단한다
-
-                    if (diff > 2)
-                    {
-                        CombatText.NewText(
-                            Player.getRect(),
-                            new Color(180, 30, 30),
-                            "-" + diff
-                        );
-                    }
-                }
-
-                if (Player.statLife < lastLife)
-                {
-                    lastLife = Player.statLife;
-                }
-            }
-
             if (bloodMageEquipped)
             {
                 int missing2 = Player.statLifeMax2 - Player.statLife;
@@ -307,116 +235,6 @@ namespace CAmod.Players
                 return;
         }
 
-        public override void OnHitByNPC(NPC npc, Player.HurtInfo hurtInfo)
-        {
-            if (bloodMageEquipped)
-            {
-                int lastdamage = hurtInfo.Damage;
-
-                lastdamage += Player.GetModPlayer<global::CalamityMod.CalPlayer.CalamityPlayer>()
-                    .chaliceBleedoutToApplyOnHurt;
-
-                float damageRatio = MathHelper.Clamp(
-                    lastdamage / (float)Player.statLifeMax2,
-                    0f,
-                    1f
-                );
-                // 받은 피해가 최대 체력 대비 몇 %인지다
-
-                float dustScale =
-                    MathHelper.Lerp(0.8f, 1.5f, damageRatio);
-                // 데미지가 클수록 더 크게 튄다
-
-                Vector2 hitDir = Player.Center - npc.Center;
-                // 공격자가 있는 쪽에서 맞은 방향을 구한다
-
-                if (hitDir.LengthSquared() < 0.0001f)
-                    hitDir = new Vector2(hurtInfo.HitDirection, 0f);
-                // 예외 상황에서는 피격 방향을 사용한다
-
-                hitDir.Normalize();
-
-                for (int i = 0; i < 25; i++)
-                {
-                    Vector2 vel =
-                        hitDir * Main.rand.NextFloat(2.5f, 5.0f) +
-                        Main.rand.NextVector2Circular(0.6f, 0.6f);
-                    // 맞은 방향을 중심으로 피가 퍼지게 한다
-
-                    BloodParticleSystem.Buffer.Create(
-                        new ParticleInfo(
-                            position: Player.Center.ToNumerics(),
-                            velocity: vel.ToNumerics(),
-                            rotation: 0f,
-                            scale: new System.Numerics.Vector2(
-                                7f * dustScale,
-                                7f * dustScale
-                            ),
-                            depth: 1f,
-                            color: Color.White,
-                            duration: 100
-                        )
-                    );
-                }
-            }
-        }
-
-        public override void OnHitByProjectile(
-            Projectile proj,
-            Player.HurtInfo hurtInfo)
-        {
-            if (bloodMageEquipped)
-            {
-                int lastdamage = hurtInfo.Damage;
-
-                lastdamage += Player.GetModPlayer<global::CalamityMod.CalPlayer.CalamityPlayer>()
-                    .chaliceBleedoutToApplyOnHurt;
-
-                float damageRatio = MathHelper.Clamp(
-                    lastdamage / (float)Player.statLifeMax2,
-                    0f,
-                    1f
-                );
-                // 받은 피해가 최대 체력 대비 몇 %인지다
-
-                float dustScale =
-                    MathHelper.Lerp(0.8f, 1.5f, damageRatio);
-                // 데미지가 클수록 더 크게 튄다
-
-                Vector2 hitDir = Player.Center - proj.Center;
-                // 공격자가 있는 쪽에서 맞은 방향을 구한다
-
-                if (hitDir.LengthSquared() < 0.0001f)
-                    hitDir = new Vector2(hurtInfo.HitDirection, 0f);
-                // 예외 상황에서는 피격 방향을 사용한다
-
-                hitDir.Normalize();
-
-                for (int i = 0; i < 25; i++)
-                {
-                    Vector2 vel =
-                        hitDir * Main.rand.NextFloat(2.5f, 5.0f) +
-                        Main.rand.NextVector2Circular(0.6f, 0.6f);
-                    // 맞은 방향을 중심으로 피가 퍼지게 한다
-
-                    BloodParticleSystem.Buffer.Create(
-                        new ParticleInfo(
-                            position: Player.Center.ToNumerics(),
-                            velocity: vel.ToNumerics(),
-                            rotation: 0f,
-                            scale: new System.Numerics.Vector2(
-                                7f * dustScale,
-                                7f * dustScale
-                            ),
-                            depth: 1f,
-                            color: Color.White,
-                            duration: 100
-                        )
-                    );
-                }
-            }
-        }
-
         public override void OnHitNPC(
             NPC target,
             NPC.HitInfo hit,
@@ -508,7 +326,7 @@ namespace CAmod.Players
                 Vector2 vel =
                     Main.rand.NextVector2Circular(1f, 1f) * scale;
 
-                BloodParticleSystem.Buffer.Create(
+                BloodOrbMaskSystem.Create(
                     new ParticleInfo(
                         position: origin.ToNumerics(),
                         velocity: vel.ToNumerics(),
@@ -519,7 +337,7 @@ namespace CAmod.Players
                         ),
                         depth: 1f,
                         color: Color.White,
-                        duration: 45
+                        duration: 68
                     )
                 );
             }

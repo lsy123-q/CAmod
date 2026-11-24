@@ -1,61 +1,90 @@
-Items: {
-	FlameManaWard: {
-		DisplayName: 화염 마나 결계
+﻿Items: {
+	SpellScorchBrimstone: {
+		DisplayName: Spell Scorch: Brimstone Flames
 		Tooltip:
 			'''
-			마나 화상을 포함한 화상 지속 피해를 마나 소모로 대신 지불합니다.
-			초당 최대 20의 체력 피해를 치환하며, 피해 1당 마나 10을 소모합니다.
-			역병보석과 광채의 지속 피해 상쇄 효과를 먼저 합산하여 적용합니다.
-			마나가 부족하면 치환하지 못한 피해는 체력으로 받습니다.
+			+50 maximum mana, 15% increased magic damage and +5% magic critical strike chance
+			Magic projectiles inflict Brimstone Flames for 5 seconds on hit
+			Stat bonuses do not stack with other Spell Scorch accessories
+			'''
+	}
+
+	SpellScorchHoly: {
+		DisplayName: Spell Scorch: Holy Flames
+		Tooltip:
+			'''
+			+50 maximum mana, 15% increased magic damage and +5% magic critical strike chance
+			Magic projectiles inflict Holy Flames for 5 seconds on hit
+			Stat bonuses do not stack with other Spell Scorch accessories
+			'''
+	}
+
+	SpellScorchGodSlayer: {
+		DisplayName: Spell Scorch: God Slayer Inferno
+		Tooltip:
+			'''
+			+50 maximum mana, 15% increased magic damage and +5% magic critical strike chance
+			Magic projectiles inflict God Slayer Inferno for 5 seconds on hit
+			Stat bonuses do not stack with other Spell Scorch accessories
+			'''
+	}
+
+	SpellScorchDragonfire: {
+		DisplayName: Spell Scorch: Dragonfire
+		Tooltip:
+			'''
+			+50 maximum mana, 15% increased magic damage and +5% magic critical strike chance
+			Magic projectiles inflict Dragonfire for 5 seconds on hit
+			Stat bonuses do not stack with other Spell Scorch accessories
 			'''
 	}
 
 	PhantomDragonLauncher: {
-		DisplayName: 팬텀 드래곤 발사기
+		DisplayName: Unlimited
 		Tooltip:
 			'''
-			영혼을 대가로 팬텀 드래곤과 계약하여 함께 싸웁니다.
-			[DRAGON_KEY] 키를 눌러 팬텀 드래곤의 공격 모드와 방어 모드를 전환할 수 있습니다.
-			공격 모드에서는 피해를 입히거나 입을 수 있으며, 방어 모드에서는 피해를 입히거나 입지 않습니다.
-			드래곤이 누적 피해 10,000을 달성할 때마다 플레이어에게 날아가는 회복 구체를 생성합니다.
-			드래곤은 당신의 여정이 진행될수록 더욱 강력해지며, 드래곤이 사망하면 [c/FF4040:플레이어 또한 사망합니다].
-			현재 드래곤의 스탯
-			체력 : [DRAGON_HP]
-			공격력 : [DRAGON_DAMAGE]
+			+50 maximum mana, 15% increased magic damage and +5% magic critical strike chance
+			Replaces Adrenaline with Unlimited; charge for 30 seconds during a boss fight without taking damage
+			Activate with your Adrenaline hotkey for 60 seconds, plus 10 seconds per Adrenaline upgrade
+			Mana is unlimited while active; magic hits gain a steadily growing chance to trigger a true-damage follow-up
+			Follow-up chance grows by 1.0714 percentage points per second, with 15% increased growth speed per Adrenaline upgrade; each proc deals 100% of the original source damage (growth above 100% increases proc damage instead), respecting DR and paying only any defense left over from the original hit
+			Taking damage pauses growth for 10 seconds; the active timer keeps running
+			Taking another hit refreshes the pause; existing bonuses are retained
+			Removing this accessory immediately ends the effect and clears its charge
 			'''
 	}
 
 	HiveLauncher: {
-		DisplayName: 벌집 발사기
+		DisplayName: Hive Launcher
 		Tooltip:
 			'''
-			5초마다 벌통 1개 충전, 최대 5개 저장
-			마법 공격 적중 시 벌통 NPC를 연속 발사
-			벌통이 충돌하거나 요격되면 소형 벌 NPC 10마리 방출
-			소형 벌은 각각 25의 기본 피해를 주며 적 투사체에 요격당할 수 있음
-			지속 적중 기준 기본 DPS 50 (방어력, 요격 및 빗나감 미포함)
+			Charges one hive every 5 seconds, storing up to 5
+			Magic hits launch hive NPCs in succession
+			Each hive releases 10 small bees when it collides or is intercepted
+			Each bee deals 25 base damage and can be intercepted by enemy projectiles
+			Base sustained DPS: 50, before defense, interceptions, and misses
 			'''
 	}
 
 	TentacleLauncher: {
-		DisplayName: 촉수 발사기
+		DisplayName: Tentacle Launcher
 		Tooltip:
 			'''
-			5초마다 촉수 1개 충전, 최대 5개 저장
-			마법 공격 적중 시 플랜테라 촉수 NPC를 연속 발사
-			충돌 피해량 625, 적 투사체에 요격당할 수 있음
-			지속 적중 기준 기본 DPS 125 (방어력, 요격 및 빗나감 미포함)
+			Charges one tentacle every 5 seconds, storing up to 5
+			Magic hits launch Plantera tentacle NPCs in succession
+			Deals 625 contact damage and can be intercepted by enemy projectiles
+			Base sustained DPS: 125, before defense, interceptions, and misses
 			'''
 	}
 
 	SharkLauncher: {
-		DisplayName: 상어 발사기
+		DisplayName: Shark Launcher
 		Tooltip:
 			'''
-			5초마다 상어 1마리 충전, 최대 5마리 저장
-			마법 공격 적중 시 듀크 피쉬론의 상어 NPC를 연속 발사
-			충돌 피해량 1,250, 적 투사체에 요격당할 수 있음
-			지속 적중 기준 기본 DPS 250 (방어력, 요격 및 빗나감 미포함)
+			Charges one shark every 5 seconds, storing up to 5
+			Magic hits launch Duke Fishron shark NPCs in succession
+			Deals 1,250 contact damage and can be intercepted by enemy projectiles
+			Base sustained DPS: 250, before defense, interceptions, and misses
 			'''
 	}
 
@@ -111,14 +140,13 @@ Items: {
 		DisplayName: Glass Cannon
 		Tooltip:
 			'''
-			Total maximum life is reduced by 25%
-			defense is reduced by 25%
-			Healing potion effectiveness is reduced by 25%
-			Life regeneration effectiveness is reduced by 25%
-			Movement speed related stats +25%
-			magic attacks ignore 25 defense
-			increased magic critical chance by 12.5%
-			All magic attacks have a 25% chance to trigger an additional hit.
+			Reduces maximum life by 25% of base maximum life
+			25% reduced defense
+			25% reduced healing potion effectiveness and life regeneration
+			25% increased movement-related stats
+			25% increased magic damage and +12.5% magic critical strike chance
+			Magic attacks ignore 25 defense
+			Magic hits have a 25% chance to trigger an additional hit
 			'''
 	}
 
@@ -198,6 +226,7 @@ Items: {
 			+25% Flame Sigil damage per Calamity Heat-type debuff on a branded enemy.
 			Current maximum Sigil damage: [fire]
 			Current Flame Sigil damage bonus: +[damage]%
+			Unequipping this accessory immediately removes all of your Flame Sigils
 			'''
 	}
 
@@ -232,8 +261,18 @@ Items: {
 	}
 
 	WorldBurner: {
-		Tooltip: ""
 		DisplayName: World Burner
+		Tooltip:
+			'''
+			Increases maximum mana by 50
+			+50 maximum mana, 15% increased magic damage and +5% magic critical strike chance
+			Magic projectiles inflict Brimstone Flames, Holy Flames, God Slayer Inferno, and Dragonfire for 5 seconds
+			Stat bonuses do not stack with Spell Scorch accessories
+			Prevents up to 20 life damage per second from burning debuffs, including Mana Burn
+			This protection consumes no mana
+			Applies damage-over-time mitigation from Infected Jewel, Radiance, and similar effects first
+			Any burning damage beyond the limit is taken normally
+			'''
 	}
 
 	RabbitLauncher: {
@@ -270,29 +309,29 @@ Items: {
 }
 
 Keybinds: {
-	"Dimension Gate.DisplayName": Dimension  Gate
-	"Monster Control.DisplayName": Monster  Control
+	"Dimension Gate.DisplayName": Dimension Gate
+	"Monster Control.DisplayName": Monster Control
 	SummonControlledMonster.DisplayName: Summon Controlled Monster
-	"Leaf Ward.DisplayName": Leaf  Ward
+	"Leaf Ward.DisplayName": Leaf Ward
 
 	"Leaf Shield": {
-		.DisplayName: Leaf  Shield.
-		DisplayName: Leaf  Shield
+		.DisplayName: Leaf Shield
+		DisplayName: Leaf Shield
 	}
 
-	"Harmony Cycle Toggle.DisplayName": Harmony  Cycle  Toggle
-	"Phantom Dragon Mode.DisplayName": Phantom  Dragon  Mode
+	"Harmony Cycle Toggle.DisplayName": Toggle Harmony Cycle
+	"Phantom Dragon Mode.DisplayName": Toggle Phantom Dragon Mode
 }
 
 Buffs: {
 	DimensionGateCooltime: {
-		Description: You can't enter another dimension for a while.
-		DisplayName: Dimension Gate Cooltime
+		DisplayName: Dimension Gate Cooldown
+		Description: You cannot enter another dimension yet.
 	}
 
 	DimensionGate: {
-		Description: Mods.CAmod.Buffs.DimensionGate.Description
 		DisplayName: Dimension Gate
+		Description: You are in another dimension.
 	}
 
 	ToAnotherWorld: {
@@ -301,45 +340,45 @@ Buffs: {
 	}
 
 	BloodMageCooldown: {
-		DisplayName: blood saturation
-		Description: You can't steal enemy energy for a while.
+		DisplayName: Blood Saturation
+		Description: You cannot steal enemy energy yet.
 	}
 
 	BloodMageOn: {
-		DisplayName: blood thirst
-		Description: The next magic attack steals the enemy's energy.
+		DisplayName: Blood Thirst
+		Description: Your next magic attack steals enemy energy.
 	}
 
 	LeafShieldCooltime: {
-		Description: You can't use Leaf Shield for a while.
-		DisplayName: Leaf Shield Cooltime
+		DisplayName: Leaf Shield Cooldown
+		Description: You cannot use Leaf Shield yet.
 	}
 
 	BloodflareSoul: {
-		DisplayName: Bloodflare Soul's whisper
+		DisplayName: Bloodflare Soul's Whisper
 		Description: Increased life regeneration
 	}
 
 	UltimateCool: {
-		Description: Mods.CAmod.Buffs.UltimateCool.Description
-		DisplayName: Ultimate Cool
+		DisplayName: Ability Cooldown
+		Description: Your ability is recharging.
 	}
 
 	ManaOverheat: {
 		DisplayName: Mana Overheat
-		Description: Mods.CAmod.Buffs.ManaOverheat.Description
+		Description: Your mana is overheated.
 	}
 
 	CosmicDivideCooltime: {
-		DisplayName: Cosmic Divide Cooltime
-		Description: Mods.CAmod.Buffs.CosmicDivideCooltime.Description
+		DisplayName: Cosmic Divide Cooldown
+		Description: Cosmic Divide is recharging.
 	}
 }
 
 Projectiles: {
-	FlameEcho_Controller.DisplayName: Flame Echo_ Controller
-	FlameEcho_Explosion.DisplayName: Flame Echo_ Explosion
-	FlameEcho_CastVisual.DisplayName: Flame Echo_ Cast Visual
+	FlameEcho_Controller.DisplayName: Flame Echo Controller
+	FlameEcho_Explosion.DisplayName: Flame Echo Explosion
+	FlameEcho_CastVisual.DisplayName: Flame Echo Cast Visual
 	BloodHealOrb.DisplayName: Blood Heal Orb
 	bomb.DisplayName: bomb
 	GlassCannonBonusHit.DisplayName: Glass Cannon Bonus Hit
@@ -358,12 +397,12 @@ Projectiles: {
 	ArcaneHookProj.DisplayName: Arcane Hook Proj
 	ArcaneHookCore.DisplayName: Arcane Hook Core
 	ArcaneHookDamage.DisplayName: Arcane Hook Damage
-	FlameEcho_ChainNode.DisplayName: Flame Echo_ Chain Node
-	FuckYou.DisplayName: Fuck You
+	FlameEcho_ChainNode.DisplayName: Flame Echo Chain Node
+	FuckYou.DisplayName: Homing Magic Bolt
 	RuneBoltProj.DisplayName: Rune Bolt Proj
 	UltraCosmicBeam.DisplayName: Ultra Cosmic Beam
 	CosmicAttack.DisplayName: Cosmic Attack
-	UltraCosmicDoGBeam.DisplayName: Ultra Cosmic Do G Beam
+	UltraCosmicDoGBeam.DisplayName: Ultra Cosmic DoG Beam
 	CosmicAttackHitbox.DisplayName: Cosmic Attack Hitbox
 	ExoProj.DisplayName: Exo Proj
 	MaskingProjectile.DisplayName: Masking Projectile
@@ -372,131 +411,172 @@ Projectiles: {
 	SimpleAlchemicalSealProjectile.DisplayName: Simple Alchemical Seal Projectile
 	PhantomDragonContactHit.DisplayName: Phantom Dragon Contact Hit
 	PhantomDragonHealOrb.DisplayName: Phantom Dragon Heal Orb
+	UnlimitedBonusHit.DisplayName: Unlimited Bonus Hit
 }
 
 Configs: {
 	MonsterControlConfig: {
-		DisplayName: Monster Control Config
-		Headers.MonsterControl: Monster Control Header
+		DisplayName: Monster Control Settings
+		Headers.MonsterControl: Monster Control
 
 		SummonNPCType: {
-			Label: ��ȯ�� NPC Ÿ��
-			Tooltip: ��: Zombie �Ǵ� 3 �Ǵ� ModName/NPCName
+			Label: NPC Type to Summon
+			Tooltip: Examples: Zombie, 3, or ModName/NPCName
 		}
 	}
 
 	UIConfig: {
-		DisplayName: U I Config
+		DisplayName: Interface Settings
 
 		UIPosX: {
-			Label: UI X
+			Label: UI X Position
 			Tooltip: ""
 		}
 
 		UIPosY: {
-			Label: UI Y
+			Label: UI Y Position
 			Tooltip: ""
 		}
 
+		ArcaneAccessoryWorldScale: {
+			Label: Arcane Accessory Dropped Image Scale
+			Tooltip: Scale of arcane accessory images dropped in the world. Default 0.75x. Does not affect inventory images, cooldown icons or item hitboxes.
+		}
+
+		ArcaneAccessoryImageScale: {
+			Label: Arcane Accessory Image Scale
+			Tooltip: Multiplies inventory images and cooldown icons for the six arcane accessories. Default 1.35x. Stacks with Dimension Gate individual scale settings.
+		}
+
 		ArcaneCooldownUIScale: {
-			Label: Arcane Cooldown UI Scale
+			Label: Cooldown UI Scale
 			Tooltip: ""
 		}
 
 		Headers: {
-			BloodMageCooldownUI: Blood Mage Cooldown U I Header
-			DimensionGateCooldownUI: Dimension Gate Cooldown U I Header
-			LeafShieldCooldownUI: Leaf Shield Cooldown U I Header
-			ArcaneCooldownUI: Arcane Cooldown U I Header
-			LumenAegisCooldownUI: Lumen Aegis Cooldown U I Header
-			BloodGodHeartCooldownUI: Blood God Heart Cooldown U I Header
-			BorderlessCooldownUI: Borderless Cooldown U I Header
+			BloodMageCooldownUI: Porphyria Cooldown
+			DimensionGateCooldownUI: Dimension Gate Cooldown
+			LeafShieldCooldownUI: Leaf Shield Cooldown
+			ArcaneCooldownUI: Cooldown Display
+			LumenAegisCooldownUI: Lumen Aegis Cooldown
+			BloodGodHeartCooldownUI: Blood God Heart Cooldown
+			BorderlessCooldownUI: Borderless Cooldown
 		}
 
 		BloodMageUIPosX: {
-			Label: Blood Mage UI X
+			Label: Porphyria UI X Position
 			Tooltip: ""
 		}
 
 		BloodMageUIPosY: {
-			Label: Blood Mage UI Y
+			Label: Porphyria UI Y Position
 			Tooltip: ""
 		}
 
 		DimensionGateUIPosX: {
-			Label: Dimension Gate UI X
+			Label: Dimension Gate UI X Position
 			Tooltip: ""
 		}
 
 		DimensionGateUIPosY: {
-			Label: Dimension Gate UI Y
+			Label: Dimension Gate UI Y Position
 			Tooltip: ""
 		}
 
 		LeafShieldUIPosX: {
-			Label: Leaf Shield UI X
+			Label: Leaf Shield UI X Position
 			Tooltip: ""
 		}
 
 		LeafShieldUIPosY: {
-			Label: Leaf Shield UI Y
+			Label: Leaf Shield UI Y Position
 			Tooltip: ""
 		}
 
 		CooldownUIIconAlpha: {
-			Label: Cooldown UI Icon Alpha
+			Label: Cooldown Icon Opacity
 			Tooltip: ""
 		}
 
 		CooldownUIOverallAlpha: {
-			Label: Cooldown UI Overall Alpha
+			Label: Cooldown UI Opacity
 			Tooltip: ""
 		}
 
 		LumenAegisUIPosX: {
-			Label: Lumen Aegis UI X
+			Label: Lumen Aegis UI X Position
 			Tooltip: ""
 		}
 
 		LumenAegisUIPosY: {
-			Label: Lumen Aegis UI Y
+			Label: Lumen Aegis UI Y Position
 			Tooltip: ""
 		}
 
 		BloodGodHeartUIPosX: {
-			Label: Blood God Heart UI X
+			Label: Blood God Heart UI X Position
 			Tooltip: ""
 		}
 
 		BorderlessUIPosX: {
-			Label: Borderless UI X
+			Label: Borderless UI X Position
 			Tooltip: ""
 		}
 
 		BorderlessUIPosY: {
-			Label: Borderless UI Y
+			Label: Borderless UI Y Position
 			Tooltip: ""
 		}
 
 		BloodGodHeartUIPosY: {
-			Label: Blood God Heart UI Y
+			Label: Blood God Heart UI Y Position
 			Tooltip: ""
+		}
+	}
+
+	LanguageConfig: {
+		DisplayName: Language Settings
+
+		UseKorean: {
+			Label: Use Korean
+			Tooltip: Use Korean for CAmod text. Disable to use English. Reload mods to apply.
 		}
 	}
 }
 
 NPCs: {
-	LauncherPhantomDragonHead.DisplayName: 팬텀 드래곤
-	LauncherPhantomDragonBody1.DisplayName: 팬텀 드래곤 몸통
-	LauncherPhantomDragonBody2.DisplayName: 팬텀 드래곤 몸통
-	LauncherPhantomDragonBody3.DisplayName: 팬텀 드래곤 몸통
-	LauncherPhantomDragonBody4.DisplayName: 팬텀 드래곤 몸통
-	LauncherPhantomDragonTail.DisplayName: 팬텀 드래곤 꼬리
-	LauncherHiveNPC.DisplayName: 발사된 벌통
-	LauncherBeeNPC.DisplayName: 소형 벌
-	LauncherTentacleNPC.DisplayName: 플랜테라 촉수
-	LauncherSharkNPC.DisplayName: 상어
+	LauncherPhantomDragonHead.DisplayName: Phantom Dragon
+	LauncherPhantomDragonBody1.DisplayName: Phantom Dragon Body
+	LauncherPhantomDragonBody2.DisplayName: Phantom Dragon Body
+	LauncherPhantomDragonBody3.DisplayName: Phantom Dragon Body
+	LauncherPhantomDragonBody4.DisplayName: Phantom Dragon Body
+	LauncherPhantomDragonTail.DisplayName: Phantom Dragon Tail
+	LauncherHiveNPC.DisplayName: Launched Hive
+	LauncherBeeNPC.DisplayName: Small Bee
+	LauncherTentacleNPC.DisplayName: Plantera Tentacle
+	LauncherSharkNPC.DisplayName: Shark
 	ControlledMonster.DisplayName: Controlled Monster
-	AdaptationSensorNPC.DisplayName: Adaptation Sensor N P C
-	RabbitMissileNPC.DisplayName: Rabbit Missile N P C
+	AdaptationSensorNPC.DisplayName: Adaptation Sensor
+	RabbitMissileNPC.DisplayName: Rabbit Missile
+}
+
+UI: {
+	Unbound: Unbound
+	DragonDamage: Head {0:N0} / Body & Tail {1:N0}
+	DragonHealth: Phantom Dragon  {0:N0} / {1:N0}
+	DragonDeath: "{0}'s Phantom Dragon has fallen."
+	BossSummary: Boss fight: {0} | Pyromancer brand damage: {1:N0} | Phantom Dragon damage: {2:N0} | Unlimited follow-up damage: {3:N0} | Adrenaline bonus damage: {4:N0}
+	LeafActivate: Press [{0}] to use the Dryad's Leaf Shield.
+	LeafDebuff: Magic projectiles inflict Dryad's Bane for 3 seconds.
+	LeafLight: Provides faint green light and reduces Abyss darkness intensity by 2.
+	LeafGrowth: Grows with each new boss defeated. The Silva armor set bonus grants maximum growth.
+	LeafProgress: Growth: {0:F1}%
+	LeafBonuses: Current bonuses:
+	LeafDamage: +{0:F1}% magic damage
+	LeafCrit: +{0:F1}% magic critical strike chance
+	LeafLife: +{0:F1}% maximum life
+	LeafRegen: +{0} life regeneration
+	LeafMana: +{0} maximum mana
+	LeafCooldown: Leaf Shield cooldown: {0:F1} seconds
+	LeafTitle: Leaf Shield
 }

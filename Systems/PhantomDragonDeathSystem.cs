@@ -50,7 +50,7 @@ namespace CAmod.Systems
             forcedOwner = owner;
             try
             {
-                owner.KillMe(PlayerDeathReason.ByCustomReason(owner.name + "의 팬텀 드래곤이 쓰러졌습니다."),
+                owner.KillMe(PlayerDeathReason.ByCustomReason(Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.DragonDeath", owner.name)),
                     Math.Max(1, owner.statLife), 0);
             }
             finally { forcedOwner = previous; }

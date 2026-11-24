@@ -13,7 +13,7 @@ namespace CAmod.UI
         private static LumenAegisPlayer Player => Main.LocalPlayer.GetModPlayer<LumenAegisPlayer>();
 
         protected override string ItemTexturePath => "CAmod/Items/LumenAegis";
-        protected override string TooltipTitle => "Lumen Aegis";
+        protected override string TooltipTitle => Terraria.Localization.Language.GetTextValue("Mods.CAmod.Items.LumenAegis.DisplayName");
         protected override float Cooldown => MathHelper.Max(Player.lumenAegisCooldown, Player.lumenAegisEquipTimer);
         protected override float CooldownMax => MathHelper.Max(Player.lumenAegisCooldownMax, EquipDelayTicks);
 

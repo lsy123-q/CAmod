@@ -1,4 +1,4 @@
-﻿using Terraria;
+using Terraria;
 using Terraria.ModLoader;
 using Microsoft.Xna.Framework;
 using Terraria.ID;
@@ -85,6 +85,14 @@ namespace CAmod.Projectiles
             target.StrikeNPC(hitInfo);
             // 엔진 정식 타격 루트를 사용한다
             Main.player[Projectile.owner].addDPS(damage);
+            EmitImpactVisuals(target, damage);
+
+            Projectile.Kill();
+        }
+
+        
+        public static void EmitImpactVisuals(NPC target, int damage)
+        {
             CombatText.NewText(
                 target.getRect(),
                 Color.White,
@@ -108,9 +116,6 @@ namespace CAmod.Projectiles
            
             
 
-            Projectile.Kill();
         }
-
-        
     }
 }

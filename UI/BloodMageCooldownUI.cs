@@ -10,7 +10,7 @@ namespace CAmod.UI
     {
         private static UIConfig Config => ModContent.GetInstance<UIConfig>();
         protected override string ItemTexturePath => "CAmod/Items/BloodMage";
-        protected override string TooltipTitle => "Porphyria";
+        protected override string TooltipTitle => Terraria.Localization.Language.GetTextValue("Mods.CAmod.Items.BloodMage.DisplayName");
         protected override float Cooldown => Main.LocalPlayer.GetModPlayer<BloodMagePlayer>().vampCooldown;
         protected override float CooldownMax => Main.LocalPlayer.GetModPlayer<BloodMagePlayer>().vampCooldownMax;
         protected override string CooldownText => CooldownMax > 0f

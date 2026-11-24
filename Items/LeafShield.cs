@@ -28,11 +28,7 @@ namespace CAmod.Items
         {
             int stage = LeafWardSystem.GetLeafShieldStage(players);
 
-            float normalized = stage / 40f;
-            float priceGold = normalized * normalized * 40f;
-            int priceCopper = (int)(priceGold * 10000f);
-
-            Item.value = Item.sellPrice(copper: priceCopper);
+            Item.value = global::CAmod.Globals.ArcaneAccessoryPricing.GetValue();
         }
 
         public override void UpdateAccessory(Player player, bool hideVisual)
@@ -68,22 +64,14 @@ namespace CAmod.Items
             // 가격 계산
             // =========================
 
-            float normalized = count / 40f;
-            float priceGold = normalized * normalized * 40f;
-            int priceCopper = (int)(priceGold * 10000f);
-
-            Item.value = Item.sellPrice(copper: priceCopper);
+            Item.value = global::CAmod.Globals.ArcaneAccessoryPricing.GetValue();
         }
 
         public override void UpdateVanity(Player player2)
         {
             int stage = LeafWardSystem.GetLeafShieldStage(player2);
 
-            float normalized = stage / 40f;
-            float priceGold = normalized * normalized * 40f;
-            int priceCopper = (int)(priceGold * 10000f);
-
-            Item.value = Item.sellPrice(copper: priceCopper);
+            Item.value = global::CAmod.Globals.ArcaneAccessoryPricing.GetValue();
         }
 
         public override bool PreDrawTooltipLine(DrawableTooltipLine line, ref int yOffset)
@@ -116,43 +104,43 @@ namespace CAmod.Items
 
             string keyText = KeySystem.leafshield.GetAssignedKeys().Count > 0
                 ? KeySystem.leafshield.GetAssignedKeys()[0]
-                : "Unbound";
+                : Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.Unbound");
 
             tooltips.Add(new TooltipLine(Mod, "L1",
-                $"Press [{keyText}] to use the Dryad NPC's Leaf Shield."));
+                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafActivate", keyText)));
 
             tooltips.Add(new TooltipLine(Mod, "L3",
-                "Magic projectiles inflict Dryad's Bane on enemies for 3 seconds."));
+                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafDebuff")));
 
             tooltips.Add(new TooltipLine(Mod, "L4",
-                "Provides a faint green light at all times and reduces Abyss darkness intensity by 2."));
+                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafLight")));
 
             tooltips.Add(new TooltipLine(Mod, "L5",
-                "This accessory grows with each new boss you defeat. Silva armor set bonus instantly grants maximum growth."));
+                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafGrowth")));
 
             tooltips.Add(new TooltipLine(Mod, "L6",
-                $"growth rate : {progress:F1}%"));
+                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafProgress", progress)));
 
             tooltips.Add(new TooltipLine(Mod, "L7",
-                "Current Applied Bonuses:"));
+                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafBonuses")));
 
             tooltips.Add(new TooltipLine(Mod, "L8",
-                $"+{bonusMagicDamage:F1}% magic damage"));
+                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafDamage", bonusMagicDamage)));
 
             tooltips.Add(new TooltipLine(Mod, "L9",
-                $"+{bonusMagicCrit:F1}% magic critical chance"));
+                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafCrit", bonusMagicCrit)));
 
             tooltips.Add(new TooltipLine(Mod, "L10",
-                $"+{bonusLifePercent:F1}% maximum life"));
+                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafLife", bonusLifePercent)));
 
             tooltips.Add(new TooltipLine(Mod, "L11",
-                $"+{bonusLifeRegen} life regeneration"));
+                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafRegen", bonusLifeRegen)));
 
             tooltips.Add(new TooltipLine(Mod, "L12",
-                $"+{bonusMana} mana"));
+                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafMana", bonusMana)));
 
             tooltips.Add(new TooltipLine(Mod, "L13",
-                $"Leaf Shield cooltime: {lastcool:F1} seconds"));
+                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafCooldown", lastcool)));
         }
 
         public override void AddRecipes()

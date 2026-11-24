@@ -12,7 +12,7 @@ namespace CAmod.UI
         private static UIConfig Config => ModContent.GetInstance<UIConfig>();
 
         protected override string ItemTexturePath => "CAmod/Items/BloodGodHeart";
-        protected override string TooltipTitle => "Blood God Heart";
+        protected override string TooltipTitle => Terraria.Localization.Language.GetTextValue("Mods.CAmod.Items.BloodGodHeart.DisplayName");
         protected override float Cooldown => Main.LocalPlayer.GetModPlayer<BloodGodHeartPlayer>().bloodHeartCooldown;
         protected override float CooldownMax => BloodHeartCooldownMax;
         protected override Vector2 IconDrawSize => new Vector2(19.8f * 42f / 30f, 25.08f);

@@ -18,11 +18,38 @@ namespace CAmod.Players
         public bool leafShieldVisible;
 
         private int masterProjectileIndex = -1;
+        private bool wasLeafShieldEquipped;
 
         public override void ResetEffects()
         {
             leafShieldEquipped = false;
             leafShieldVisible = false;
+        }
+
+        public override void PostUpdateEquips()
+        {
+            if (!leafShieldEquipped && (wasLeafShieldEquipped || leafShieldActive))
+            {
+                if (leafShieldActive)
+                {
+                    int cooldown = GetMaxCooldownTicks();
+                    leafShieldCooldown = Math.Max(leafShieldCooldown, cooldown);
+                    leafShieldCooldownmax = Math.Max(leafShieldCooldownmax, leafShieldCooldown);
+                }
+                leafShieldActive = false;
+                leafShieldTimer = 0;
+                masterProjectileIndex = -1;
+
+                // Unequipping cancels immediately, including an already fading shield.
+                // Only the owner authoritatively kills networked projectiles.
+                if (Main.netMode == NetmodeID.SinglePlayer || Player.whoAmI == Main.myPlayer)
+                {
+                    foreach (Projectile projectile in Main.ActiveProjectiles)
+                        if (projectile.owner == Player.whoAmI && projectile.ModProjectile is LeafBlowerOrbit)
+                            projectile.Kill();
+                }
+            }
+            wasLeafShieldEquipped = leafShieldEquipped;
         }
 
         public override void OnRespawn()
@@ -109,6 +136,11 @@ namespace CAmod.Players
 
         public override void PostUpdate()
         {
+            if (!leafShieldEquipped)
+            {
+                if (leafShieldCooldown > 0) leafShieldCooldown--;
+                return;
+            }
             if (leafShieldEquipped)
             {
                 Lighting.AddLight(Player.Center, 0.1f, 0.2f, 0.1f);

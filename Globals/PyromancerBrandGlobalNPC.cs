@@ -16,6 +16,7 @@ namespace CAmod.Globals
     public class PyromancerBrandGlobalNPC : GlobalNPC
     {
         public const byte SyncPacket = 1;
+        public const byte ClearOwnerPacket = 9;
         public override bool InstancePerEntity => true;
         // Allocated only when this NPC actually receives a brand.
         private Dictionary<int, BrandState> brands;
@@ -35,6 +36,31 @@ namespace CAmod.Globals
 
         public bool HasBrand(int owner) => brands != null && brands.ContainsKey(owner);
 
+        public static void ClearOwnerBrands(int owner, bool sync = false, int ignoreClient = -1)
+        {
+            if (owner < 0 || owner >= Main.maxPlayers) return;
+            foreach (NPC npc in Main.ActiveNPCs)
+            {
+                var global = npc.GetGlobalNPC<PyromancerBrandGlobalNPC>();
+                if (global.brands == null) continue;
+                global.brands.Remove(owner);
+                if (global.brands.Count == 0) global.brands = null;
+            }
+            if (!sync || Main.netMode == NetmodeID.SinglePlayer) return;
+            ModPacket packet = ModContent.GetInstance<global::CAmod.CAmod>().GetPacket();
+            packet.Write(ClearOwnerPacket);
+            packet.Write((byte)owner);
+            packet.Send(-1, ignoreClient);
+        }
+
+        public static void HandleClearOwnerPacket(BinaryReader reader, int sender)
+        {
+            int owner = reader.ReadByte();
+            if (owner >= Main.maxPlayers || (Main.netMode == NetmodeID.Server && owner != sender))
+                return;
+            ClearOwnerBrands(owner, sync: Main.netMode == NetmodeID.Server, ignoreClient: sender);
+        }
+
         public void AddBrand(NPC npc, int owner, int amount)
         {
             brands ??= new Dictionary<int, BrandState>();
@@ -47,7 +73,9 @@ namespace CAmod.Globals
             SendState(npc, state);
         }
 
-        public override void PostAI(NPC npc)
+        // Called once per tick after ALL NPC AI, never between a worm's head/body AI.
+        // Damage here cannot make later segments see a new phase before the head does.
+        internal void UpdateAfterNPCs(NPC npc)
         {
             if (brands == null)
                 return;
@@ -92,6 +120,9 @@ namespace CAmod.Globals
                 return;
             NPC npc = Main.npc[npcIndex];
             if (!npc.active || npc.type != npcType || npc.life <= 0)
+                return;
+            if (state.Owner == Main.myPlayer
+                && !Main.player[state.Owner].GetModPlayer<PyromancerPlayer>().HasConduitEquipped)
                 return;
             var global = npc.GetGlobalNPC<PyromancerBrandGlobalNPC>();
             global.brands ??= new Dictionary<int, BrandState>();
@@ -149,6 +180,7 @@ namespace CAmod.Globals
             public bool Update(NPC target)
             {
                 if (Owner < 0 || Owner >= Main.maxPlayers || !Main.player[Owner].active
+                    || (Owner == Main.myPlayer && !Main.player[Owner].GetModPlayer<PyromancerPlayer>().HasConduitEquipped)
                     || !target.active || target.life <= 0)
                     return false;
 
@@ -233,18 +265,14 @@ namespace CAmod.Globals
                 float totalDistance = Vector2.Distance(previous, center) + particleDistanceRemainder;
                 int movementCount = (int)(totalDistance / particleSpacing);
                 particleDistanceRemainder = totalDistance - movementCount * particleSpacing;
-                fireCount = Math.Min(50, Math.Max(fireCount, movementCount));
+                fireCount = Math.Min(100, Math.Max(fireCount, movementCount));
     
                 float stackRatio = max > 0f
                     ? MathHelper.Clamp(damagePerTick / max, 0f, 1f)
                     : 0f;
     
-                // A bounded size range instead of clipping random samples at 25 or 40.
-                // Hitbox growth approaches 40 smoothly; every sample remains at least 25.
+                // Hitbox/intensity-based size, clamped to a minimum of 20 and maximum of 40.
                 float hitboxAverage = (target.width + target.height) * 0.5f;
-                float sizeRange = 15f * (hitboxAverage / (hitboxAverage + 13f));
-                float minSize = 25f + sizeRange * (0.6f * intensity);
-                float maxSize = 25f + sizeRange * (0.2f + 0.8f * intensity);
 
                 for (int i = 0; i < fireCount; i++)
                 {
@@ -259,7 +287,9 @@ namespace CAmod.Globals
                     Vector2 velocity = new Vector2(
                         Main.rand.NextFloat(-0.6f, 0.6f),
                         Main.rand.NextFloat(-5.0f, -0.5f));
-                    float scaleValue = Main.rand.NextFloat(minSize, maxSize);
+                    float scaleValue = MathHelper.Clamp(
+                        Main.rand.NextFloat(0.7f, 1.2f) * (0.7f + intensity * 0.6f)
+                        * 0.3f * hitboxAverage, 20f, 40f);
                     ParticleInfo info = new ParticleInfo(
                         new System.Numerics.Vector2(spawnPos.X, spawnPos.Y),
                         new System.Numerics.Vector2(velocity.X, velocity.Y),

@@ -29,6 +29,9 @@ namespace CAmod.Players
         public bool endflag = false;
         public int progress = 0;
         private Vector2 oldpos;
+
+        internal void ResetParticleInterpolation() => oldpos = Player.Center;
+        public override void OnEnterWorld() => ResetParticleInterpolation();
         
         public int dustprogress = 0;
 
@@ -44,6 +47,7 @@ namespace CAmod.Players
         }
         public override void OnRespawn()
         {
+            ResetParticleInterpolation();
             gateTime = 0;          // 무적 시간을 초기화한다
             gateCooldown = 0;      // 쿨타임을 초기화한다
             gateCooldownmax = 0;   // 최대 쿨타임을 초기화한다

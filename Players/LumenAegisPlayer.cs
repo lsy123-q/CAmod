@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -19,6 +19,14 @@ namespace CAmod.Players
         public bool lumenAegisEquipped;
         public bool lumenAegisActive;
         private bool lumenAegisFreeDodgePending;
+        private bool lumenProtectedHit;
+        private Player.HurtInfo lumenOriginalHit;
+        internal bool LumenAdrenalineHandled { get; private set; }
+
+        // A ready shield counts even before the first hit creates its durability.
+        internal bool HasReadyOrActiveShield => lumenAegisEquipped
+            && ((lumenAegisActive && lumenAegisShield > 0f)
+                || (!lumenAegisActive && lumenAegisCooldown <= 0 && lumenAegisEquipTimer <= 0));
         private const float NormalFresnelPower = 5f;
 
         public float lumenAegisShield;
@@ -362,6 +370,9 @@ namespace CAmod.Players
         public override void ModifyHurt(
             ref Player.HurtModifiers modifiers)
         {
+            lumenAegisFreeDodgePending = false;
+            LumenAdrenalineHandled = false;
+            lumenProtectedHit = HasReadyOrActiveShield;
             if (!lumenAegisEquipped)
                 return;
 
@@ -390,18 +401,46 @@ namespace CAmod.Players
         }
         public override bool FreeDodge(Player.HurtInfo info)
         {
+            // Evolution creates MirrorBlasts before FreeDodge, but starts its cooldown
+            // in ConsumableDodge. Complete that pending proc even if Lumen absorbs all.
+            // Use the pre-shield damage so its damage gate/cooldown scale stays valid.
+            bool evolutionDodged = false;
+            if (lumenProtectedHit && calamityPlayer != null && calamityPlayer.procDodgeEffects)
+                evolutionDodged = calamityPlayer.ConsumableDodge(lumenOriginalHit);
+
             if (lumenAegisFreeDodgePending)
             {
                 lumenAegisFreeDodgePending = false;
+                // OnHurt is skipped for shield absorption. Preserve any pending Chalice overflow
+                // before Calamity clears its per-hit pending buffer on the next update.
+                if (!evolutionDodged && IsChaliceActive() && calamityPlayer.chaliceBleedoutToApplyOnHurt > 0)
+                {
+                    calamityPlayer.chaliceBleedoutBuffer += calamityPlayer.chaliceBleedoutToApplyOnHurt;
+                    calamityPlayer.chaliceBleedoutToApplyOnHurt = 0;
+                }
                 return true;
             }
+            return evolutionDodged;
+        }
 
-            return false;
+        private void GrantAbsorbedHitImmunity(Player.HurtInfo info)
+        {
+            lumenAegisImmuneTime += 40;
+            global::CalamityMod.CalamityUtils.GiveIFrames(Player, info.CooldownCounter, 40, true);
         }
 
         private void ModifyLumenAegisHurt(
             ref Player.HurtInfo info)
         {
+            lumenOriginalHit = info;
+            if (lumenProtectedHit && info.Damage > 0 && calamityPlayer != null
+                && calamityPlayer.AdrenalineEnabled && !calamityPlayer.draedonsHeart
+                && !calamityPlayer.adrenalineModeActive)
+            {
+                calamityPlayer.adrenaline = Math.Max(0f, calamityPlayer.adrenaline * 0.5f);
+                calamityPlayer.adrenalinePauseTimer += global::CAmod.Systems.LumenAegisCalamitySystem.AdrenalinePauseAfterHit;
+                LumenAdrenalineHandled = true;
+            }
             // 이미 활성화된 보호막을 처리한다
             if (lumenAegisActive)
             {
@@ -409,7 +448,8 @@ namespace CAmod.Players
                     (int)Math.Ceiling(
                         info.Damage * (1f - ShieldDamageReduction));
 
-                lumenAegisShield -= shieldDamage;
+                float overflowDamage = Math.Max(0f, shieldDamage - lumenAegisShield);
+                lumenAegisShield = Math.Max(0f, lumenAegisShield - shieldDamage);
 
                 // 성배 버퍼가 적용되기 전의 값을 저장한다
                 double chaliceBufferBefore =
@@ -461,11 +501,6 @@ namespace CAmod.Players
                     ShieldHitSound,
                     Player.Center);
 
-                lumenAegisImmuneTime += 40;
-
-                Player.immune = true;
-                Player.immuneTime = 40;
-
                 CombatText.NewText(
                     Player.Hitbox,
                     Color.Gray,
@@ -473,13 +508,16 @@ namespace CAmod.Players
 
                 if (lumenAegisShield > 0f)
                 {
-                    lumenAegisFreeDodgePending = true;
+                    GrantAbsorbedHitImmunity(info);
+                lumenAegisFreeDodgePending = true;
                     info.Damage = 0;
                     return;
                 }
 
-                if (lumenAegisShield == 0f)
+                if (lumenAegisShield == 0f && overflowDamage <= 0f)
                 {
+                    GrantAbsorbedHitImmunity(info);
+                lumenAegisFreeDodgePending = true;
                     info.Damage = 0;
                     SoundEngine.PlaySound(
                         ShieldBreakSound,
@@ -490,8 +528,7 @@ namespace CAmod.Players
                 }
 
                 // 보호막을 초과한 피해를 실제 피해량으로 환산한다
-                float overflowDamage =
-                    -lumenAegisShield;
+                lumenAegisFreeDodgePending = false;
 
                 lumenAegisShield = 0f;
 
@@ -544,7 +581,8 @@ namespace CAmod.Players
                 (int)Math.Ceiling(
                     info.Damage * (1f - ShieldDamageReduction));
 
-            lumenAegisShield -= initialShieldDamage;
+            float initialOverflowDamage = Math.Max(0f, initialShieldDamage - lumenAegisShield);
+            lumenAegisShield = Math.Max(0f, lumenAegisShield - initialShieldDamage);
 
             // 최초 방어에서 성배 버퍼가 적용되기 전의 값을 저장한다
             double initialChaliceBufferBefore =
@@ -598,11 +636,6 @@ namespace CAmod.Players
                 ShieldHitSound,
                 Player.Center);
 
-            lumenAegisImmuneTime += 40;
-
-            Player.immune = true;
-            Player.immuneTime = 40;
-
             CombatText.NewText(
                 Player.Hitbox,
                 Color.Gray,
@@ -610,13 +643,16 @@ namespace CAmod.Players
 
             if (lumenAegisShield > 0f)
             {
+                GrantAbsorbedHitImmunity(info);
                 lumenAegisFreeDodgePending = true;
                 info.Damage = 0;
                 return;
             }
 
-            if (lumenAegisShield == 0f)
+            if (lumenAegisShield == 0f && initialOverflowDamage <= 0f)
             {
+                GrantAbsorbedHitImmunity(info);
+                lumenAegisFreeDodgePending = true;
                 info.Damage = 0;
                 SoundEngine.PlaySound(
                     ShieldBreakSound,
@@ -627,8 +663,7 @@ namespace CAmod.Players
             }
 
             // 최초 발동에서 보호막을 초과한 피해를 환산한다
-            float initialOverflowDamage =
-                -lumenAegisShield;
+            lumenAegisFreeDodgePending = false;
 
             lumenAegisShield = 0f;
 

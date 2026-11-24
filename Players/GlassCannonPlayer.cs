@@ -101,16 +101,16 @@ namespace CAmod.Players
             // 타겟 id를 ai[0]에 저장한다
             Main.projectile[proj].ai[0] = target.whoAmI;
             Main.projectile[proj].netUpdate = true;
-            for (int j = 0; j < 3; j++)
-            {
-                SoundEngine.PlaySound(BonusHitSound, target.Center);
-            }// 타격 위치에서 랜덤 사운드 출력한다
-
-
+            PlayBonusHitSound(target.Center);
 
             // 추가 고정 피해를 투사체로 전송한다
         }
 
+        public static void PlayBonusHitSound(Microsoft.Xna.Framework.Vector2 position)
+        {
+            for (int j = 0; j < 3; j++)
+                SoundEngine.PlaySound(BonusHitSound, position);
+        }
         public override void UpdateLifeRegen()
         {
             if (!glassCannonEquipped)

@@ -45,7 +45,7 @@ namespace CAmod.UI
                 }
                 Vector2 mouse = Main.MouseScreen;
                 if (new Rectangle(x, y, frame.Width, frame.Height).Contains(mouse.ToPoint()))
-                    Utils.DrawBorderString(batch, $"팬텀 드래곤  {npc.life:N0} / {npc.lifeMax:N0}",
+                    Utils.DrawBorderString(batch, Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.DragonHealth", npc.life, npc.lifeMax),
                         mouse + new Vector2(16f, 16f), new Color(135, 255, 230), 0.8f);
                 break;
             }

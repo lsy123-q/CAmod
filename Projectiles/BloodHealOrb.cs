@@ -88,26 +88,14 @@ namespace CAmod.Projectiles
                     healRatio
                 );
 
-                // 회복량 1~1000에 따라 파티클 크기를 1~10으로 제한한다
-                float burstParticleSize = MathHelper.Clamp(
-                    MathHelper.Lerp(1f, 10f, healed / 1000f),
-                    1f,
-                    10f
-                );
-
-                // 회복량 1000에서 생존시간이 2배가 되며 그 이상은 증가하지 않는다
-                float lifetimeMultiplier =
-                    1f + MathHelper.Clamp(healed / 1000f, 0f, 1f);
-
-                int burstDuration =
-                    (int)(60f * lifetimeMultiplier);
+                GetParticleAppearance(healed, out float burstParticleSize, out int burstDuration);
 
                 for (int i = 0; i < 35; i++)
                 {
                     Vector2 vel =
                         Main.rand.NextVector2Circular(2f, 2f) * scale;
 
-                    BloodParticleSystem.Buffer.Create(
+                    BloodOrbMaskSystem.Create(
                         new ParticleInfo(
                             position: Projectile.Center.ToNumerics(),
                             velocity: vel.ToNumerics(),
@@ -160,8 +148,9 @@ namespace CAmod.Projectiles
                 const float particleSpacing = 2.5f;
 
                 // 이전 프레임에서 남은 거리를 이번 이동거리에 합산한다
+                float previousRemainder = particleDistanceRemainder;
                 float totalDistance =
-                    particleDistanceRemainder + distMove;
+                    previousRemainder + distMove;
 
                 int stepCount =
                     (int)(totalDistance / particleSpacing);
@@ -180,27 +169,12 @@ namespace CAmod.Projectiles
                     player.statLifeMax2 - player.statLife
                 );
 
-                float particleScale =
-                    0.15f + MathF.Sqrt(healed) * 0.14f;
-
-                particleScale =
-                    Math.Min(particleScale, 1.75f);
-
-                // 회복량 1000에서 생존시간이 2배가 되며 그 이상은 증가하지 않는다
-                float lifetimeMultiplier =
-                    1f + MathHelper.Clamp(healed / 1000f, 0f, 1.5f);
-
-                int trailDuration =
-                    (int)(45f * lifetimeMultiplier);
+                GetParticleAppearance(healed, out float particleSize, out int trailDuration);
 
                 if (stepCount > 0)
                 {
                     // 파티클이 실제 이동 경로를 따라 균등하게 배치되도록 한다
-                    float distanceToFirst =
-                        particleSpacing -
-                        (particleDistanceRemainder == 0f
-                            ? particleSpacing
-                            : particleDistanceRemainder);
+                    float distanceToFirst = particleSpacing - previousRemainder;
 
                     for (int i = 0; i < stepCount; i++)
                     {
@@ -208,7 +182,7 @@ namespace CAmod.Projectiles
                             distanceToFirst + i * particleSpacing;
 
                         if (distanceFromStart > distMove)
-                            break;
+                            distanceFromStart = distMove;
 
                         float t =
                             distanceFromStart / distMove;
@@ -216,14 +190,14 @@ namespace CAmod.Projectiles
                         Vector2 particlePos =
                             Vector2.Lerp(oldPos, nextPos, t);
 
-                        BloodParticleSystem.Buffer.Create(
+                        BloodOrbMaskSystem.Create(
                             new ParticleInfo(
                                 position: particlePos.ToNumerics(),
                                 velocity: Vector2.Zero.ToNumerics(),
                                 rotation: 0f,
                                 scale: new System.Numerics.Vector2(
-                                    particleScale * 8f,
-                                    particleScale * 8f
+                                    particleSize,
+                                    particleSize
                                 ),
                                 depth: 1f,
                                 color: Color.White,
@@ -235,6 +209,13 @@ namespace CAmod.Projectiles
             }
         }
 
+        // Both trail and arrival particles use the original trail's size and lifetime.
+        private static void GetParticleAppearance(int healed, out float size, out int duration)
+        {
+            size = Math.Min(0.15f + MathF.Sqrt(Math.Max(0, healed)) * 0.14f, 1.75f) * 8f;
+            duration = (int)(45f * (1f + MathHelper.Clamp(healed / 1000f, 0f, 1.5f)));
+            duration = (duration * 3 + 1) / 2; // 기존 수명의 1.5배, 반 틱은 올림.
+        }
         internal static Vector2 GetHomingOffset(Projectile projectile, Player player)
         {
             Vector2 target = player.position + new Vector2(

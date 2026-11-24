@@ -1,0 +1,55 @@
+using CAmod.Players;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+
+namespace CAmod.Items
+{
+    public abstract class SpellScorchAccessory : ModItem
+    {
+        protected abstract SpellScorchFlames Flame { get; }
+        protected abstract int Rarity { get; }
+
+        public override void SetDefaults()
+        {
+            Item.width = 28;
+            Item.height = 28;
+            Item.accessory = true;
+            Item.rare = Rarity;
+            Item.value = Item.sellPrice(gold: 5);
+        }
+
+        public override void UpdateAccessory(Player player, bool hideVisual)
+        {
+            player.GetModPlayer<SpellScorchPlayer>().Flames |= Flame;
+        }
+    }
+
+    public class SpellScorchBrimstone : SpellScorchAccessory
+    {
+        public override string Texture => "CAmod/Items/SpellScorch1";
+        protected override SpellScorchFlames Flame => SpellScorchFlames.Brimstone;
+        protected override int Rarity => ItemRarityID.Pink;
+    }
+
+    public class SpellScorchHoly : SpellScorchAccessory
+    {
+        public override string Texture => "CAmod/Items/SpellScorch2";
+        protected override SpellScorchFlames Flame => SpellScorchFlames.Holy;
+        protected override int Rarity => ModContent.RarityType<CalamityMod.Rarities.Turquoise>();
+    }
+
+    public class SpellScorchGodSlayer : SpellScorchAccessory
+    {
+        public override string Texture => "CAmod/Items/SpellScorch3";
+        protected override SpellScorchFlames Flame => SpellScorchFlames.GodSlayer;
+        protected override int Rarity => ModContent.RarityType<CalamityMod.Rarities.CosmicPurple>();
+    }
+
+    public class SpellScorchDragonfire : SpellScorchAccessory
+    {
+        public override string Texture => "CAmod/Items/SpellScorch4";
+        protected override SpellScorchFlames Flame => SpellScorchFlames.Dragonfire;
+        protected override int Rarity => ModContent.RarityType<CalamityMod.Rarities.BurnishedAuric>();
+    }
+}

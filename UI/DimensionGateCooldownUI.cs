@@ -10,7 +10,7 @@ namespace CAmod.UI
     {
         private static UIConfig Config => ModContent.GetInstance<UIConfig>();
         protected override string ItemTexturePath => "CAmod/Items/DimensionGate";
-        protected override string TooltipTitle => "Dimension Gate";
+        protected override string TooltipTitle => Terraria.Localization.Language.GetTextValue("Mods.CAmod.Items.DimensionGate.DisplayName");
         protected override float Cooldown => Main.LocalPlayer.GetModPlayer<DimGatePlayer>().gateCooldown;
         protected override float CooldownMax => Main.LocalPlayer.GetModPlayer<DimGatePlayer>().gateCooldownmax;
         protected override Vector2 ItemPosition

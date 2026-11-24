@@ -1,4 +1,4 @@
-﻿using Terraria.ModLoader;
+using Terraria.ModLoader;
 using Terraria.ModLoader.Config;
 using System.ComponentModel;
 
@@ -9,43 +9,47 @@ namespace CAmod.Configs
         public override ConfigScope Mode => ConfigScope.ClientSide;
 
         [Header("BloodMageCooldownUI")]
-        [DefaultValue(16f)] [Range(0f, 1920f)] [Label("Blood Mage UI X")]
+        [DefaultValue(16f)] [Range(0f, 1920f)]
         public float BloodMageUIPosX = 16f;
-        [DefaultValue(794f)] [Range(0f, 1080f)] [Label("Blood Mage UI Y")]
+        [DefaultValue(794f)] [Range(0f, 1080f)]
         public float BloodMageUIPosY = 794f;
 
         [Header("DimensionGateCooldownUI")]
-        [DefaultValue(16f)] [Range(0f, 1920f)] [Label("Dimension Gate UI X")]
+        [DefaultValue(16f)] [Range(0f, 1920f)]
         public float DimensionGateUIPosX = 16f;
-        [DefaultValue(794f)] [Range(0f, 1080f)] [Label("Dimension Gate UI Y")]
+        [DefaultValue(794f)] [Range(0f, 1080f)]
         public float DimensionGateUIPosY = 794f;
 
         [Header("LeafShieldCooldownUI")]
-        [DefaultValue(16f)] [Range(0f, 1920f)] [Label("Leaf Shield UI X")]
+        [DefaultValue(16f)] [Range(0f, 1920f)]
         public float LeafShieldUIPosX = 16f;
-        [DefaultValue(794f)] [Range(0f, 1080f)] [Label("Leaf Shield UI Y")]
+        [DefaultValue(794f)] [Range(0f, 1080f)]
         public float LeafShieldUIPosY = 794f;
 
         [Header("LumenAegisCooldownUI")]
-        [DefaultValue(16f)] [Range(0f, 1920f)] [Label("Lumen Aegis UI X")]
+        [DefaultValue(16f)] [Range(0f, 1920f)]
         public float LumenAegisUIPosX = 16f;
-        [DefaultValue(794f)] [Range(0f, 1080f)] [Label("Lumen Aegis UI Y")]
+        [DefaultValue(794f)] [Range(0f, 1080f)]
         public float LumenAegisUIPosY = 794f;
 
         [Header("BloodGodHeartCooldownUI")]
-        [DefaultValue(16f)] [Range(0f, 1920f)] [Label("Blood God Heart UI X")]
+        [DefaultValue(16f)] [Range(0f, 1920f)]
         public float BloodGodHeartUIPosX = 16f;
-        [DefaultValue(794f)] [Range(0f, 1080f)] [Label("Blood God Heart UI Y")]
+        [DefaultValue(794f)] [Range(0f, 1080f)]
         public float BloodGodHeartUIPosY = 794f;
 
         [Header("ArcaneCooldownUI")]
-        [DefaultValue(1f)] [Range(0.5f, 2f)] [Increment(0.05f)] [Label("Arcane Cooldown UI Scale")]
+        [DefaultValue(1f)] [Range(0.5f, 2f)] [Increment(0.05f)]
         public float ArcaneCooldownUIScale = 1f;
+        [DefaultValue(1.35f)] [Range(0.5f, 3f)] [Increment(0.05f)]
+        public float ArcaneAccessoryImageScale = 1.35f;
+        [DefaultValue(0.75f)] [Range(0.25f, 2f)] [Increment(0.05f)]
+        public float ArcaneAccessoryWorldScale = 0.75f;
 
-        [DefaultValue(0.95f)] [Range(0f, 1f)] [Increment(0.05f)] [Label("Cooldown UI Icon Alpha")]
+        [DefaultValue(0.95f)] [Range(0f, 1f)] [Increment(0.05f)]
         public float CooldownUIIconAlpha = 0.95f;
 
-        [DefaultValue(0.8f)] [Range(0f, 1f)] [Increment(0.05f)] [Label("Cooldown UI Overall Alpha")]
+        [DefaultValue(0.8f)] [Range(0f, 1f)] [Increment(0.05f)]
         public float CooldownUIOverallAlpha = 0.8f;
     }
 }

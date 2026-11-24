@@ -97,7 +97,7 @@ namespace CAmod.UI
 
                     Vector2 localMouse = (Main.MouseScreen - entry.Position).RotatedBy(-npc.rotation);
                     if (Math.Abs(localMouse.X) <= origin.X * scale && Math.Abs(localMouse.Y) <= origin.Y * scale)
-                        text = "팬텀 드래곤";
+                        text = Terraria.Localization.Language.GetTextValue("Mods.CAmod.NPCs.LauncherPhantomDragonHead.DisplayName");
                 }
             }
             finally

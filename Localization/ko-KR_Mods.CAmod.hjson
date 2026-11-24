@@ -1,0 +1,12 @@
+﻿Configs: {
+    UIConfig: {
+        ArcaneAccessoryWorldScale: {
+            Label: 아케인 장신구 드롭 이미지 배율
+            Tooltip: 바닥에 드롭된 아케인 장신구 이미지의 크기입니다. 기본 0.75배. 인벤토리·쿨타임 아이콘 배율 및 아이템 판정 크기에는 영향을 주지 않습니다.
+        }
+        ArcaneAccessoryImageScale: {
+            Label: 아케인 장신구 공통 이미지 배율
+            Tooltip: 아케인 장신구 6종의 아이템 이미지와 쿨타임 아이콘에 곱하는 배율입니다. 기본 1.35배. 디멘션 게이트의 개별 배율과 함께 적용됩니다.
+        }
+    }
+}

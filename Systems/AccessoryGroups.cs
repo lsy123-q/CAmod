@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Terraria.ModLoader;
 
 using CAmod.Items;
@@ -13,15 +13,17 @@ namespace CAmod.Systems
         {
             glassGroup = new List<int>
             {
-                ModContent.ItemType<GlassCannon>(),     // 유리대포
                 ModContent.ItemType<LeafShield>(),      // 리프실드
                 ModContent.ItemType<BloodMage>(),       // 블러드메이지
                 ModContent.ItemType<DimensionGate>(),   // 데멘션게이트
                 ModContent.ItemType<Pyromancer>(),      // 파이로맨서
                 ModContent.ItemType<PhantomDragonLauncher>()
             };
-            if (ModLoader.TryGetMod("asd", out Mod asdMod) && asdMod.TryFind<ModItem>("Borderless", out var borderless))
-                glassGroup.Add(borderless.Type);
+            if (ModLoader.TryGetMod("asd", out Mod asdMod))
+            {
+                if (asdMod.TryFind<ModItem>("GlassCannon", out var glass)) glassGroup.Add(glass.Type);
+                if (asdMod.TryFind<ModItem>("PhantomDragonLauncher", out var dragon)) glassGroup.Add(dragon.Type);
+            }
         }
     }
 }
