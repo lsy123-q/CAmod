@@ -18,7 +18,7 @@ namespace CAmod.Items
         public const int BASE_TICK_DAMAGE = 1;
         public const int TICK_INCREASE_PER_SECOND = 10;
         public const int BALANCED_TICK_DAMAGE_CAP = 600;
-        public const float BRAND_DAMAGE_PER_DEBUFF = 0.25f;
+        public const float MAGIC_DAMAGE_PER_DEBUFF = 0.01f;
         public override void SetDefaults()
         {
             Item.width = 28;
@@ -85,8 +85,8 @@ namespace CAmod.Items
             float magicPowerValue = (magicAdd + genericAdd) * TotalMagicCrit;
 
             magicPowerValue = (int)Math.Round(1000 * magicPowerValue);
-            float brandBonus = owner.GetModPlayer<PyromancerPlayer>().BrandDamageBonus;
-            magicPowerValue = Math.Max(1f, magicPowerValue) * (1f + brandBonus);
+            int heatCount = owner.GetModPlayer<PyromancerPlayer>().TargetDebuffsApplied;
+            magicPowerValue = Math.Max(1f, magicPowerValue);
             foreach (var line in tooltips)
             {
                 if (line.Text.Contains("[fire]"))
@@ -98,8 +98,8 @@ namespace CAmod.Items
                 if (line.Text.Contains("[damage]"))
                 {
 
-                    line.Text = line.Text.Replace("[damage]", (brandBonus * 100f).ToString("0.##"));
-                    // Display the current Flame Sigil damage bonus.
+                    line.Text = line.Text.Replace("[damage]", heatCount.ToString());
+                    // Display the additive magic damage and critical chance bonus.
                 }
             }
             int prefixIndex = tooltips.FindIndex(t => t.Name == "Prefix");
@@ -206,7 +206,8 @@ namespace CAmod.Items
 
                 mp.TargetDebuffsApplied = (int)mp.CurrentBuffCount;
 
-                mp.BrandDamageBonus = BRAND_DAMAGE_PER_DEBUFF * mp.TargetDebuffsApplied;
+                player.GetDamage(DamageClass.Magic) += MAGIC_DAMAGE_PER_DEBUFF * mp.TargetDebuffsApplied;
+                player.GetCritChance(DamageClass.Magic) += mp.TargetDebuffsApplied;
              
 
             }

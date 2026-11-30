@@ -16,6 +16,24 @@ namespace CAmod.Players
         // 장착 및 실드 상태
         // =========================
 
+        public float ggReadyBrightness = .15f;
+        public float ggActiveBrightness = .5f;
+        public float ggHitBrightness = 1f;
+        // Shield-hit Star particles: lifetime in ticks, initial speed in px/tick.
+        public int ttParticleLifetime = 120;
+        public float ttParticleSpeedMin = .5f;
+        public float ttParticleSpeedMax = 3f;
+        internal int LumenDyeShader;
+        internal static float ShieldBrightness(float visualAlpha, bool active, bool ending,
+            float ready, float activeBrightness, float hit)
+        {
+            static float Safe(float value, float fallback) => float.IsFinite(value) ? Math.Clamp(value, 0f, 5f) : fallback;
+            ready = Safe(ready, .15f); activeBrightness = Safe(activeBrightness, .5f); hit = Safe(hit, 1f);
+            if (active && visualAlpha >= .5f)
+                return MathHelper.Lerp(activeBrightness, hit, Math.Clamp((visualAlpha - .5f) * 2f, 0f, 1f));
+            return visualAlpha * ((active || ending) ? activeBrightness / .5f : ready / .15f);
+        }
+
         public bool lumenAegisEquipped;
         public bool lumenAegisActive;
         private bool lumenAegisFreeDodgePending;
@@ -116,6 +134,7 @@ namespace CAmod.Players
         public override void ResetEffects()
         {
             lumenAegisEquipped = false;
+            LumenDyeShader = 0;
         }
 
         public override void Initialize()
@@ -444,6 +463,7 @@ namespace CAmod.Players
             // 이미 활성화된 보호막을 처리한다
             if (lumenAegisActive)
             {
+                Player.GetModPlayer<UnlimitedPlayer>().NotifyShieldHit();
                 int shieldDamage =
                     (int)Math.Ceiling(
                         info.Damage * (1f - ShieldDamageReduction));
@@ -475,27 +495,7 @@ namespace CAmod.Players
 
                 int dustCount = totalShieldDamage / 6;
 
-                for (int k = 0; k < dustCount; k++)
-                {
-                    Vector2 direction =
-                        Main.rand.NextVector2Unit();
-
-                    Vector2 spawnPosition =
-                        Player.Center + direction * 20f;
-
-                    Vector2 particleVelocity =
-                        direction * Main.rand.NextFloat(2f, 6f);
-
-                    direction.Y *= 0.6f;
-
-                    Dust dust2 = Dust.NewDustPerfect(
-                        spawnPosition,
-                        DustID.Electric,
-                        particleVelocity);
-
-                    dust2.scale = Main.rand.NextFloat(0.9f, 1.5f);
-                    dust2.noGravity = true;
-                }
+                global::CAmod.Particles.LumenHitParticleSystem.Emit(Player, dustCount);
 
                 SoundEngine.PlaySound(
                     ShieldHitSound,
@@ -577,6 +577,7 @@ namespace CAmod.Players
             if (!lumenAegisActive)
                 return;
 
+            Player.GetModPlayer<UnlimitedPlayer>().NotifyShieldHit();
             int initialShieldDamage =
                 (int)Math.Ceiling(
                     info.Damage * (1f - ShieldDamageReduction));
@@ -610,27 +611,7 @@ namespace CAmod.Players
             int initialDustCount =
                 initialTotalShieldDamage / 5;
 
-            for (int k = 0; k < initialDustCount; k++)
-            {
-                Vector2 direction =
-                    Main.rand.NextVector2Unit();
-
-                Vector2 spawnPosition =
-                    Player.Center + direction * 20f;
-
-                Vector2 particleVelocity =
-                    direction * Main.rand.NextFloat(2f, 6f);
-
-                direction.Y *= 0.6f;
-
-                Dust dust2 = Dust.NewDustPerfect(
-                    spawnPosition,
-                    DustID.Electric,
-                    particleVelocity);
-
-                dust2.scale = Main.rand.NextFloat(0.9f, 1.5f);
-                dust2.noGravity = true;
-            }
+            global::CAmod.Particles.LumenHitParticleSystem.Emit(Player, initialDustCount);
 
             SoundEngine.PlaySound(
                 ShieldHitSound,
@@ -1103,8 +1084,8 @@ namespace CAmod.Players
             out float fresnelPower,
             out float scale)
         {
-            alpha =
-                lumenAegisVisualAlpha;
+            alpha = ShieldBrightness(lumenAegisVisualAlpha, lumenAegisActive, lumenAegisVisualEnding,
+                ggReadyBrightness, ggActiveBrightness, ggHitBrightness);
 
             fresnelPower =
                 lumenAegisVisualFresnelPower;

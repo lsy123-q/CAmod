@@ -10,9 +10,11 @@ namespace CAmod.Globals
         public override void ModifyNPCLoot(NPC npc, NPCLoot npcLoot)
         {
             int itemType;
-            if (npc.type == ModContent.NPCType<CalamityMod.NPCs.BrimstoneElemental.BrimstoneElemental>())
+            if (npc.type == ModContent.NPCType<CalamityMod.NPCs.BrimstoneElemental.BrimstoneElemental>()
+                || npc.type == ModContent.NPCType<CalamityMod.NPCs.CalClone.CalamitasClone>())
                 itemType = ModContent.ItemType<SpellScorchBrimstone>();
-            else if (npc.type == ModContent.NPCType<CalamityMod.NPCs.Providence.Providence>())
+            else if (npc.type == ModContent.NPCType<CalamityMod.NPCs.Providence.Providence>()
+                || npc.type == ModContent.NPCType<CalamityMod.NPCs.ProfanedGuardians.ProfanedGuardianCommander>())
                 itemType = ModContent.ItemType<SpellScorchHoly>();
             else if (npc.type == ModContent.NPCType<CalamityMod.NPCs.DevourerofGods.DevourerofGodsHead>())
                 itemType = ModContent.ItemType<SpellScorchGodSlayer>();

@@ -1,11 +1,18 @@
-﻿Items: {
+Items: {
+	BrimstoneTome: {
+		DisplayName: Azaphure's Wrath
+		Tooltip: Fires piercing brimstone bolts that accelerate, slow on impact, and stop against walls
+	}
+
 	SpellScorchBrimstone: {
 		DisplayName: Spell Scorch: Brimstone Flames
 		Tooltip:
 			'''
-			+50 maximum mana, 15% increased magic damage and +5% magic critical strike chance
-			Magic projectiles inflict Brimstone Flames for 5 seconds on hit
-			Stat bonuses do not stack with other Spell Scorch accessories
+			         5% increased magic damage and +5% magic critical strike chance
+			         Magic projectiles inflict Brimstone Flames for 5 seconds on hit
+			         Halves the duration and damage over time of Brimstone Flames inflicted on you
+			         Stat bonuses do not stack with other Spell Scorch accessories; only the highest bonus applies
+			         
 			'''
 	}
 
@@ -13,9 +20,11 @@
 		DisplayName: Spell Scorch: Holy Flames
 		Tooltip:
 			'''
-			+50 maximum mana, 15% increased magic damage and +5% magic critical strike chance
-			Magic projectiles inflict Holy Flames for 5 seconds on hit
-			Stat bonuses do not stack with other Spell Scorch accessories
+			         10% increased magic damage and +5% magic critical strike chance
+			         Magic projectiles inflict Holy Flames for 5 seconds on hit
+			         Halves the duration and damage over time of Holy Flames inflicted on you
+			         Stat bonuses do not stack with other Spell Scorch accessories; only the highest bonus applies
+			         
 			'''
 	}
 
@@ -23,9 +32,11 @@
 		DisplayName: Spell Scorch: God Slayer Inferno
 		Tooltip:
 			'''
-			+50 maximum mana, 15% increased magic damage and +5% magic critical strike chance
-			Magic projectiles inflict God Slayer Inferno for 5 seconds on hit
-			Stat bonuses do not stack with other Spell Scorch accessories
+			         15% increased magic damage and +5% magic critical strike chance
+			         Magic projectiles inflict God Slayer Inferno for 5 seconds on hit
+			         Halves the duration and damage over time of God Slayer Inferno inflicted on you
+			         Stat bonuses do not stack with other Spell Scorch accessories; only the highest bonus applies
+			         
 			'''
 	}
 
@@ -33,9 +44,11 @@
 		DisplayName: Spell Scorch: Dragonfire
 		Tooltip:
 			'''
-			+50 maximum mana, 15% increased magic damage and +5% magic critical strike chance
-			Magic projectiles inflict Dragonfire for 5 seconds on hit
-			Stat bonuses do not stack with other Spell Scorch accessories
+			         15% increased magic damage and +5% magic critical strike chance
+			         Magic projectiles inflict Dragonfire for 5 seconds on hit
+			         Halves the duration and damage over time of Dragonfire inflicted on you
+			         Stat bonuses do not stack with other Spell Scorch accessories; only the highest bonus applies
+			         
 			'''
 	}
 
@@ -45,7 +58,10 @@
 			'''
 			+50 maximum mana, 15% increased magic damage and +5% magic critical strike chance
 			Replaces Adrenaline with Unlimited; charge for 30 seconds during a boss fight without taking damage
-			Activate with your Adrenaline hotkey for 60 seconds, plus 10 seconds per Adrenaline upgrade
+			         Taking a hit at full charge grants the original Adrenaline damage reduction and consumes the charge
+			Shielded hits halve charge; ordinary dodges preserve it, but Evolution dodges reset it
+			         Adrenaline charge-speed modifiers, including Stress Pills, also apply
+			         Activate with your Adrenaline hotkey for 60 seconds, plus 10 seconds per Adrenaline upgrade
 			Mana is unlimited while active; magic hits gain a steadily growing chance to trigger a true-damage follow-up
 			Follow-up chance grows by 1.0714 percentage points per second, with 15% increased growth speed per Adrenaline upgrade; each proc deals 100% of the original source damage (growth above 100% increases proc damage instead), respecting DR and paying only any defense left over from the original hit
 			Taking damage pauses growth for 10 seconds; the active timer keeps running
@@ -128,6 +144,7 @@
 			Increases magic critical chance by up to 10% based on missing health.
 			All healing is replaced with a unique energy steal effect, triggered exclusively by magic projectile hits.
 			Its efficiency scales with life regeneration and missing life, and ignores the Moon Bite debuff.
+			         Periodic healing from Bloodfin and the Vigorous Candle also counts as life regeneration.
 			'''
 	}
 
@@ -223,9 +240,9 @@
 			and ignores debuff immunity.
 			When the Flame Sigil reaches maximum stacks,
 			multiple types of burning debuffs are inflicted on the target.
-			+25% Flame Sigil damage per Calamity Heat-type debuff on a branded enemy.
+			+1% additive magic damage and +1 percentage point of magic critical strike chance per Calamity Heat-type debuff on a branded enemy.
 			Current maximum Sigil damage: [fire]
-			Current Flame Sigil damage bonus: +[damage]%
+			Current bonus: +[damage]% magic damage and +[damage]% magic critical strike chance
 			Unequipping this accessory immediately removes all of your Flame Sigils
 			'''
 	}
@@ -412,6 +429,7 @@ Projectiles: {
 	PhantomDragonContactHit.DisplayName: Phantom Dragon Contact Hit
 	PhantomDragonHealOrb.DisplayName: Phantom Dragon Heal Orb
 	UnlimitedBonusHit.DisplayName: Unlimited Bonus Hit
+	BrimstoneTomeBolt.DisplayName: Brimstone Tome Bolt
 }
 
 Configs: {

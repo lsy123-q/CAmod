@@ -1,4 +1,3 @@
-using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using CAmod.Players;
@@ -11,39 +10,36 @@ namespace CAmod.Items
 {
     public class WorldBurner : ModItem
     {
-        public override string Texture => "CAmod/Items/SpellScorch1";
-        private static readonly string[] IconLayers =
-        {
-            "CAmod/Items/SpellScorch1", "CAmod/Items/SpellScorch2",
-            "CAmod/Items/SpellScorch3", "CAmod/Items/SpellScorch4"
-        };
-
-        private static void DrawLayeredIcon(SpriteBatch batch, Vector2 position,
-            Color color, float rotation, float scale)
-        {
-            // 4 seconds per turn; phases pi/2, pi, 3pi/2 and 2pi.
-            float angle = Main.GlobalTimeWrappedHourly * MathHelper.PiOver2;
-            for (int i = 0; i < IconLayers.Length; i++)
-            {
-                Texture2D texture = ModContent.Request<Texture2D>(IconLayers[i]).Value;
-                float opacity = (MathF.Sin(angle + MathHelper.PiOver2 * (i + 1)) + 1f) * 0.5f;
-                batch.Draw(texture, position, null, color * opacity, rotation,
-                    texture.Size() * 0.5f, scale, SpriteEffects.None, 0f);
-            }
-        }
+        public override string Texture => "CAmod/Items/WorldBurner";
 
         public override bool PreDrawInInventory(SpriteBatch spriteBatch, Vector2 position,
             Rectangle frame, Color drawColor, Color itemColor, Vector2 origin, float scale)
         {
-            DrawLayeredIcon(spriteBatch, position, drawColor, 0f, scale);
+            global::CAmod.Globals.ArcaneIconRendering.DrawInventoryLinear(spriteBatch,
+                Terraria.GameContent.TextureAssets.Item[Type].Value, position, frame, drawColor,
+                0f, origin, scale, SpriteEffects.None, 0f);
             return false;
         }
 
         public override bool PreDrawInWorld(SpriteBatch spriteBatch, Color lightColor,
             Color alphaColor, ref float rotation, ref float scale, int whoAmI)
         {
-            DrawLayeredIcon(spriteBatch, Item.Center - Main.screenPosition,
-                Item.GetAlpha(lightColor), rotation, scale);
+            Texture2D texture = Terraria.GameContent.TextureAssets.Item[Type].Value;
+            var state = new ParticleLibrary.Core.SpriteBatchState(spriteBatch);
+            if (state.BeginCalled) spriteBatch.End();
+            try
+            {
+                spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp,
+                    DepthStencilState.None, RasterizerState.CullCounterClockwise, null,
+                    Main.GameViewMatrix.TransformationMatrix);
+                spriteBatch.Draw(texture, Item.Center - Main.screenPosition, null, Item.GetAlpha(lightColor),
+                    rotation, texture.Size() * .5f, scale, SpriteEffects.None, 0f);
+                spriteBatch.End();
+            }
+            finally
+            {
+                if (state.BeginCalled) ParticleLibrary.Core.SpriteBatchState.Apply(spriteBatch, in state);
+            }
             return false;
         }
 

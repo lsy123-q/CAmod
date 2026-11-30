@@ -1,5 +1,8 @@
 using CAmod.Players;
 using Terraria;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -19,6 +22,13 @@ namespace CAmod.Items
             Item.value = Item.sellPrice(gold: 5);
         }
 
+        public override bool PreDrawInInventory(SpriteBatch spriteBatch, Vector2 position, Rectangle frame,
+            Color drawColor, Color itemColor, Vector2 origin, float scale)
+        {
+            spriteBatch.Draw(TextureAssets.Item[Type].Value, position, frame, drawColor, 0f,
+                origin, scale * 1.2f, SpriteEffects.None, 0f);
+            return false;
+        }
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
             player.GetModPlayer<SpellScorchPlayer>().Flames |= Flame;

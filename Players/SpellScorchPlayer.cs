@@ -28,10 +28,30 @@ namespace CAmod.Players
             if (Flames == SpellScorchFlames.None)
                 return;
 
-            Player.GetDamage(DamageClass.Magic) += 0.15f;
+            float damageBonus = (Flames & (SpellScorchFlames.GodSlayer | SpellScorchFlames.Dragonfire)) != 0 ? .15f
+                : (Flames & SpellScorchFlames.Holy) != 0 ? .10f : .05f;
+            Player.GetDamage(DamageClass.Magic) += damageBonus;
             Player.GetCritChance(DamageClass.Magic) += 5f;
         }
 
+        public bool ResistsDebuff(int type)
+        {
+            return (type == ModContent.BuffType<BrimstoneFlames>() && (Flames & SpellScorchFlames.Brimstone) != 0)
+                || (type == ModContent.BuffType<HolyFlames>() && (Flames & SpellScorchFlames.Holy) != 0)
+                || (type == ModContent.BuffType<GodSlayerInferno>() && (Flames & SpellScorchFlames.GodSlayer) != 0)
+                || (type == ModContent.BuffType<Dragonfire>() && (Flames & SpellScorchFlames.Dragonfire) != 0);
+        }
+        internal int ReduceIncomingDot(string sourceFlag, int amount)
+        {
+            SpellScorchFlames flame = sourceFlag switch {
+                "brimstoneFlames" => SpellScorchFlames.Brimstone,
+                "holyFlames" => SpellScorchFlames.Holy,
+                "godSlayerInferno" => SpellScorchFlames.GodSlayer,
+                "dragonFire" => SpellScorchFlames.Dragonfire,
+                _ => SpellScorchFlames.None
+            };
+            return (Flames & flame) != 0 ? amount / 2 : amount;
+        }
         public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone)
         {
             // ModPlayer projectile-hit hooks execute on the projectile owner's client.

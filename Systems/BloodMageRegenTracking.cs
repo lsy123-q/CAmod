@@ -1,4 +1,8 @@
 using System;
+using CalamityMod;
+using CalamityMod.CalPlayer;
+using CalamityMod.Enums;
+using MonoMod.RuntimeDetour;
 using CAmod.Players;
 using Mono.Cecil.Cil;
 using MonoMod.Cil;
@@ -9,8 +13,37 @@ namespace CAmod.Systems
 {
     public sealed class BloodMageRegenTracking : ModSystem
     {
-        public override void Load() => IL_Player.UpdateLifeRegen += TrackRegenWrites;
-        public override void Unload() => IL_Player.UpdateLifeRegen -= TrackRegenWrites;
+        private ILHook bloodfinHook, candleHook;
+        public override void Load()
+        {
+            IL_Player.UpdateLifeRegen += TrackRegenWrites;
+            bloodfinHook = new ILHook(typeof(CalamityPlayer).GetMethod(nameof(CalamityPlayer.UpdateBadLifeRegen)),
+                il => RedirectPeriodicHeal(il, nameof(CalamityPlayer.bloodfinBoost)));
+            candleHook = new ILHook(typeof(CalamityPlayer).GetMethod(nameof(CalamityPlayer.UpdateLifeRegen)),
+                il => RedirectPeriodicHeal(il, nameof(CalamityPlayer.pinkCandle)));
+        }
+        public override void Unload()
+        {
+            IL_Player.UpdateLifeRegen -= TrackRegenWrites;
+            bloodfinHook?.Dispose(); bloodfinHook = null;
+            candleHook?.Dispose(); candleHook = null;
+        }
+        private static void RedirectPeriodicHeal(ILContext il, string effectField)
+        {
+            var cursor = new ILCursor(il);
+            if (!cursor.TryGotoNext(MoveType.After, i => i.MatchLdfld<CalamityPlayer>(effectField)) ||
+                !cursor.TryGotoNext(MoveType.Before, i => i.MatchCall(typeof(CalamityUtils), nameof(CalamityUtils.HealPlayer))))
+                throw new InvalidOperationException("Blood Mage: periodic heal call not found for " + effectField);
+            cursor.Remove();
+            cursor.EmitDelegate<Action<Player, int, HealTextType>>((player, amount, textType) =>
+            {
+                var blood = player.GetModPlayer<BloodMagePlayer>();
+                // These two effects count as regen: their rate feeds the cooldown,
+                // rather than restoring HP or producing rejected-heal text.
+                if (blood.bloodMageEquipped || blood.vampCooldown > 0f) return;
+                player.HealPlayer(amount, textType);
+            });
+        }
 
         private static void TrackRegenWrites(ILContext il)
         {

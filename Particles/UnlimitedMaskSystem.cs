@@ -1,4 +1,4 @@
-using ParticleLibrary.Core;
+﻿using ParticleLibrary.Core;
 using Terraria.GameContent;
 using System.Collections.Generic;
 using CalamityMod.Enums;
@@ -135,6 +135,17 @@ namespace CAmod.Particles
                 UnlimitedMaskSystem.ParticleExpired();
                 info.Time = 0;
                 info.Color = Color.Transparent;
+                return;
+            }
+            if (info.Data != null && info.Data.Length == 2)
+            {
+                info.Position += info.Velocity;
+                info.Velocity *= info.Data[0];
+                float age = info.Duration - info.Time + 1f;
+                info.Scale = info.InitialScale * System.MathF.Pow(info.Data[1], age);
+                info.Color = Color.White;
+                info.Time -= UnlimitedMaskSystem.LifetimeSteps;
+                if (info.Time <= 0) UnlimitedMaskSystem.ParticleExpired();
                 return;
             }
             info.Position += info.Velocity;

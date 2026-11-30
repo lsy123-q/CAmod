@@ -226,9 +226,7 @@ namespace CAmod.Globals
                 if (Owner != Main.myPlayer)
                     return true;
 
-                int boostedDamage = (int)Math.Min(int.MaxValue,
-                    Math.Max(1d, Math.Round(rawDamage * (1d + owner.GetModPlayer<PyromancerPlayer>().BrandDamageBonus))));
-                NPC.HitInfo hit = target.CalculateHitInfo(boostedDamage, hitDirection: 0, crit: false,
+                NPC.HitInfo hit = target.CalculateHitInfo(rawDamage, hitDirection: 0, crit: false,
                     knockBack: 0f, damageType: DamageClass.Generic, damageVariation: false);
                 hit.HideCombatText = true;
                 target.PlayerInteraction(Owner);
@@ -238,7 +236,7 @@ namespace CAmod.Globals
                 if (actualDamage > 0)
                 {
                     // The dot flag changes only text animation; damage stays a direct strike.
-                    CombatText.NewText(target.Hitbox, new Color(255, 189, 25), actualDamage, dramatic: false, dot: true);
+                    global::CAmod.Particles.UnlimitedDamageTextSystem.SpawnPyromancer(target.Hitbox, actualDamage);
                     owner.addDPS(actualDamage);
                     owner.GetModPlayer<BossFightTimerPlayer>().RecordPyromancerDamage(actualDamage);
                 }
@@ -271,7 +269,7 @@ namespace CAmod.Globals
                     ? MathHelper.Clamp(damagePerTick / max, 0f, 1f)
                     : 0f;
     
-                // Hitbox/intensity-based size, clamped to a minimum of 20 and maximum of 40.
+                // Hitbox/intensity-based size, clamped to a minimum of 25 and maximum of 40.
                 float hitboxAverage = (target.width + target.height) * 0.5f;
 
                 for (int i = 0; i < fireCount; i++)
@@ -289,14 +287,14 @@ namespace CAmod.Globals
                         Main.rand.NextFloat(-5.0f, -0.5f));
                     float scaleValue = MathHelper.Clamp(
                         Main.rand.NextFloat(0.7f, 1.2f) * (0.7f + intensity * 0.6f)
-                        * 0.3f * hitboxAverage, 20f, 40f);
+                        * 0.3f * hitboxAverage, 25f, 40f);
                     ParticleInfo info = new ParticleInfo(
                         new System.Numerics.Vector2(spawnPos.X, spawnPos.Y),
                         new System.Numerics.Vector2(velocity.X, velocity.Y),
                         0f,
                         new System.Numerics.Vector2(scaleValue, scaleValue),
                         Color.White,
-                        Main.rand.Next(40, 80));
+                        (int)MathF.Round(Main.rand.Next(40, 80) * MathHelper.Lerp(0.5f, 1f, stackRatio)));
 
                     // The sampled radius is normalized to the actual elliptical spawn area.
                     // When the spawn area collapses to the center, all particles use the center odds.

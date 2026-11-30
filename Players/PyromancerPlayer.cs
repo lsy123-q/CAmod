@@ -22,8 +22,6 @@ namespace CAmod.Players
 
         public float dotRemainderStock = 0f;
 
-        public float BrandDamageBonus;
-
         public int totalDustCounter = 0;
         // 1초 동안 생성된 전체 더스트 수를 저장한다
 
@@ -38,7 +36,6 @@ namespace CAmod.Players
         public override void ResetEffects()
         {
             HasConduitEquipped = false;
-            BrandDamageBonus = 0f;
         }
 
         public override void PostUpdateEquips()

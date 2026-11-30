@@ -19,8 +19,8 @@ namespace CAmod.Systems
     {
         private ILHook damageHook, variationHook;
         private Hook drawHook, barHook, shakeHook;
-        private Asset<Texture2D> bar;
-        private static FieldInfo barField;
+        private Asset<Texture2D> bar, fullAnimation;
+        private static FieldInfo barField, animationField;
         private static bool drawingUnlimited;
         [ThreadStatic] private static int pendingOwner;
         [ThreadStatic] private static int pendingTarget;
@@ -45,8 +45,10 @@ namespace CAmod.Systems
             damageHook = new ILHook(typeof(NPC.HitModifiers).GetMethod(nameof(NPC.HitModifiers.ToHitInfo)), PatchHit);
             if (Main.dedServ) return;
             bar = ModContent.Request<Texture2D>("CAmod/UI/UnlimitedBar");
+            fullAnimation = ModContent.Request<Texture2D>("CAmod/UI/UnlimitedFullAnimation");
             const BindingFlags flags = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
             barField = typeof(RipperUI).GetField("adrenBarTex", flags);
+            animationField = typeof(RipperUI).GetField("adrenAnimTex", flags) ?? throw new MissingFieldException("RipperUI.adrenAnimTex");
             if (barField == null) throw new MissingFieldException("RipperUI.adrenBarTex");
             drawHook = new Hook(typeof(RipperUI).GetMethod("Draw", flags), (Action<DrawOrig, SpriteBatch, Player>)Draw);
             barHook = new Hook(typeof(RipperUI).GetMethod("DrawAdrenalineBar", flags), (Action<BarOrig, SpriteBatch, CalamityPlayer, Vector2>)DrawBar);
@@ -138,10 +140,12 @@ namespace CAmod.Systems
             var state = player.Player.GetModPlayer<UnlimitedPlayer>();
             if (!state.Equipped) { orig(batch, player, position); return; }
             object texture = barField.GetValue(null);
+            object animation = animationField.GetValue(null);
             bool heart = player.draedonsHeart;
             try
             {
                 barField.SetValue(null, bar.Value);
+                animationField.SetValue(null, fullAnimation.Value);
                 player.draedonsHeart = false;
                 drawingUnlimited = true;
                 orig(batch, player, position);
@@ -151,6 +155,7 @@ namespace CAmod.Systems
                 drawingUnlimited = false;
                 player.draedonsHeart = heart;
                 barField.SetValue(null, texture);
+                animationField.SetValue(null, animation);
             }
         }
 
@@ -165,7 +170,7 @@ namespace CAmod.Systems
             variationHook?.Dispose(); variationHook = null; pendingVariation = null;
             damageHook?.Dispose(); drawHook?.Dispose(); barHook?.Dispose(); shakeHook?.Dispose();
             damageHook = null; drawHook = barHook = shakeHook = null;
-            barField = null; bar = null; pendingHit = drawingUnlimited = false;
+            barField = animationField = null; bar = fullAnimation = null; pendingHit = drawingUnlimited = false;
         }
     }
 }

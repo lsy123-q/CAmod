@@ -81,6 +81,14 @@ namespace CAmod.Players
             if (bloodMageEquipped == true)
             {
                 float regenPerSecond = Player.lifeRegen / 2f;
+                var cal = Player.GetModPlayer<global::CalamityMod.CalPlayer.CalamityPlayer>();
+                if (!cal.noLifeRegen)
+                {
+                    if (cal.bloodfinBoost)
+                        regenPerSecond += 60f / Math.Max(1, global::CalamityMod.Items.Fishing.BrimstoneCragCatches.Bloodfin.FramesForExtraRegen);
+                    if (cal.pinkCandle)
+                        regenPerSecond += (float)(Player.statLifeMax2 * global::CalamityMod.Items.Placeables.Furniture.VigorousCandle.PercentHealthPerSecond);
+                }
 
                 cachedRegenPerSecond = (regenPerSecond > -2.5f)
                     ? regenPerSecond

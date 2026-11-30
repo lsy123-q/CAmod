@@ -110,14 +110,14 @@ namespace CAmod.Systems
         private static void PatchRegen(ILContext il)
         {
             var instructions = il.Body.Instructions.ToArray();
-            var sources = new List<(Instruction call, Action<object, bool, int, bool> original)>();
+            var sources = new List<(Instruction call, Action<object, bool, int, bool> original, string flag)>();
             foreach (Instruction call in instructions.Where(i => i.Operand is MethodReference m && m.Name.Contains("g__ApplyDoTDebuff")))
             {
                 for (Instruction scan = call.Previous; scan != null; scan = scan.Previous)
                 {
                     if (scan.Operand is MethodReference previous && previous.Name.Contains("g__ApplyDoTDebuff")) break;
                     if (scan.OpCode != OpCodes.Ldfld || scan.Operand is not FieldReference flag || !FireFlags.Contains(flag.Name)) continue;
-                    sources.Add((call, OriginalHelper((MethodReference)call.Operand)));
+                    sources.Add((call, OriginalHelper((MethodReference)call.Operand), flag.Name));
                     break;
                 }
             }
@@ -146,8 +146,10 @@ namespace CAmod.Systems
                 cursor.MoveAfterLabels();
                 cursor.Emit(OpCodes.Ldarg_0);
                 var original = source.original;
+                string heatFlag = source.flag;
                 cursor.EmitDelegate<Action<object, bool, int, bool, CalamityPlayer>>((owner, active, amount, immune, cal) =>
                 {
+                    amount = cal.Player.GetModPlayer<SpellScorchPlayer>().ReduceIncomingDot(heatFlag, amount);
                     var ward = Ward(cal);
                     if (ward.Equipped) ward.DeferCalamity(active, amount, immune);
                     else original(owner, active, amount, immune);

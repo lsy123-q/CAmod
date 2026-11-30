@@ -24,6 +24,12 @@ namespace CAmod.Items
 
 
 
+        public override void UpdateItemDye(Player player, int dye, bool hideVisual)
+        {
+            // tML resolves matching dye slots, including modded accessory slots.
+            player.GetModPlayer<LumenAegisPlayer>().LumenDyeShader = dye;
+        }
+
         public override void UpdateAccessory(
             Player player,
             bool hideVisual)

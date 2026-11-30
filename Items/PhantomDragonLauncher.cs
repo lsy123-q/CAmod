@@ -33,7 +33,8 @@ namespace CAmod.Items
         }
         public override void AddRecipes()
             => CreateRecipe().AddIngredient<Materials.AncientEmblem>()
-                .AddIngredient<CalamityMod.Items.Materials.CosmiliteBar>(10)
-                .AddTile<CalamityMod.Tiles.Furniture.CraftingStations.CosmicAnvil>().Register();
+                .AddIngredient<CalamityMod.Items.Materials.CryonicBar>(45)
+                .AddIngredient<CalamityMod.Items.Materials.EssenceofEleum>(10)
+                .AddTile(TileID.DemonAltar).Register();
     }
 }

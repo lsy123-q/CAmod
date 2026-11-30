@@ -18,8 +18,45 @@ namespace CAmod.Players
         public const int ChargeDuration = 1800;
         public const int GrowthPauseDuration = 600;
         public const float BonusPerTick = (9f / 14f) / 3600f;
+        public int ActivationParticlesPerSegment = 96;
+        public Microsoft.Xna.Framework.Vector2 ActivationPointA = new(0f, -120f);
+        public Microsoft.Xna.Framework.Vector2 ActivationPointB = new(-48f, 24f);
+        public Microsoft.Xna.Framework.Vector2 ActivationPointC = new(48f, -24f);
+        public Microsoft.Xna.Framework.Vector2 ActivationPointD = new(0f, 120f);
+        public float ActivationShapeScale = 1f;
+        public float ActivationOffsetX = 0f, ActivationOffsetY = 0f;
+        public float ActivationSizeMin = 20f, ActivationSizeMax = 30f;
+        public int ActivationLifetimeMin = 35, ActivationLifetimeMax = 55;
+        public float ActivationSpeedMin = 1f, ActivationSpeedMax = 1.7f;
+        public float ActivationFastChance = .25f, ActivationFastMultiplier = 4f;
+        public float ActivationVelocityDecay = .9f, ActivationScaleDecay = .94f;
+        // Active-mode player afterimages. Distances in px; speed in px/tick; scales are ratios.
+        public bool sssTrailEnabled = true;
+        public int sssTrailCount = 6;
+        public Microsoft.Xna.Framework.Color sssTrailColorNear = new(60, 150, 255);
+        public Microsoft.Xna.Framework.Color sssTrailColorFar = new(160, 70, 255);
+        public float sssTrailColorPower = 1f;
+        public float sssTrailStartDistance = 4f, sssTrailLength = 48f;
+        public float sssTrailScaleNear = 1f, sssTrailScaleFar = .6f, sssTrailScalePower = 1f;
+        public float sssTrailOpacityNear = .18f, sssTrailOpacityFar = .03f, sssTrailFadePower = 1f;
+        public bool sssTrailFadeWithSpeed = true, sssTrailLengthWithSpeed = true;
+        public float sssTrailMinSpeed = .1f, sssTrailSpeedReference = 8f, sssTrailSpeedPower = 5f / 3f;
+        public float sssTrailOffsetX = 0f, sssTrailOffsetY = 0f;
+        public float sssTrailTeleportCutoff = 256f;
+        public bool sssTrailPreserveDyeShaders = false;
+
+        private float chargeCredit;
+        private bool shieldHandled, fullChargeNotified;
         private SlotId activationSound = SlotId.Invalid;
         // Impact appearance; diameter is in world pixels, lifetime is in ticks.
+        // Follow-up damage digits: scale multiplier, lifetime/fade in ticks, speed in px/tick.
+        public float DamageTextScale = .8f;
+        public int DamageTextLifetime = 60;
+        public float DamageTextSpeedY = -7f;
+        public float DamageTextSpeedXMin = 0f, DamageTextSpeedXMax = 0f;
+        public float ImpactReferenceWidth = 55f; // Baseline hitbox:55x75; scale by width only.
+        public float ImpactHitboxGrowth = .1f;
+        public float ImpactHitboxScaleMax = 97f / 55f;
         public int ImpactParticleCount = 35;
         public float ImpactParticleDiameter = 12f;
         public float ImpactParticleSpeedMin = 2f;
@@ -38,6 +75,7 @@ namespace CAmod.Players
         public float SpiralSizeMax = 12f;
         public int SpiralLifetimeMin = 15;
         public int SpiralLifetimeMax = 25;
+        public int SpiralLifetimeGrowthBonus = 10;
         public float SpiralSpeedMin = .8f;
         public float SpiralSpeedMax = 1.8f;
         public float SpiralSpawnWidth = .5f;
@@ -67,7 +105,8 @@ namespace CAmod.Players
         public int ChargeTicks, ActiveTicks, GrowthTicks, GrowthPauseTicks;
         private int chargePause, syncTimer;
         private int pendingTarget = -1, pendingDamage;
-        public bool Active => Equipped && ActiveTicks > 0;
+        private static bool NamelessSuppressed => global::CAmod.Systems.UnlimitedNamelessCompatibilitySystem.IsSuppressed;
+        public bool Active => Equipped && ActiveTicks > 0 && !NamelessSuppressed;
         public float GrowthSpeedMultiplier => 1f + .15f * BoostCount;
         public float ExtraDamage => Active ? GrowthTicks * BonusPerTick * GrowthSpeedMultiplier : 0f;
         public float ProcDamageMultiplier => Math.Max(1f, ExtraDamage);
@@ -78,12 +117,12 @@ namespace CAmod.Players
             + (Player.Calamity().adrenalineBoostThree ? 1 : 0);
         public int MaximumDuration => 3600 + 600 * BoostCount;
         public float ShakeScale => .25f + Math.Clamp(GrowthTicks / (float)MaximumDuration, 0f, 1f);
-        public float Gauge => Active ? ActiveTicks / (float)MaximumDuration : ChargeTicks / (float)ChargeDuration;
+        public float Gauge => NamelessSuppressed ? 0f : Active ? ActiveTicks / (float)MaximumDuration : ChargeTicks / (float)ChargeDuration;
 
         public override void ResetEffects() { wasEquipped = Equipped; Equipped = false; }
         public override void ProcessTriggers(TriggersSet triggersSet)
         {
-            if ((Equipped || wasEquipped) && CalamityKeybinds.AdrenalineHotKey.JustPressed)
+            if (!NamelessSuppressed && (Equipped || wasEquipped) && CalamityKeybinds.AdrenalineHotKey.JustPressed)
                 activationRequested = true;
         }
 
@@ -101,6 +140,7 @@ namespace CAmod.Players
             if (Equipped && Player.Calamity().draedonsHeart) Equipped = false;
             if (!Equipped) return;
             DisableNativeAdrenaline();
+            SuppressForNameless();
             Player.statManaMax2 += 50;
             Player.GetDamage(DamageClass.Magic) += .15f;
             Player.GetCritChance(DamageClass.Magic) += 5f;
@@ -115,6 +155,7 @@ namespace CAmod.Players
         public override void PostUpdate()
         {
             if (Equipped) DisableNativeAdrenaline();
+            if (Equipped && SuppressForNameless()) return;
             if (Active && !Main.dedServ && Player.active && !Player.dead) EmitActiveSpiral();
             else { spiralCredit = 0f; previousSpiralPosition = null; }
             if (Player.whoAmI != Main.myPlayer && Main.netMode != NetmodeID.SinglePlayer) return;
@@ -137,9 +178,21 @@ namespace CAmod.Players
             {
                 if (GrowthPauseTicks > 0) GrowthPauseTicks--;
                 if (chargePause > 0) chargePause--;
-                else if (CalamityPlayer.areThereAnyDamnBosses)
-                    ChargeTicks = Math.Min(ChargeDuration, ChargeTicks + 1);
-                else ChargeTicks = Math.Max(0, ChargeTicks - 10);
+                else if (CalamityPlayer.areThereAnyDamnBosses && Player.Calamity().adrenalinePauseTimer <= 0)
+                {
+                    var cal = Player.Calamity();
+                    chargeCredit += ChargeDuration / (float)Math.Max(1, cal.AdrenalineChargeTime) * (cal.stressPills ? 1.2f : 1f);
+                    int gain = (int)MathF.Floor(chargeCredit + .0001f);
+                    chargeCredit -= gain;
+                    ChargeTicks = Math.Min(ChargeDuration, ChargeTicks + gain);
+                }
+                else if (!CalamityPlayer.areThereAnyDamnBosses && !global::CalamityMod.Events.BossRushEvent.BossRushActive) ChargeTicks = Math.Max(0, ChargeTicks - 10);
+                if (ChargeTicks >= ChargeDuration && !fullChargeNotified)
+                {
+                    fullChargeNotified = true;
+                    if (!Main.dedServ) SoundEngine.PlaySound(CalamityPlayer.AdrenalineFilledSound);
+                }
+                if (ChargeTicks < ChargeDuration) fullChargeNotified = false;
                 if (activationRequested && ChargeTicks >= ChargeDuration)
                 {
                     ActiveTicks = MaximumDuration;
@@ -150,6 +203,18 @@ namespace CAmod.Players
             }
             activationRequested = false;
             if (++syncTimer >= 15) SendState();
+        }
+
+        private bool SuppressForNameless()
+        {
+            if (!NamelessSuppressed) return false;
+            bool changed = ChargeTicks != 0 || ActiveTicks != 0 || GrowthTicks != 0
+                || GrowthPauseTicks != 0 || chargePause != 0 || activationRequested || chargeCredit != 0f
+                || pendingTarget >= 0 || pendingDamage != 0;
+            // Retain passive equipped stats; erase only the replaceable Adrenaline ability.
+            ResetState();
+            if (changed && Player.whoAmI == Main.myPlayer) SendState();
+            return true;
         }
 
         private void EmitActiveSpiral()
@@ -183,6 +248,7 @@ namespace CAmod.Players
                     var velocity = new Microsoft.Xna.Framework.Vector2(MathF.Cos(radian), MathF.Sin(radian)) * interpolatedSpeed;
                     float size = Main.rand.NextFloat(Math.Max(0f, SpiralSizeMin), Math.Max(Math.Max(0f, SpiralSizeMin), SpiralSizeMax));
                     int life = Main.rand.Next(Math.Max(1, SpiralLifetimeMin), Math.Max(Math.Max(1, SpiralLifetimeMin), SpiralLifetimeMax) + 1);
+                    life += (int)MathF.Round(Math.Max(0, SpiralLifetimeGrowthBonus) * growth);
                     bool front = Main.rand.NextFloat() < Math.Clamp(SpiralFrontChance, 0f, 1f);
                     global::CAmod.Particles.UnlimitedMaskSystem.Create(new ParticleLibrary.Core.V3.Particles.ParticleInfo(
                         new System.Numerics.Vector2(position.X + Player.Center.X + SpiralOriginOffsetX, position.Y + Player.Center.Y + SpiralOriginOffsetY), new System.Numerics.Vector2(velocity.X, velocity.Y),
@@ -192,11 +258,88 @@ namespace CAmod.Players
                 previousSpiralPosition = endpoint; previousSpiralAngle = angle; previousSpiralSpeed = speed;
             }
         }
+        public override void ModifyHitByNPC(NPC npc, ref Player.HurtModifiers modifiers)
+            => ApplyFullChargeProtection(ref modifiers);
+
+        public override void ModifyHitByProjectile(Projectile projectile, ref Player.HurtModifiers modifiers)
+            => ApplyFullChargeProtection(ref modifiers);
+
+        private void ApplyFullChargeProtection(ref Player.HurtModifiers modifiers)
+        {
+            if (!Equipped || NamelessSuppressed || Active || ChargeTicks < ChargeDuration) return;
+            var cal = Player.Calamity();
+            // Match native full-Adrenaline DR and its pre-defense multiplier channel.
+            // Existing energy shields and Lumen's ready/active shield take precedence.
+            if (cal.draedonsHeart || cal.TotalEnergyShielding > 0 ||
+                Player.GetModPlayer<LumenAegisPlayer>().HasReadyOrActiveShield) return;
+            modifiers.IncomingDamageMultiplier *= 1f - cal.GetAdrenalineDR();
+        }
+        public override void ModifyHurt(ref Player.HurtModifiers modifiers)
+        {
+            shieldHandled = false;
+            if (!Equipped) return;
+            var cal = Player.Calamity();
+            int shields = cal.SpongeShieldDurability + cal.RoverDriveShieldDurability + cal.LunicCorpsShieldDurability + cal.pSoulShieldDurability;
+            modifiers.ModifyHurtInfo += (ref Player.HurtInfo info) =>
+            {
+                int after = cal.SpongeShieldDurability + cal.RoverDriveShieldDurability + cal.LunicCorpsShieldDurability + cal.pSoulShieldDurability;
+                if (shields > after) NotifyShieldHit();
+            };
+        }
+        internal void NotifyShieldHit()
+        {
+            if (!Equipped || shieldHandled || Player.whoAmI != Main.myPlayer) return;
+            shieldHandled = true;
+            if (!Active)
+            {
+                ChargeTicks /= 2; chargeCredit = 0f; chargePause = 60; fullChargeNotified = false;
+            }
+            SendState();
+        }
+        internal void NotifyEvolutionDodge()
+        {
+            if (!Equipped || Player.whoAmI != Main.myPlayer) return;
+            if (Active) GrowthPauseTicks = GrowthPauseDuration;
+            else { ChargeTicks = 0; chargeCredit = 0f; chargePause = 60; fullChargeNotified = false; }
+            shieldHandled = true;
+            SendState();
+        }
+        private void EmitActivationBurst()
+        {
+            if (Main.dedServ) return;
+            int count = Math.Clamp(ActivationParticlesPerSegment, 0, 2000);
+            var points = new[] { ActivationPointA, ActivationPointB, ActivationPointC, ActivationPointD };
+            var origin = Player.Center + new Microsoft.Xna.Framework.Vector2(ActivationOffsetX, ActivationOffsetY);
+            for (int i = 0; i < count; i++)
+            {
+                float speed = Main.rand.NextFloat(Math.Max(0f, ActivationSpeedMin), Math.Max(Math.Max(0f, ActivationSpeedMin), ActivationSpeedMax));
+                if (Main.rand.NextFloat() < Math.Clamp(ActivationFastChance, 0f, 1f)) speed *= Math.Max(0f, ActivationFastMultiplier);
+                for (int segment = 0; segment < 3; segment++)
+                {
+                    var position = origin + Microsoft.Xna.Framework.Vector2.Lerp(points[segment], points[segment + 1], (i + .5f) / count) * ActivationShapeScale;
+                    var velocity = Main.rand.NextVector2Unit() * speed;
+                    float size = Main.rand.NextFloat(Math.Max(0f, ActivationSizeMin), Math.Max(Math.Max(0f, ActivationSizeMin), ActivationSizeMax));
+                    int life = Main.rand.Next(Math.Max(1, ActivationLifetimeMin), Math.Max(Math.Max(1, ActivationLifetimeMin), ActivationLifetimeMax) + 1);
+                    global::CAmod.Particles.UnlimitedMaskSystem.Create(new ParticleLibrary.Core.V3.Particles.ParticleInfo(
+                        new System.Numerics.Vector2(position.X, position.Y), new System.Numerics.Vector2(velocity.X, velocity.Y),
+                        0f, new System.Numerics.Vector2(size), Microsoft.Xna.Framework.Color.White, life,
+                        Math.Clamp(ActivationVelocityDecay, 0f, 1f), Math.Clamp(ActivationScaleDecay, 0f, 1f)));
+                }
+            }
+        }
         public override void OnHurt(Player.HurtInfo info)
         {
             if (!Equipped || info.Damage <= 0) return;
             GrowthPauseTicks = GrowthPauseDuration;
-            if (!Active) { ChargeTicks = 0; chargePause = 60; }
+            if (!Active && !shieldHandled)
+            {
+                if (ChargeTicks >= ChargeDuration && !Main.dedServ && Player.whoAmI == Main.myPlayer)
+                    SoundEngine.PlaySound(Main.zenithWorld ? CalamityPlayer.AdrenalineHurtGFB : CalamityPlayer.AdrenalineHurtSound, Player.Center);
+                ChargeTicks = 0;
+                chargeCredit = 0f;
+                chargePause = global::CAmod.Systems.LumenAegisCalamitySystem.AdrenalinePauseAfterHit;
+                fullChargeNotified = false;
+            }
             if (Player.whoAmI == Main.myPlayer) SendState();
         }
 
@@ -204,7 +347,8 @@ namespace CAmod.Players
         private void ResetState()
         {
             StopActivationSound();
-            spiralCredit = 0f; previousSpiralPosition = null;
+            spiralCredit = chargeCredit = 0f; previousSpiralPosition = null;
+            shieldHandled = fullChargeNotified = false;
             ChargeTicks = ActiveTicks = GrowthTicks = GrowthPauseTicks = chargePause = 0;
             activationRequested = false;
             pendingTarget = -1; pendingDamage = 0;
@@ -244,6 +388,7 @@ namespace CAmod.Players
         {
             if (Main.dedServ || Player.whoAmI != Main.myPlayer) return;
             StopActivationSound();
+            EmitActivationBurst();
             long started = System.Diagnostics.Stopwatch.GetTimestamp();
             activationSound = SoundEngine.PlaySound(CalamityPlayer.AdrenalineActivationSound, Player.Center,
                 sound =>
@@ -276,10 +421,18 @@ namespace CAmod.Players
             int charge = reader.ReadInt32(), active = reader.ReadInt32(), growth = reader.ReadInt32(), pause = reader.ReadInt32();
             if (index >= Main.maxPlayers || Main.netMode == NetmodeID.Server && index != sender) return;
             var state = Main.player[index].GetModPlayer<UnlimitedPlayer>();
+            if (NamelessSuppressed)
+            {
+                state.ResetState();
+                if (Main.netMode == NetmodeID.Server) state.SendState(-1, sender);
+                return;
+            }
             state.ChargeTicks = Math.Clamp(charge, 0, ChargeDuration);
+            bool activationStarted = state.ActiveTicks <= 0 && active > 0;
             state.ActiveTicks = Math.Clamp(active, 0, 5400);
             state.GrowthTicks = Math.Clamp(growth, 0, 5400);
             state.GrowthPauseTicks = Math.Clamp(pause, 0, GrowthPauseDuration);
+            if (activationStarted && Main.netMode != NetmodeID.Server && index != Main.myPlayer) state.EmitActivationBurst();
             if (Main.netMode == NetmodeID.Server) state.SendState(-1, sender);
         }
     }
