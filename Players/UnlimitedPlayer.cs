@@ -107,7 +107,7 @@ namespace CAmod.Players
         private int pendingTarget = -1, pendingDamage;
         private static bool NamelessSuppressed => global::CAmod.Systems.UnlimitedNamelessCompatibilitySystem.IsSuppressed;
         public bool Active => Equipped && ActiveTicks > 0 && !NamelessSuppressed;
-        public float GrowthSpeedMultiplier => 1.45f;
+        public float GrowthSpeedMultiplier => 1.15f + .10f * BoostCount;
         public float ExtraDamage => Active ? GrowthTicks * BonusPerTick * GrowthSpeedMultiplier : 0f;
         public float ProcDamageMultiplier => Math.Max(1f, ExtraDamage);
         public float ProcChance => Math.Clamp(ExtraDamage, 0f, 1f);

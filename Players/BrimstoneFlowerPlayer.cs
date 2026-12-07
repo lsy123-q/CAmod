@@ -13,7 +13,7 @@ public sealed class BrimstoneFlowerPlayer : ModPlayer {
         public float iiLifetimeWeightPower = 1f;
         public int iiEffectDuration = 15;
         public int iiPlacementDelayTicks = 5;
-        public int iiSoundDelayFrames = 15;
+        public int iiSoundDelayFrames = 0;
         public float iiSoundVolume = 1f;
         public float iiExpansionPower = 1f;
         public float iiShrinkPower = 2f, iiEndScale = 0f;

@@ -223,6 +223,9 @@ namespace CAmod.Globals
                 max = (float)Math.Round((magicAdd + genericAdd) * crit * 1000f);
                 int rawDamage = Math.Max(1, Math.Min(damagePerTick, (int)max));
                 now = rawDamage;
+                // Amplify dealt brand damage after the stack cap; accumulation stays unchanged.
+                int heatCount = owner.GetModPlayer<PyromancerPlayer>().TargetDebuffsApplied;
+                rawDamage = Math.Max(1, (int)(rawDamage * (1d + BRAND_DAMAGE_PER_DEBUFF * heatCount)));
                 if (Owner != Main.myPlayer)
                     return true;
 

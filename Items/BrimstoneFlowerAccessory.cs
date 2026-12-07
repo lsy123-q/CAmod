@@ -17,7 +17,7 @@ namespace CAmod.Items
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
             player.GetModPlayer<Players.BrimstoneFlowerAccessoryPlayer>().Equipped = true;
-            player.GetCritChance(DamageClass.Magic) += 10f;
+            player.GetCritChance(DamageClass.Magic) += 5f;
         }
         public override void AddRecipes() => CreateRecipe()
             .AddIngredient<SpellScorchBrimstone>()

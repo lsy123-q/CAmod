@@ -18,7 +18,7 @@ namespace CAmod.Items
         public const int BASE_TICK_DAMAGE = 1;
         public const int TICK_INCREASE_PER_SECOND = 10;
         public const int BALANCED_TICK_DAMAGE_CAP = 600;
-        public const float MAGIC_DAMAGE_PER_DEBUFF = 0.01f;
+        public const float BRAND_DAMAGE_PER_DEBUFF = 0.15f;
         public override void SetDefaults()
         {
             Item.width = 28;
@@ -86,6 +86,7 @@ namespace CAmod.Items
 
             magicPowerValue = (int)Math.Round(1000 * magicPowerValue);
             int heatCount = owner.GetModPlayer<PyromancerPlayer>().TargetDebuffsApplied;
+            magicPowerValue *= 1f + BRAND_DAMAGE_PER_DEBUFF * heatCount;
             magicPowerValue = Math.Max(1f, magicPowerValue);
             foreach (var line in tooltips)
             {
@@ -98,7 +99,7 @@ namespace CAmod.Items
                 if (line.Text.Contains("[damage]"))
                 {
 
-                    line.Text = line.Text.Replace("[damage]", heatCount.ToString());
+                    line.Text = line.Text.Replace("[damage]", (heatCount * 15).ToString());
                     // Display the additive magic damage and critical chance bonus.
                 }
             }
@@ -160,6 +161,7 @@ namespace CAmod.Items
             int maxbuffCount = 0;
             var mp = player.GetModPlayer<PyromancerPlayer>();
             mp.HasConduitEquipped = true;
+            player.statManaMax2 += 50;
             mp.visualEnabled = !hideVisual;
             if (Main.GameUpdateCount % 1 == 0)
             {
@@ -206,8 +208,6 @@ namespace CAmod.Items
 
                 mp.TargetDebuffsApplied = (int)mp.CurrentBuffCount;
 
-                player.GetDamage(DamageClass.Magic) += MAGIC_DAMAGE_PER_DEBUFF * mp.TargetDebuffsApplied;
-                player.GetCritChance(DamageClass.Magic) += mp.TargetDebuffsApplied;
              
 
             }

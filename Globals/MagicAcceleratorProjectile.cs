@@ -25,6 +25,7 @@ namespace CAmod.Globals
                 || !Main.player[projectile.owner].GetModPlayer<Players.MagicAcceleratorPlayer>().Equipped
                 || !projectile.friendly || projectile.hostile
                 || !projectile.CountsAsClass(DamageClass.Magic)
+                || Systems.MagicAcceleratorMagnetSystem.IsMagnetProjectile(projectile)
                 || !ProjectileLoader.ShouldUpdatePosition(projectile)) return;
 
             projectile.velocity *= 1.5f;

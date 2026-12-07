@@ -1,7 +1,7 @@
 Items: {
 	MagicAccelerator: {
 		DisplayName: Magic Accelerator
-		Tooltip: Increases magic projectile velocity by 50% and checks skipped hitbox gaps along their flight path
+		Tooltip: Increases magic projectile velocity by 50% and checks skipped hitbox gaps along their flight path. Magnetic Meltdown, Voltaic Climax, and Void Vortex instead gain 50% increased orb target detection range
 	}
 
 	BrimstoneTome: {
@@ -68,7 +68,7 @@ Items: {
 			         Adrenaline charge-speed modifiers, including Stress Pills, also apply
 			         Activate with your Adrenaline hotkey for 30 seconds, plus 5 seconds per Adrenaline upgrade (up to 45 seconds)
 			Mana is unlimited while active; magic hits gain a steadily growing chance to trigger a true-damage follow-up
-			Follow-up chance grows by 2.8929 percentage points per second, with a fixed 45% increased growth speed regardless of Adrenaline upgrades; each proc deals 100% of the original source damage (growth above 100% increases proc damage instead), respecting DR and paying only any defense left over from the original hit
+			Follow-up chance grows by 2.8929 percentage points per second, with 15% increased growth speed plus another 10 percentage points per Adrenaline upgrade (up to 45%); each proc deals 100% of the original source damage (growth above 100% increases proc damage instead), respecting DR and paying only any defense left over from the original hit
 			Taking damage pauses growth for 5 seconds; the active timer keeps running
 			Taking another hit refreshes the pause; existing bonuses are retained
 			Removing this accessory immediately ends the effect and clears its charge
@@ -231,9 +231,10 @@ Items: {
 			and ignores debuff immunity.
 			When the Flame Sigil reaches maximum stacks,
 			multiple types of burning debuffs are inflicted on the target.
-			+1% additive magic damage and +1 percentage point of magic critical strike chance per Calamity Heat-type debuff on a branded enemy.
+			Increases maximum mana by 50
+			Flame Sigil damage is increased by 15% per Calamity Heat-type debuff on a branded enemy.
 			Current maximum Sigil damage: [fire]
-			Current bonus: +[damage]% magic damage and +[damage]% magic critical strike chance
+			Current bonus: +[damage]% Flame Sigil damage
 			Unequipping this accessory immediately removes all of your Flame Sigils
 			'''
 	}
@@ -562,7 +563,7 @@ NPCs: {
 
 UI: {
 	Unbound: Unbound
-	BossSummary: Boss fight: {0} | Pyromancer brand damage: {1:N0} | Unlimited follow-up damage: {2:N0} | Adrenaline bonus damage: {3:N0}
+	BossSummary: Boss fight: {0} | Pyromancer brand damage: {1:N0} | Unlimited follow-up damage: {2:N0} | Adrenaline bonus damage: {3:N0} | Brimstone Flower bloom damage: {4:N0}
 	LeafActivate: Press [{0}] to use the Dryad's Leaf Shield.
 	LeafDebuff: Magic projectiles inflict Dryad's Bane for 3 seconds.
 	LeafLight: Provides faint green light and reduces Abyss darkness intensity by 2.

@@ -12,6 +12,8 @@ namespace CAmod.Projectiles
     public sealed class BrimstoneFlower : ModProjectile
     {
         private float bloomRadius;
+        private const int BloomGrowthTicks = 15;
+        private float CurrentBloomRadius => bloomRadius * Math.Clamp(Projectile.ai[0] / BloomGrowthTicks, 0f, 1f);
         private bool IsBloom => Projectile.ai[1] == 1f;
         public override string Texture => "Terraria/Images/Projectile_0";
         private static float Safe(float value, float fallback, float min, float max)
@@ -35,28 +37,43 @@ namespace CAmod.Projectiles
             Projectile.velocity = Projectile.velocity.SafeNormalize(Vector2.UnitX) * Safe(s.iiProjectileSpeed, 0f, 0f, 100f);
             if (IsBloom)
             {
-                Projectile.timeLeft = 16;
+                Projectile.timeLeft = BloomGrowthTicks;
                 Projectile.friendly = true;
                 Projectile.velocity = Vector2.Zero;
                 bloomRadius = Safe(s.iiRadius, 48f, 0f, 2000f) * Math.Max(1f, Safe(s.iiHypoScale, 1.1f, 0f, 10f));
                 Vector2 center = Projectile.Center;
-                Projectile.width = Projectile.height = Math.Max(1, (int)MathF.Ceiling(bloomRadius * 2f));
+                Projectile.width = Projectile.height = 1;
                 Projectile.Center = center;
             }
             global::CAmod.Systems.BrimstoneFlowerSoundSystem.Schedule(Projectile.Center, s.iiSoundDelayFrames, s.iiSoundVolume);
         }
         public override bool PreDraw(ref Color lightColor) => false;
-        public override bool? CanDamage() => IsBloom && Projectile.ai[0] == 16f ? null : false;
+        public override bool? CanDamage() => IsBloom ? null : false;
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) => modifiers.DisableCrit();
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            // Count each actual AoE hit once, on the owning client, after defense/DR.
+            if (IsBloom && Projectile.owner == Main.myPlayer)
+                Main.player[Projectile.owner].GetModPlayer<BossFightTimerPlayer>()
+                    .RecordBrimstoneFlowerDamage(damageDone);
+        }
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
             if (!IsBloom) return false;
             Vector2 nearest = Vector2.Clamp(Projectile.Center, targetHitbox.TopLeft(), targetHitbox.BottomRight());
-            return Vector2.DistanceSquared(Projectile.Center, nearest) <= bloomRadius * bloomRadius;
+            float radius = CurrentBloomRadius;
+            return Vector2.DistanceSquared(Projectile.Center, nearest) <= radius * radius;
         }
         public override void AI()
         {
             Projectile.ai[0]++;
+            if (IsBloom)
+            {
+                Vector2 center = Projectile.Center;
+                Projectile.width = Projectile.height = Math.Max(1, (int)MathF.Ceiling(CurrentBloomRadius * 2f));
+                Projectile.Center = center;
+                // localNPCHitCooldown = -1 keeps each NPC immune for this bloom's lifetime.
+            }
             if (!Main.dedServ && (!IsBloom || Projectile.ai[0] == 1f))
                 EmitFlower(Main.player[Projectile.owner].GetModPlayer<BrimstoneFlowerPlayer>());
         }
