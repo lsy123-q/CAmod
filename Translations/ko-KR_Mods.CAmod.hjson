@@ -1,5 +1,17 @@
 {
   "Items": {
+    "BrimstoneFlowerAccessory": {
+      "DisplayName": "유황 꽃",
+      "Tooltip": "마법 치명타 확률 10%p 증가\n마법 투사체가 유황 불꽃을 5초간 부여합니다.\n마법 치명타 적중 시 대상에게 유황 꽃을 개화시킵니다. 재사용 대기시간 5초\n개화 기본 피해는 대상 최대 체력의 0.5%이며, 최소 500·최대 1000입니다.\n15프레임 후 1프레임 동안 주변 적을 무한 관통으로 타격합니다."
+    },
+    "BrimstoneFlowerTest": {
+      "DisplayName": "유황 꽃 도형 테스트",
+      "Tooltip": "혼합 꽃 곡선을 마스크 파티클로 출력하는 시험용 투사체를 발사합니다."
+    },
+    "MagicAccelerator": {
+      "DisplayName": "마법 가속기",
+      "Tooltip": "마법 투사체의 이동속도가 50% 증가합니다.\n고속 이동으로 생기는 히트박스 사이의 빈 구간도 타격 판정합니다."
+    },
     "SpellScorchBrimstone": {
       "DisplayName": "주문작열 : 유황불꽃",
       "Tooltip": "마법 피해 5%, 마법 치명타 확률 5%p 증가\n마법 투사체 적중 시 유황 불꽃을 5초간 부여합니다.\n자신이 받는 유황 불꽃의 지속시간과 지속 피해가 각각 50% 감소합니다.\n주문작열 시리즈의 능력치 보너스는 중첩되지 않으며 가장 높은 수치만 적용됩니다."
@@ -18,7 +30,7 @@
     },
     "PhantomDragonLauncher": {
       "DisplayName": "무제한",
-      "Tooltip": "최대 마나 50, 마법 피해 15%, 마법 치명타 확률 5%p 증가\n기존 아드레날린을 무제한으로 대체합니다.\n완충 상태에서 피격 시 원본 아드레날린의 피해 감소를 적용하고 충전을 소모합니다.\n보스전 중 30초간 피해를 받지 않으면 충전되며, 아드레날린 단축키로 발동합니다.\n보호막으로 막으면 충전량이 50% 감소하며, 일반 회피는 보존되고 에볼루션 회피는 초기화됩니다.\n스트레스 알약 등 아드레날린 충전 속도 보정이 적용됩니다.\n기본 지속시간 60초, 아드레날린 강화 아이템마다 10초 증가합니다. (최대 90초)\n발동 중 마나를 소모하지 않으며, 마법 공격 적중 시 성장에 비례한 확률로 추가타가 발생합니다.\n추가타 확률은 기본 초당 약 1.0714%p 증가하며, 강화 아이템마다 성장 속도가 15%씩 증가합니다.\n추가타는 원본 피해의 100%이며, 확률 100% 초과분은 추가타 피해량을 증가시킵니다.\n대상의 피해 감소와 본타에서 차감하지 못한 잔여 방어력이 적용됩니다.\n피격 시 10초간 성장이 중단되며, 이미 얻은 성장치는 유지됩니다.\n재피격 시 성장 중단 시간이 갱신되며, 중단 중에도 남은 지속시간은 감소합니다.\n드레이돈의 심장과 함께 착용할 수 없습니다.\n착용 해제 시 발동 효과와 충전이 초기화됩니다."
+      "Tooltip": "최대 마나 50, 마법 피해 15%, 마법 치명타 확률 5%p 증가, 마나 소모량 10% 감소\n기존 아드레날린을 무제한으로 대체합니다.\n완충 상태에서 피격 시 원본 아드레날린의 피해 감소를 적용하고 충전을 소모합니다.\n보스전 중 30초간 피해를 받지 않으면 충전되며, 아드레날린 단축키로 발동합니다.\n보호막으로 막으면 충전량이 50% 감소하며, 일반 회피는 보존되고 에볼루션 회피는 초기화됩니다.\n스트레스 알약 등 아드레날린 충전 속도 보정이 적용됩니다.\n기본 지속시간 30초, 아드레날린 강화 아이템마다 5초 증가합니다. (최대 45초)\n발동 중 마나를 소모하지 않으며, 마법 공격 적중 시 성장에 비례한 확률로 추가타가 발생합니다.\n추가타 확률은 기본 초당 약 2.8929%p 증가하며, 강화 여부와 관계없이 성장 속도 보정은 45%로 고정됩니다.\n추가타는 원본 피해의 100%이며, 확률 100% 초과분은 추가타 피해량을 증가시킵니다.\n대상의 피해 감소와 본타에서 차감하지 못한 잔여 방어력이 적용됩니다.\n피격 시 5초간 성장이 중단되며, 이미 얻은 성장치는 유지됩니다.\n재피격 시 성장 중단 시간이 갱신되며, 중단 중에도 남은 지속시간은 감소합니다.\n드레이돈의 심장과 함께 착용할 수 없습니다.\n착용 해제 시 발동 효과와 충전이 초기화됩니다."
     },
     "HiveLauncher": {
       "DisplayName": "벌집 발사기",
@@ -55,10 +67,6 @@
     "BrimstoneBombTerror": {
       "DisplayName": "유황 폭탄의 공포",
       "Tooltip": "\n\n"
-    },
-    "GlassCannon": {
-      "DisplayName": "유리대포",
-      "Tooltip": "기본 최대 체력의 25%만큼 최대 체력 감소\n방어력 25% 감소\n체력 회복 포션과 체력 재생 효과 25% 감소\n이동 관련 능력치 25% 증가\n마법 피해 25%, 마법 치명타 확률 12.5%p 증가\n마법 공격이 방어력 25를 무시합니다.\n마법 공격 적중 시 25% 확률로 추가 타격을 가합니다."
     },
     "ArcaneAugmenter": {
       "Tooltip": "",
@@ -154,8 +162,7 @@
       ".DisplayName": "나뭇잎 방패",
       "DisplayName": "나뭇잎 방패"
     },
-    "Harmony Cycle Toggle.DisplayName": "조화와 순환 전환",
-    "Phantom Dragon Mode.DisplayName": "팬텀 드래곤 모드 전환"
+    "Harmony Cycle Toggle.DisplayName": "조화와 순환 전환"
   },
   "Buffs": {
     "DimensionGateCooltime": {
@@ -205,7 +212,6 @@
     "FlameEcho_CastVisual.DisplayName": "화염 메아리 시전",
     "BloodHealOrb.DisplayName": "선혈 회복 구체",
     "bomb.DisplayName": "폭탄",
-    "GlassCannonBonusHit.DisplayName": "유리대포 추가 타격",
     "LeafBlowerOrbit.DisplayName": "회전하는 나뭇잎",
     "GodKiller.DisplayName": "신살자",
     "fire.DisplayName": "화염",
@@ -230,9 +236,7 @@
     "MaskingProjectile.DisplayName": "마스크 투사체",
     "RabbitDamageProjectile.DisplayName": "토끼 타격",
     "LumenAegisProjectile.DisplayName": "루멘 이지스 보호막",
-    "SimpleAlchemicalSealProjectile.DisplayName": "연금술 마법진",
-    "PhantomDragonContactHit.DisplayName": "팬텀 드래곤 접촉 타격",
-    "PhantomDragonHealOrb.DisplayName": "팬텀 드래곤 회복 구체"
+    "SimpleAlchemicalSealProjectile.DisplayName": "연금술 마법진"
   },
   "Configs": {
     "MonsterControlConfig": {
@@ -332,12 +336,6 @@
     }
   },
   "NPCs": {
-    "LauncherPhantomDragonHead.DisplayName": "팬텀 드래곤",
-    "LauncherPhantomDragonBody1.DisplayName": "팬텀 드래곤 몸통",
-    "LauncherPhantomDragonBody2.DisplayName": "팬텀 드래곤 몸통",
-    "LauncherPhantomDragonBody3.DisplayName": "팬텀 드래곤 몸통",
-    "LauncherPhantomDragonBody4.DisplayName": "팬텀 드래곤 몸통",
-    "LauncherPhantomDragonTail.DisplayName": "팬텀 드래곤 꼬리",
     "LauncherHiveNPC.DisplayName": "발사된 벌통",
     "LauncherBeeNPC.DisplayName": "소형 벌",
     "LauncherTentacleNPC.DisplayName": "플랜테라 촉수",
@@ -348,10 +346,7 @@
   },
   "UI": {
     "Unbound": "미지정",
-    "DragonDamage": "머리 {0:N0} / 몸통·꼬리 {1:N0}",
-    "DragonHealth": "팬텀 드래곤  {0:N0} / {1:N0}",
-    "DragonDeath": "{0}의 팬텀 드래곤이 쓰러졌습니다.",
-    "BossSummary": "보스 교전시간: {0} | 파이로맨서 낙인 총 피해량: {1:N0} | 팬텀 드래곤 총 피해량: {2:N0} | 무제한 추가타 총 피해량: {3:N0} | 아드레날린 추가 피해량: {4:N0}",
+    "BossSummary": "보스 교전시간: {0} | 파이로맨서 낙인 총 피해량: {1:N0} | 무제한 추가타 총 피해량: {2:N0} | 아드레날린 추가 피해량: {3:N0}",
     "LeafActivate": "[{0}] 키를 눌러 드라이어드의 나뭇잎 방패를 사용합니다.",
     "LeafDebuff": "마법 투사체 적중 시 드라이어드의 파멸을 3초간 부여합니다.",
     "LeafLight": "희미한 초록빛을 내며 심연의 어둠 강도를 2 줄입니다.",
@@ -363,6 +358,7 @@
     "LeafLife": "최대 체력 +{0:F1}%",
     "LeafRegen": "체력 재생 +{0}",
     "LeafMana": "최대 마나 +{0}",
+    "LeafManaCost": "마나 소모량 {0:0.#}% 감소",
     "LeafCooldown": "나뭇잎 방패 재사용 대기시간: {0:F1}초",
     "LeafTitle": "나뭇잎 방패"
   }

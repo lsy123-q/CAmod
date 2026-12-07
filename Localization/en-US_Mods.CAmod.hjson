@@ -1,4 +1,9 @@
 Items: {
+	MagicAccelerator: {
+		DisplayName: Magic Accelerator
+		Tooltip: Increases magic projectile velocity by 50% and checks skipped hitbox gaps along their flight path
+	}
+
 	BrimstoneTome: {
 		DisplayName: Azaphure's Wrath
 		Tooltip: Fires piercing brimstone bolts that accelerate, slow on impact, and stop against walls
@@ -56,15 +61,15 @@ Items: {
 		DisplayName: Unlimited
 		Tooltip:
 			'''
-			+50 maximum mana, 15% increased magic damage and +5% magic critical strike chance
+			+50 maximum mana, 15% increased magic damage, +5% magic critical strike chance and 10% reduced mana cost
 			Replaces Adrenaline with Unlimited; charge for 30 seconds during a boss fight without taking damage
 			         Taking a hit at full charge grants the original Adrenaline damage reduction and consumes the charge
 			Shielded hits halve charge; ordinary dodges preserve it, but Evolution dodges reset it
 			         Adrenaline charge-speed modifiers, including Stress Pills, also apply
-			         Activate with your Adrenaline hotkey for 60 seconds, plus 10 seconds per Adrenaline upgrade
+			         Activate with your Adrenaline hotkey for 30 seconds, plus 5 seconds per Adrenaline upgrade (up to 45 seconds)
 			Mana is unlimited while active; magic hits gain a steadily growing chance to trigger a true-damage follow-up
-			Follow-up chance grows by 1.0714 percentage points per second, with 15% increased growth speed per Adrenaline upgrade; each proc deals 100% of the original source damage (growth above 100% increases proc damage instead), respecting DR and paying only any defense left over from the original hit
-			Taking damage pauses growth for 10 seconds; the active timer keeps running
+			Follow-up chance grows by 2.8929 percentage points per second, with a fixed 45% increased growth speed regardless of Adrenaline upgrades; each proc deals 100% of the original source damage (growth above 100% increases proc damage instead), respecting DR and paying only any defense left over from the original hit
+			Taking damage pauses growth for 5 seconds; the active timer keeps running
 			Taking another hit refreshes the pause; existing bonuses are retained
 			Removing this accessory immediately ends the effect and clears its charge
 			'''
@@ -151,20 +156,6 @@ Items: {
 	BrimstoneBombTerror: {
 		DisplayName: Brimstone Bomb Terror
 		Tooltip: "\n\n"
-	}
-
-	GlassCannon: {
-		DisplayName: Glass Cannon
-		Tooltip:
-			'''
-			Reduces maximum life by 25% of base maximum life
-			25% reduced defense
-			25% reduced healing potion effectiveness and life regeneration
-			25% increased movement-related stats
-			25% increased magic damage and +12.5% magic critical strike chance
-			Magic attacks ignore 25 defense
-			Magic hits have a 25% chance to trigger an additional hit
-			'''
 	}
 
 	ArcaneAugmenter: {
@@ -282,7 +273,7 @@ Items: {
 		Tooltip:
 			'''
 			Increases maximum mana by 50
-			+50 maximum mana, 15% increased magic damage and +5% magic critical strike chance
+			+50 maximum mana, 15% increased magic damage, +5% magic critical strike chance and 10% reduced mana cost
 			Magic projectiles inflict Brimstone Flames, Holy Flames, God Slayer Inferno, and Dragonfire for 5 seconds
 			Stat bonuses do not stack with Spell Scorch accessories
 			Prevents up to 20 life damage per second from burning debuffs, including Mana Burn
@@ -337,7 +328,6 @@ Keybinds: {
 	}
 
 	"Harmony Cycle Toggle.DisplayName": Toggle Harmony Cycle
-	"Phantom Dragon Mode.DisplayName": Toggle Phantom Dragon Mode
 }
 
 Buffs: {
@@ -398,7 +388,6 @@ Projectiles: {
 	FlameEcho_CastVisual.DisplayName: Flame Echo Cast Visual
 	BloodHealOrb.DisplayName: Blood Heal Orb
 	bomb.DisplayName: bomb
-	GlassCannonBonusHit.DisplayName: Glass Cannon Bonus Hit
 	LeafBlowerOrbit.DisplayName: Leaf Blower Orbit
 	GodKiller.DisplayName: God Killer
 	fire.DisplayName: fire
@@ -426,10 +415,9 @@ Projectiles: {
 	RabbitDamageProjectile.DisplayName: Rabbit Damage Projectile
 	LumenAegisProjectile.DisplayName: Lumen Aegis Projectile
 	SimpleAlchemicalSealProjectile.DisplayName: Simple Alchemical Seal Projectile
-	PhantomDragonContactHit.DisplayName: Phantom Dragon Contact Hit
-	PhantomDragonHealOrb.DisplayName: Phantom Dragon Heal Orb
 	UnlimitedBonusHit.DisplayName: Unlimited Bonus Hit
 	BrimstoneTomeBolt.DisplayName: Brimstone Tome Bolt
+	BrimstoneFlower.DisplayName: Brimstone Flower
 }
 
 Configs: {
@@ -563,12 +551,6 @@ Configs: {
 }
 
 NPCs: {
-	LauncherPhantomDragonHead.DisplayName: Phantom Dragon
-	LauncherPhantomDragonBody1.DisplayName: Phantom Dragon Body
-	LauncherPhantomDragonBody2.DisplayName: Phantom Dragon Body
-	LauncherPhantomDragonBody3.DisplayName: Phantom Dragon Body
-	LauncherPhantomDragonBody4.DisplayName: Phantom Dragon Body
-	LauncherPhantomDragonTail.DisplayName: Phantom Dragon Tail
 	LauncherHiveNPC.DisplayName: Launched Hive
 	LauncherBeeNPC.DisplayName: Small Bee
 	LauncherTentacleNPC.DisplayName: Plantera Tentacle
@@ -580,10 +562,7 @@ NPCs: {
 
 UI: {
 	Unbound: Unbound
-	DragonDamage: Head {0:N0} / Body & Tail {1:N0}
-	DragonHealth: Phantom Dragon  {0:N0} / {1:N0}
-	DragonDeath: "{0}'s Phantom Dragon has fallen."
-	BossSummary: Boss fight: {0} | Pyromancer brand damage: {1:N0} | Phantom Dragon damage: {2:N0} | Unlimited follow-up damage: {3:N0} | Adrenaline bonus damage: {4:N0}
+	BossSummary: Boss fight: {0} | Pyromancer brand damage: {1:N0} | Unlimited follow-up damage: {2:N0} | Adrenaline bonus damage: {3:N0}
 	LeafActivate: Press [{0}] to use the Dryad's Leaf Shield.
 	LeafDebuff: Magic projectiles inflict Dryad's Bane for 3 seconds.
 	LeafLight: Provides faint green light and reduces Abyss darkness intensity by 2.
@@ -595,6 +574,7 @@ UI: {
 	LeafLife: +{0:F1}% maximum life
 	LeafRegen: +{0} life regeneration
 	LeafMana: +{0} maximum mana
+	LeafManaCost: "{0:0.#}% reduced mana cost"
 	LeafCooldown: Leaf Shield cooldown: {0:F1} seconds
 	LeafTitle: Leaf Shield
 }

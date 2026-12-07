@@ -24,26 +24,7 @@ namespace CAmod
                 global::CAmod.Globals.PyromancerBrandGlobalNPC.HandleClearOwnerPacket(reader, whoAmI);
                 return;
             }
-            if (messageType == global::CAmod.NPCs.LauncherPhantomDragonHead.ContactPacket)
-            {
-                global::CAmod.NPCs.LauncherPhantomDragonHead.HandleContactPacket(reader, whoAmI);
-                return;
-            }
-            if (messageType == PhantomDragonProgressPlayer.ProgressPacket)
-            {
-                PhantomDragonProgressPlayer.HandleProgress(reader, whoAmI);
-                return;
-            }
-            if (messageType == CreatureLauncherPlayer.DragonModePacket)
-            {
-                CreatureLauncherPlayer.HandleDragonMode(reader, whoAmI);
-                return;
-            }
-            if (messageType == global::CAmod.NPCs.LauncherPhantomDragonHead.DeathPacket)
-            {
-                global::CAmod.NPCs.LauncherPhantomDragonHead.HandleDeathPacket(reader);
-                return;
-            }
+
             if (messageType == global::CAmod.Players.CreatureLauncherPlayer.TargetPacket)
             {
                 global::CAmod.Players.CreatureLauncherPlayer.HandlePacket(reader, whoAmI);

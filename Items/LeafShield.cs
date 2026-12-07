@@ -58,7 +58,8 @@ namespace CAmod.Items
 
             
 
-            player.statManaMax2 += count * 5 + 50;
+            player.statManaMax2 += count * 2 + 20;
+            player.manaCost -= .02f + count * .002f;
 
             // =========================
             // 가격 계산
@@ -96,7 +97,8 @@ namespace CAmod.Items
 
             float bonusLifePercent = 5f + stage * (20f / 40f);
             int bonusLifeRegen = (int)Math.Ceiling(1f + stage * (4f / 40f));
-            int bonusMana = stage * 5 + 50;
+            int bonusMana = stage * 2 + 20;
+            float manaCostReduction = 2f + stage * .2f;
 
             float progress = (stage / 40f) * 100f;
             float cooldownReductionSec = stage * 0.25f;
@@ -138,6 +140,8 @@ namespace CAmod.Items
 
             tooltips.Add(new TooltipLine(Mod, "L12",
                 Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafMana", bonusMana)));
+            tooltips.Add(new TooltipLine(Mod, "LeafManaCost",
+                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafManaCost", manaCostReduction)));
 
             tooltips.Add(new TooltipLine(Mod, "L13",
                 Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafCooldown", lastcool)));

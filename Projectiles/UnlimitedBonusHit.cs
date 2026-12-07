@@ -58,7 +58,7 @@ namespace CAmod.Projectiles
                         if (Main.netMode == NetmodeID.MultiplayerClient) NetMessage.SendStrikeNPC(target, ref hit);
                     }
                     else
-                        global::CAmod.Players.GlassCannonPlayer.PlayBonusHitSound(target.Center);
+                        global::CAmod.Systems.BonusHitEffects.PlayBonusHitSound(target.Center);
                     var settings = Main.player[Projectile.owner].GetModPlayer<global::CAmod.Players.UnlimitedPlayer>();
                     global::CAmod.Particles.UnlimitedDamageTextSystem.Spawn(target.getRect(), hit.Damage, settings);
                     float spawnExtent = GetImpactHitboxMultiplier(target);

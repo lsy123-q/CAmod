@@ -82,6 +82,7 @@ namespace CAmod.Projectiles
             {
                 EmitParticles(settings);
                 EmitStraightTrail(settings);
+
             }
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Terraria.ModLoader;
 
 namespace CAmod.Systems
@@ -8,10 +8,8 @@ namespace CAmod.Systems
         public static ModKeybind DimGate;
         public static ModKeybind leafshield;
         public static ModKeybind HarmonyCycleToggle;
-        public static ModKeybind PhantomDragonMode;
         public override void Load()
         {
-            PhantomDragonMode = KeybindLoader.RegisterKeybind(Mod, "Phantom Dragon Mode", "B");
             DimGate = KeybindLoader.RegisterKeybind(Mod, "Dimension Gate", "Q");
             leafshield = KeybindLoader.RegisterKeybind(Mod, "Leaf Shield", "G");
             HarmonyCycleToggle = KeybindLoader.RegisterKeybind(Mod, "Harmony Cycle Toggle", "V");
@@ -21,7 +19,6 @@ namespace CAmod.Systems
 
         public override void Unload()
         {
-            PhantomDragonMode = null;
             DimGate = null;
             leafshield = null;
             HarmonyCycleToggle = null;

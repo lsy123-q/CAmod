@@ -1,0 +1,9 @@
+DisplayName: Brimstone Flower
+Tooltip:
+	'''
+	+10% magic critical strike chance
+	Magic projectiles inflict Brimstone Flames for 5 seconds
+	Magic critical strikes bloom a Brimstone Flower at the enemy, with a 5-second cooldown
+	Bloom base damage is 0.5% of the target's maximum life, clamped to 500–1000
+	After 15 frames, the bloom hits nearby enemies for one frame with infinite penetration
+	'''

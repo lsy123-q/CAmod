@@ -16,8 +16,8 @@ namespace CAmod.Players
     {
         public const byte StatePacket = 30;
         public const int ChargeDuration = 1800;
-        public const int GrowthPauseDuration = 600;
-        public const float BonusPerTick = (9f / 14f) / 3600f;
+        public const int GrowthPauseDuration = 300;
+        public const float BonusPerTick = (9f / 14f) / 3600f * 2.7f;
         public int ActivationParticlesPerSegment = 96;
         public Microsoft.Xna.Framework.Vector2 ActivationPointA = new(0f, -120f);
         public Microsoft.Xna.Framework.Vector2 ActivationPointB = new(-48f, 24f);
@@ -73,16 +73,16 @@ namespace CAmod.Players
         public float SpiralRateMax = 12f;
         public float SpiralSizeMin = 6f;
         public float SpiralSizeMax = 12f;
-        public int SpiralLifetimeMin = 15;
-        public int SpiralLifetimeMax = 25;
+        public int SpiralLifetimeMin = 20;
+        public int SpiralLifetimeMax = 30;
         public int SpiralLifetimeGrowthBonus = 10;
         public float SpiralSpeedMin = .8f;
         public float SpiralSpeedMax = 1.8f;
         public float SpiralSpawnWidth = .5f;
-        public float SpiralSpawnHeight = .5f;
-        public float SpiralFacingOffset = 2f;
+        public float SpiralSpawnHeight = 0f;
+        public float SpiralFacingOffset = 0f;
         public float SpiralOriginOffsetX = 0f;
-        public float SpiralOriginOffsetY = 10f;
+        public float SpiralOriginOffsetY = 20f;
         public float SpiralRadiusMin = 1f;
         public float SpiralRadiusMultiplier = 2f;
         public float SpiralTurns = 2f;
@@ -96,7 +96,7 @@ namespace CAmod.Players
         public float SpiralInterpolationStep = 5f;
         public int SpiralInterpolationLimit = 100;
         public float SpiralFrontChance = .25f;
-        public float SpiralFrontOpacity = .5f;
+        public float SpiralFrontOpacity = .35f;
         private Microsoft.Xna.Framework.Vector2? previousSpiralPosition;
         private float previousSpiralAngle, previousSpiralSpeed;
         private float spiralCredit;
@@ -107,7 +107,7 @@ namespace CAmod.Players
         private int pendingTarget = -1, pendingDamage;
         private static bool NamelessSuppressed => global::CAmod.Systems.UnlimitedNamelessCompatibilitySystem.IsSuppressed;
         public bool Active => Equipped && ActiveTicks > 0 && !NamelessSuppressed;
-        public float GrowthSpeedMultiplier => 1f + .15f * BoostCount;
+        public float GrowthSpeedMultiplier => 1.45f;
         public float ExtraDamage => Active ? GrowthTicks * BonusPerTick * GrowthSpeedMultiplier : 0f;
         public float ProcDamageMultiplier => Math.Max(1f, ExtraDamage);
         public float ProcChance => Math.Clamp(ExtraDamage, 0f, 1f);
@@ -115,7 +115,7 @@ namespace CAmod.Players
         public int BoostCount => (Player.Calamity().adrenalineBoostOne ? 1 : 0)
             + (Player.Calamity().adrenalineBoostTwo ? 1 : 0)
             + (Player.Calamity().adrenalineBoostThree ? 1 : 0);
-        public int MaximumDuration => 3600 + 600 * BoostCount;
+        public int MaximumDuration => 1800 + 300 * BoostCount;
         public float ShakeScale => .25f + Math.Clamp(GrowthTicks / (float)MaximumDuration, 0f, 1f);
         public float Gauge => NamelessSuppressed ? 0f : Active ? ActiveTicks / (float)MaximumDuration : ChargeTicks / (float)ChargeDuration;
 
@@ -144,6 +144,7 @@ namespace CAmod.Players
             Player.statManaMax2 += 50;
             Player.GetDamage(DamageClass.Magic) += .15f;
             Player.GetCritChance(DamageClass.Magic) += 5f;
+            Player.manaCost -= .1f;
             if (Active) Player.manaCost = 0f;
         }
 
@@ -376,7 +377,7 @@ namespace CAmod.Players
             int damage = pendingTarget == target.whoAmI ? pendingDamage : 0;
             pendingTarget = -1; pendingDamage = 0;
             if (!Active || damage <= 0 || !target.active || target.life <= 0 || target.dontTakeDamage) return;
-            GlassCannonPlayer.PlayBonusHitSound(target.Center);
+            global::CAmod.Systems.BonusHitEffects.PlayBonusHitSound(target.Center);
             Projectile.NewProjectile(Player.GetSource_OnHit(target), target.Center, Microsoft.Xna.Framework.Vector2.Zero,
                 ModContent.ProjectileType<global::CAmod.Projectiles.UnlimitedBonusHit>(), damage, 0f, Player.whoAmI, target.whoAmI);
         }

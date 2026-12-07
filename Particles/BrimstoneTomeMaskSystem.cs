@@ -94,6 +94,28 @@ namespace CAmod.Particles
             if (BrimstoneTomeMaskSystem.Clearing || ParticleCulling.Cull(ref info))
             { BrimstoneTomeMaskSystem.ParticleExpired(); info.Time = 0; info.Color = Color.Transparent; return; }
             var d = info.Data;
+            // Flower firework: shared origin and expansion time preserve the curve as it spreads.
+            if (d != null && d.Length == 11)
+            {
+                float elapsed = info.Duration - info.Time;
+                if (elapsed < d[10])
+                {
+                    info.Color = Color.Transparent;
+                    Age(ref info);
+                    return;
+                }
+                float lifetime = info.Duration - d[10];
+                float ticks = elapsed - d[10] + 1f;
+                float expansion = MathF.Pow(Math.Clamp(ticks / d[8], 0f, 1f), d[9]);
+                var flowerPosition = new System.Numerics.Vector2(d[4] + d[6] * expansion, d[5] + d[7] * expansion);
+                info.Velocity = flowerPosition - info.Position;
+                info.Position = flowerPosition;
+                float age = Math.Clamp((ticks - 1f) / lifetime, 0f, 1f);
+                info.Scale = info.InitialScale * MathHelper.Lerp(d[1], 1f, MathF.Pow(1f - age, d[0]));
+                info.Color = Color.White * Math.Min(1f, ticks / lifetime / d[2]) * (1f - age) * d[3];
+                Age(ref info);
+                return;
+            }
             // Four values identify the stationary central trail; never rotate or drift.
             if (d != null && d.Length == 4)
             {

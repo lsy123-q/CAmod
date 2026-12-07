@@ -12,17 +12,17 @@ namespace CAmod.Globals
             ModContent.GetInstance<global::CAmod.Configs.UIConfig>().ArcaneAccessoryImageScale, 0.5f, 3f);
 
         private static bool IsArcaneName(string name) => name is "BloodMage" or "DimensionGate"
-            or "GlassCannon" or "LeafShield" or "Pyromancer" or "PhantomDragonLauncher";
+            or "LeafShield" or "Pyromancer" or "PhantomDragonLauncher";
 
         public static bool AppliesToTexture(string path) => path is "CAmod/Items/BloodMage"
-            or "CAmod/Items/DimensionGate" or "CAmod/Items/GlassCannon" or "CAmod/Items/LeafShield"
-            or "CAmod/Items/Pyromancer" or "CAmod/Items/PhantomDragonLauncher"
-            or "CAmod/Items/Borderless" or "asd/Items/GlassCannon" or "asd/Items/PhantomDragonLauncher";
+            or "CAmod/Items/DimensionGate" or "CAmod/Items/LeafShield"
+            or "CAmod/Items/Pyromancer"
+            or "CAmod/Items/Borderless";
 
         public override bool PreDrawInWorld(Item item, SpriteBatch spriteBatch, Color lightColor,
             Color alphaColor, ref float rotation, ref float scale, int whoAmI)
         {
-            if (item.ModItem?.Mod.Name is not ("CAmod" or "asd") || !item.accessory || !IsArcaneName(item.ModItem.Name))
+            if (item.ModItem?.Mod.Name != "CAmod" || !item.accessory || !IsArcaneName(item.ModItem.Name))
                 return true;
 
             scale *= MathHelper.Clamp(ModContent.GetInstance<global::CAmod.Configs.UIConfig>().ArcaneAccessoryWorldScale, 0.25f, 2f);
@@ -35,7 +35,7 @@ namespace CAmod.Globals
         public override void PostDrawInWorld(Item item, SpriteBatch spriteBatch, Color lightColor,
             Color alphaColor, float rotation, float scale, int whoAmI)
         {
-            if ((item.ModItem?.Mod.Name is "CAmod" or "asd") && item.accessory && IsArcaneName(item.ModItem.Name))
+            if ((item.ModItem?.Mod.Name == "CAmod") && item.accessory && IsArcaneName(item.ModItem.Name))
                 BeginWorldBatch(spriteBatch, Main.DefaultSamplerState);
         }
 
@@ -68,7 +68,7 @@ namespace CAmod.Globals
         public override bool PreDrawInInventory(Item item, SpriteBatch spriteBatch, Vector2 position,
             Rectangle frame, Color drawColor, Color itemColor, Vector2 origin, float scale)
         {
-            if (item.ModItem?.Mod.Name is not ("CAmod" or "asd") || !item.accessory || !IsArcaneName(item.ModItem.Name))
+            if (item.ModItem?.Mod.Name != "CAmod" || !item.accessory || !IsArcaneName(item.ModItem.Name))
                 return true;
             // Dimension Gate has its own renderer and per-item config multiplier.
             if (item.ModItem.Name == "DimensionGate") return true;

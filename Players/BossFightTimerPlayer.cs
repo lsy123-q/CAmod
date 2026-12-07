@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Reflection;
 using CalamityMod;
 using CalamityMod.Items.Armor.Demonshade;
@@ -15,7 +15,6 @@ namespace CAmod.Players
         private bool inBossFight = false;
         private int fightTimer = 0;
         private long pyromancerDamage;
-        private long phantomDragonDamage;
         private long unlimitedDamage, adrenalineDamage;
         private int adrenalineHitTarget = -1, adrenalineHitDamage;
         private static readonly float TrueMeleeFactor = (float)typeof(CalamityMod.Balancing.BalancingConstants)
@@ -55,11 +54,7 @@ namespace CAmod.Players
                 pyromancerDamage += damage;
         }
 
-        public void RecordPhantomDragonDamage(int damage)
-        {
-            if (inBossFight && Player.whoAmI == Main.myPlayer && damage > 0)
-                phantomDragonDamage += damage;
-        }
+
 
         private int lastBossCount = 0;
 
@@ -91,7 +86,7 @@ namespace CAmod.Players
                     inBossFight = true;
                     fightTimer = 0;
                     pyromancerDamage = 0;
-                    phantomDragonDamage = 0; unlimitedDamage = 0; adrenalineDamage = 0; adrenalineHitTarget = -1; adrenalineHitDamage = 0;
+                    unlimitedDamage = 0; adrenalineDamage = 0; adrenalineHitTarget = -1; adrenalineHitDamage = 0;
                     lastBossCount = bossCount;
                 }
             }
@@ -114,12 +109,12 @@ namespace CAmod.Players
 
                     if (Main.netMode != 2) // 서버에서는 로컬 채팅 출력 안 한다
                     {
-                        Main.NewText(Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.BossSummary", timeText, pyromancerDamage, phantomDragonDamage, unlimitedDamage, adrenalineDamage), 255, 200, 80); // 교전시간을 출력한다
+                        Main.NewText(Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.BossSummary", timeText, pyromancerDamage, unlimitedDamage, adrenalineDamage), 255, 200, 80); // 교전시간을 출력한다
                     }
 
                     fightTimer = 0;
                     pyromancerDamage = 0;
-                    phantomDragonDamage = 0; unlimitedDamage = 0; adrenalineDamage = 0; adrenalineHitTarget = -1; adrenalineHitDamage = 0;
+                    unlimitedDamage = 0; adrenalineDamage = 0; adrenalineHitTarget = -1; adrenalineHitDamage = 0;
                     lastBossCount = 0;
                 }
                 else

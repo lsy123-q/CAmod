@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
 using Terraria.UI;
@@ -13,13 +13,11 @@ namespace CAmod.UI
         private UserInterface bloodUI;
         private UserInterface dimGateUI;
         private UserInterface leafUI;
-        private UserInterface glassUI;
         private UserInterface lumenUI;
         private UserInterface bloodGodHeartUI;
 
         private BloodMageCooldownUI bloodState;
         private DimensionGateCooldownUI dimGateState;
-        private GlassCannonCooldownUI glassState;
         private LeafShieldCooldownUI leafState;
         private LumenAegisCooldownUI lumenState;
         private BloodGodHeartCooldownUI bloodGodHeartState;
@@ -56,11 +54,6 @@ namespace CAmod.UI
             bloodGodHeartUI = new UserInterface();
             bloodGodHeartUI.SetState(bloodGodHeartState);
 
-
-            glassState = new GlassCannonCooldownUI();
-            glassState.Activate();
-            glassUI = new UserInterface();
-            glassUI.SetState(glassState);
         }
 
         private static void NormalizePreviousDefaultPositions()
@@ -91,7 +84,6 @@ namespace CAmod.UI
             leafUI?.Update(gameTime);
             lumenUI?.Update(gameTime);
             bloodGodHeartUI?.Update(gameTime);
-            glassUI?.Update(gameTime);
         }
 
         public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
@@ -127,13 +119,11 @@ namespace CAmod.UI
             bloodUI = null;
             dimGateUI = null;
             leafUI = null;
-            glassUI = null;
             lumenUI = null;
             bloodGodHeartUI = null;
             bloodState = null;
             dimGateState = null;
             leafState = null;
-            glassState = null;
             lumenState = null;
             bloodGodHeartState = null;
         }

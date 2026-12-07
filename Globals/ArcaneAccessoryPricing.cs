@@ -11,8 +11,8 @@ namespace CAmod.Globals
     // Use world downed flags, independent of the wearer's equipment and personal progression.
     public sealed class ArcaneAccessoryPricing : GlobalItem
     {
-        private static bool IsArcane(Item item) => (item.ModItem?.Mod.Name is "CAmod" or "asd")
-            && item.ModItem.Name is "BloodMage" or "DimensionGate" or "GlassCannon"
+        private static bool IsArcane(Item item) => (item.ModItem?.Mod.Name == "CAmod")
+            && item.ModItem.Name is "BloodMage" or "DimensionGate"
                 or "LeafShield" or "Pyromancer" or "PhantomDragonLauncher";
 
         public static int GetValue() => (int)((long)GetTierValue() * 3 / 2);

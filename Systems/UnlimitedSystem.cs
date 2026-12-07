@@ -106,6 +106,9 @@ namespace CAmod.Systems
                 int normal = current.GetDamage(baseDamage, hit.Crit);
                 int other = counterfactual.GetDamage(baseDamage, hit.Crit);
                 int damage = Math.Max(0, unlimited ? other - normal : normal - other);
+                // Both counterfactual hits can clamp to 1 under high defense/DR.
+                // A successful Unlimited proc still deals the minimum hit, rather than disappearing.
+                if (unlimited) damage = Math.Max(1, damage);
                 if (hit.InstantKill || hit.Damage <= 0) damage = 0;
                 if (unlimited) state.StoreBonus(target, damage);
                 else Main.player[owner].GetModPlayer<BossFightTimerPlayer>().StoreAdrenalineDamage(target, damage);
