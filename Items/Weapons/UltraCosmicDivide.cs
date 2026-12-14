@@ -12,7 +12,6 @@ using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
-using YourModName;
 using Microsoft.Xna.Framework.Graphics;
 namespace CAmod.Items.Weapons
 {

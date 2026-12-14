@@ -1,7 +1,12 @@
 Items: {
 	MagicAccelerator: {
 		DisplayName: Magic Accelerator
-		Tooltip: Increases magic projectile velocity by 50% and checks skipped hitbox gaps along their flight path. Magnetic Meltdown, Voltaic Climax, and Void Vortex instead gain 50% increased orb target detection range
+		Tooltip:
+			'''
+			Increases magic projectile velocity by 50%
+			Magnetic orbs and their beams are not accelerated
+			Magnetic Meltdown orbs launch 50% faster
+			'''
 	}
 
 	BrimstoneTome: {
@@ -63,13 +68,14 @@ Items: {
 			'''
 			+50 maximum mana, 15% increased magic damage, +5% magic critical strike chance and 10% reduced mana cost
 			Replaces Adrenaline with Unlimited; charge for 30 seconds during a boss fight without taking damage
-			         Taking a hit at full charge grants the original Adrenaline damage reduction and consumes the charge
+			         Taking a hit at full charge greatly reduces the damage taken and consumes the charge
 			Shielded hits halve charge; ordinary dodges preserve it, but Evolution dodges reset it
 			         Adrenaline charge-speed modifiers, including Stress Pills, also apply
 			         Activate with your Adrenaline hotkey for 30 seconds, plus 5 seconds per Adrenaline upgrade (up to 45 seconds)
-			Mana is unlimited while active; magic hits gain a steadily growing chance to trigger a true-damage follow-up
-			Follow-up chance grows by 2.8929 percentage points per second, with 15% increased growth speed plus another 10 percentage points per Adrenaline upgrade (up to 45%); each proc deals 100% of the original source damage (growth above 100% increases proc damage instead), respecting DR and paying only any defense left over from the original hit
-			Taking damage pauses growth for 5 seconds; the active timer keeps running
+			Mana is unlimited while active; magic hits gain a steadily growing chance to trigger a follow-up strike
+			Follow-up chance steadily increases while active; growth speed is increased by 10%, plus 5% per Adrenaline upgrade (up to 25%)
+			Follow-up strikes match the original attack in power; once their chance reaches 100%, their power grows instead
+			Taking damage pauses growth for 5 seconds; the remaining duration continues to decrease
 			Taking another hit refreshes the pause; existing bonuses are retained
 			Removing this accessory immediately ends the effect and clears its charge
 			'''
@@ -80,10 +86,9 @@ Items: {
 		Tooltip:
 			'''
 			Charges one hive every 5 seconds, storing up to 5
-			Magic hits launch hive NPCs in succession
+			Magic hits launch hives in succession
 			Each hive releases 10 small bees when it collides or is intercepted
 			Each bee deals 25 base damage and can be intercepted by enemy projectiles
-			Base sustained DPS: 50, before defense, interceptions, and misses
 			'''
 	}
 
@@ -92,9 +97,8 @@ Items: {
 		Tooltip:
 			'''
 			Charges one tentacle every 5 seconds, storing up to 5
-			Magic hits launch Plantera tentacle NPCs in succession
+			Magic hits launch Plantera's tentacles in succession
 			Deals 625 contact damage and can be intercepted by enemy projectiles
-			Base sustained DPS: 125, before defense, interceptions, and misses
 			'''
 	}
 
@@ -103,9 +107,8 @@ Items: {
 		Tooltip:
 			'''
 			Charges one shark every 5 seconds, storing up to 5
-			Magic hits launch Duke Fishron shark NPCs in succession
+			Magic hits launch sharks in succession
 			Deals 1,250 contact damage and can be intercepted by enemy projectiles
-			Base sustained DPS: 250, before defense, interceptions, and misses
 			'''
 	}
 
@@ -131,7 +134,7 @@ Items: {
 			You cannot attack or dash while in another dimension.
 			If you press [KEY] again when you are in another dimension, you can leave early.	
 			Returning from another dimension fires 8 God Slayer Darts in all directions, each dealing 750 damage
-			This effect has a 25 second cooldown and uses 500 mana.
+			This effect has a 25–75 second cooldown based on time spent in the other dimension and uses 500 mana.
 			'''
 	}
 
@@ -144,12 +147,12 @@ Items: {
 		DisplayName: Porphyria
 		Tooltip:
 			'''
-			Increases maximum life by 25%.
-			Increases magic critical damage by up to 20% based on missing health
-			Increases magic critical chance by up to 10% based on missing health.
-			All healing is replaced with a unique energy steal effect, triggered exclusively by magic projectile hits.
-			Its efficiency scales with life regeneration and missing life, and ignores the Moon Bite debuff.
-			         Periodic healing from Bloodfin and the Vigorous Candle also counts as life regeneration.
+			Increases maximum life by 25%
+			10% increased magic damage and +5% magic critical strike chance
+			Gain up to another 10% magic damage and 5% magic critical strike chance based on missing life
+			Magic attacks steal life; life regeneration is disabled only during the lifesteal cooldown
+			Life regeneration accelerates the lifesteal cooldown
+			Missing life grants up to 15 additional cooldown acceleration, only while life regeneration is nonnegative
 			'''
 	}
 
@@ -213,7 +216,8 @@ Items: {
 			+10% magic damage
 			+25% maximum life
 			When taking fatal damage, releases 16 Empowered Bloodflare Souls and survives with 10 life
-			Cooldown is 60 seconds, and during the cooldown, life regeneration +2
+			Activates before other revival effects and prevents death for 3 seconds
+			Cooldown is 60 seconds; grants +2 life regeneration per second and the Crimson armor set bonus while on cooldown
 			'''
 	}
 
@@ -226,13 +230,11 @@ Items: {
 		DisplayName: Pyromancer
 		Tooltip:
 			'''
-			Magic projectiles brand enemies with a Flame Sigil on hit (up to 1000 stacks).
+			Magic projectiles brand enemies with a stacking Flame Sigil on hit.
 			The strength of the Flame Sigil scales with your Magic damage and Magic critical strike chance, 
 			and ignores debuff immunity.
-			When the Flame Sigil reaches maximum stacks,
-			multiple types of burning debuffs are inflicted on the target.
 			Increases maximum mana by 50
-			Flame Sigil damage is increased by 15% per Calamity Heat-type debuff on a branded enemy.
+			Flame Sigil damage is increased by 15% per burning debuff on a branded enemy.
 			Current maximum Sigil damage: [fire]
 			Current bonus: +[damage]% Flame Sigil damage
 			Unequipping this accessory immediately removes all of your Flame Sigils
@@ -290,30 +292,28 @@ Items: {
 	}
 
 	Aureola: {
+		DisplayName: Aureola
 		Tooltip:
 			'''
-			20% increased magic damage
-			10% increased magic critical strike chance
-			Increases maximum mana by 150
-			Reduces mana usage by 10%
+			20% increased magic damage and +10% magic critical strike chance
+			Increases maximum mana by 150 and reduces mana usage by 10%
 			Increases mana star pickup range
 			Automatically uses mana potions when needed
-			Magic projectile attacks restore mana equal to 10% of damage dealt over time
-			This effect's cooldown is reduced by your maximum mana.
 			'''
-		DisplayName: Aureola
 	}
 
 	LumenAegis: {
+		DisplayName: Lumen Aegis
 		Tooltip:
 			'''
-			When taking damage equal to or greater than 5% of your maximum health, surround yourself with an Overcharged Quantum Shield that absorbs incoming damage.
-			The shield has a capacity equal to 100% of your maximum mana plus 120, grants 10% damage reduction, and dissipates after 3 seconds.
-			Its cooldown ranges from 15 to 75 seconds, depending on the amount of damage absorbed by the shield.
-			The shield becomes available 15 seconds after equipping the accessory.
-			While the shield is on cooldown, natural health regeneration is increased by 75% and occurs 100% faster. Additionally, gain +1 to +8 health regeneration based on your missing health.
+			Taking damage equal to at least 5% of maximum life activates an Overcharged Quantum Shield
+			Shield capacity equals 120 plus maximum mana; grants 10% damage reduction and lasts 3 seconds
+			Cooldown ranges from 15 to 90 seconds based on damage absorbed
+			Becomes available 15 seconds after equipping
+			While on cooldown, natural life regeneration is increased by 75% and recovers twice as quickly
+			Natural regeneration amount bonuses do not stack; only the stronger effect applies
+			Gain additional life regeneration based on missing life
 			'''
-		DisplayName: Lumen Aegis
 	}
 }
 
@@ -549,6 +549,44 @@ Configs: {
 			Tooltip: Use Korean for CAmod text. Disable to use English. Reload mods to apply.
 		}
 	}
+
+	InternalParticleConfig: {
+		DisplayName: Internal Particle Config
+
+		Detail: {
+			Label: Detail
+			Tooltip: ""
+		}
+	}
+
+	ParticleLimit: {
+		Tooltip: ""
+
+		None: {
+			Label: None
+			Tooltip: ""
+		}
+
+		Low: {
+			Label: Low
+			Tooltip: ""
+		}
+
+		Medium: {
+			Label: Medium
+			Tooltip: ""
+		}
+
+		High: {
+			Label: High
+			Tooltip: ""
+		}
+
+		Unlimited: {
+			Label: Unlimited
+			Tooltip: ""
+		}
+	}
 }
 
 NPCs: {
@@ -576,6 +614,7 @@ UI: {
 	LeafRegen: +{0} life regeneration
 	LeafMana: +{0} maximum mana
 	LeafManaCost: "{0:0.#}% reduced mana cost"
+	LeafNaturalRegen: Natural life regeneration +{0:F1}% (does not stack with other increases), natural recovery speed +{1:F1}%
 	LeafCooldown: Leaf Shield cooldown: {0:F1} seconds
 	LeafTitle: Leaf Shield
 }

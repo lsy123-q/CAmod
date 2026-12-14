@@ -1,72 +1,101 @@
-using System;
-using CalamityMod;
-using CalamityMod.CalPlayer;
-using CalamityMod.Enums;
-using MonoMod.RuntimeDetour;
+﻿using System;
 using CAmod.Players;
 using Mono.Cecil.Cil;
 using MonoMod.Cil;
 using Terraria;
 using Terraria.ModLoader;
+using CalamityMod;
 
 namespace CAmod.Systems
 {
     public sealed class BloodMageRegenTracking : ModSystem
     {
-        private ILHook bloodfinHook, candleHook;
         public override void Load()
         {
-            IL_Player.UpdateLifeRegen += TrackRegenWrites;
-            bloodfinHook = new ILHook(typeof(CalamityPlayer).GetMethod(nameof(CalamityPlayer.UpdateBadLifeRegen)),
-                il => RedirectPeriodicHeal(il, nameof(CalamityPlayer.bloodfinBoost)));
-            candleHook = new ILHook(typeof(CalamityPlayer).GetMethod(nameof(CalamityPlayer.UpdateLifeRegen)),
-                il => RedirectPeriodicHeal(il, nameof(CalamityPlayer.pinkCandle)));
+            On_Player.UpdateLifeRegen += UpdateRegen;
+            IL_Player.UpdateLifeRegen += PatchRegen;
         }
         public override void Unload()
         {
-            IL_Player.UpdateLifeRegen -= TrackRegenWrites;
-            bloodfinHook?.Dispose(); bloodfinHook = null;
-            candleHook?.Dispose(); candleHook = null;
+            On_Player.UpdateLifeRegen -= UpdateRegen;
+            IL_Player.UpdateLifeRegen -= PatchRegen;
         }
-        private static void RedirectPeriodicHeal(ILContext il, string effectField)
+        private static void UpdateRegen(On_Player.orig_UpdateLifeRegen orig, Player player)
         {
-            var cursor = new ILCursor(il);
-            if (!cursor.TryGotoNext(MoveType.After, i => i.MatchLdfld<CalamityPlayer>(effectField)) ||
-                !cursor.TryGotoNext(MoveType.Before, i => i.MatchCall(typeof(CalamityUtils), nameof(CalamityUtils.HealPlayer))))
-                throw new InvalidOperationException("Blood Mage: periodic heal call not found for " + effectField);
-            cursor.Remove();
-            cursor.EmitDelegate<Action<Player, int, HealTextType>>((player, amount, textType) =>
+            var blood = player.GetModPlayer<BloodMagePlayer>();
+            var cal = player.Calamity();
+            bool equipped = blood.bloodMageEquipped;
+            bool suppress = blood.SuppressLifeRegen;
+            bool disabled = cal.noLifeRegen;
+            // Evaluate normal regen for cooldown acceleration, suppressing only its
+            // HP writes below. Other healing no longer passes through rejection.
+            if (suppress) cal.noLifeRegen = false;
+            try { orig(player); }
+            finally { cal.noLifeRegen = disabled || suppress; }
+            if (equipped)
             {
-                var blood = player.GetModPlayer<BloodMagePlayer>();
-                // These two effects count as regen: their rate feeds the cooldown,
-                // rather than restoring HP or producing rejected-heal text.
-                if (blood.bloodMageEquipped || blood.vampCooldown > 0f) return;
-                player.HealPlayer(amount, textType);
-            });
-        }
-
-        private static void TrackRegenWrites(ILContext il)
-        {
-            var cursor = new ILCursor(il);
-            int writes = 0;
-            while (cursor.TryGotoNext(MoveType.Before,
-                instruction => instruction.MatchStfld<Player>(nameof(Player.statLife))))
-            {
-                // Stack contains the player and new HP; record the native regen delta
-                // without changing either the pending value or the vanilla regen formula.
-                cursor.Emit(OpCodes.Ldarg_0);
-                cursor.EmitDelegate<Func<int, Player, int>>((newLife, player) =>
-                {
-                    var blood = player.GetModPlayer<BloodMagePlayer>();
-                    if (blood.bloodMageEquipped || blood.vampCooldown > 0f)
-                        blood.NaturalRegenThisTick += Math.Max(0, newLife - player.statLife);
-                    return newLife;
-                });
-                cursor.Index++; // Pass the original stfld rather than patching it again.
-                writes++;
+                blood.cachedRegenPerSecond = player.lifeRegen / 2f;
+                if (suppress && player.lifeRegen > 0) player.lifeRegen = 0;
+                if (suppress && player.lifeRegenCount > 0) player.lifeRegenCount = 0;
             }
-            if (writes == 0)
-                throw new InvalidOperationException("Blood Mage: no native life regeneration writes found.");
+        }
+        private static void PatchRegen(ILContext il)
+        {
+            var c = new ILCursor(il);
+            if (!c.TryGotoNext(MoveType.After, i => i.MatchCall(typeof(PlayerLoader), nameof(PlayerLoader.UpdateBadLifeRegen)))
+                || !c.TryGotoNext(MoveType.After, i => i.MatchStfld<Player>(nameof(Player.lifeRegenTime))))
+                throw new InvalidOperationException("Recovery: regen timer write missing");
+            c.Emit(OpCodes.Ldarg_0);
+            c.EmitDelegate<Action<Player>>(p =>
+            {
+                p.lifeRegenTime += p.GetModPlayer<RecoveryGrowthPlayer>().TimerBonus;
+            });
+            PatchAdditiveNaturalRegen(il);
+            c.Index = 0;
+            while (c.TryGotoNext(MoveType.Before, i => i.MatchStfld<Player>(nameof(Player.statLife))))
+            {
+                c.Emit(OpCodes.Ldarg_0);
+                c.EmitDelegate<Func<int, Player, int>>((value, p) =>
+                {
+                    int gain = value - p.statLife;
+                    if (gain <= 0) return value;
+                    if (p.GetModPlayer<BloodMagePlayer>().SuppressLifeRegen) return p.statLife;
+                    p.GetModPlayer<RecoveryGrowthPlayer>().EmitRecovery(gain);
+                    return value;
+                });
+                c.Index++;
+            }
+        }
+        private delegate void NaturalAdjustment(Player player, ref float regen);
+        private static void PatchAdditiveNaturalRegen(ILContext il)
+        {
+            var c = new ILCursor(il);
+            // First Crimson check controls the timer; the second begins natural
+            // regen multipliers (Crimson, Shiny Stone, Campfire, then ModPlayers).
+            if (!c.TryGotoNext(MoveType.After, i => i.MatchLdfld<Player>(nameof(Player.crimsonRegen)))
+                || !c.TryGotoNext(MoveType.Before, i => i.MatchLdfld<Player>(nameof(Player.crimsonRegen))))
+                throw new InvalidOperationException("Recovery: natural regen multiplier start missing");
+            var scan = new ILCursor(il) { Index = c.Index + 1 };
+            int regenLocal = -1;
+            if (!scan.TryGotoNext(MoveType.Before, i => i.MatchLdloc(out regenLocal)))
+                throw new InvalidOperationException("Recovery: natural regen local missing");
+            c.Index--; // Insert before the Player instance load for the Crimson check.
+            c.Emit(OpCodes.Ldarg_0);
+            c.Emit(OpCodes.Ldloc, regenLocal);
+            c.EmitDelegate<Action<Player, float>>((p, value) =>
+                p.GetModPlayer<RecoveryGrowthPlayer>().BaseNaturalRegen = value);
+            if (!c.TryGotoNext(MoveType.After,
+                i => i.MatchCall(typeof(PlayerLoader), nameof(PlayerLoader.NaturalLifeRegen))))
+                throw new InvalidOperationException("Recovery: natural regen hooks missing");
+            c.Emit(OpCodes.Ldarg_0);
+            c.Emit(OpCodes.Ldloca, regenLocal);
+            c.EmitDelegate<NaturalAdjustment>((Player p, ref float regen) =>
+            {
+                var recovery = p.GetModPlayer<RecoveryGrowthPlayer>();
+                // Respect effects such as Regenerator which intentionally erase regen.
+                if (regen > 0f && recovery.NaturalRegenBonus > 0f)
+                    regen = Math.Max(regen, Math.Max(0f, recovery.BaseNaturalRegen) * (1f + recovery.NaturalRegenBonus));
+            });
         }
     }
 }

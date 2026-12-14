@@ -7,12 +7,10 @@ namespace CAmod.Systems
     {
         public static ModKeybind DimGate;
         public static ModKeybind leafshield;
-        public static ModKeybind HarmonyCycleToggle;
         public override void Load()
         {
             DimGate = KeybindLoader.RegisterKeybind(Mod, "Dimension Gate", "Q");
             leafshield = KeybindLoader.RegisterKeybind(Mod, "Leaf Shield", "G");
-            HarmonyCycleToggle = KeybindLoader.RegisterKeybind(Mod, "Harmony Cycle Toggle", "V");
             // �ϸ�� ���� ON/OFF ��� Ű��
             // ���� ������ ����Ű�� ����Ѵ�
         }
@@ -21,7 +19,6 @@ namespace CAmod.Systems
         {
             DimGate = null;
             leafshield = null;
-            HarmonyCycleToggle = null;
         }
     }
 }

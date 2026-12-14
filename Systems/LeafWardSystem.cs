@@ -33,9 +33,14 @@ namespace CAmod.Systems
 
         public static int GetLeafShieldStage(Player player)
         {
-            return player.GetModPlayer<global::CalamityMod.CalPlayer.CalamityPlayer>().silvaSet
+            return HasPerfectLeafArmor(player)
                 ? 40
                 : GetStage();
+        }
+        public static bool HasPerfectLeafArmor(Player player)
+        {
+            var cal = player.GetModPlayer<global::CalamityMod.CalPlayer.CalamityPlayer>();
+            return cal.silvaSet || cal.auricSet;
         }
 
         private static int CalculateBossCount()

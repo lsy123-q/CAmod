@@ -1,4 +1,4 @@
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -111,7 +111,14 @@ namespace CAmod.Players
         private const float ShieldDamageReduction = 0.1f;
 
         private const float MinimumCooldown = 15f;
-        private const float MaximumCooldown = 75f;
+        private const float MaximumCooldown = 90f;
+
+        internal static float CooldownSecondsForConsumedRatio(float consumedRatio)
+        {
+            float remaining = 1f - MathHelper.Clamp(consumedRatio, 0f, 1f);
+            float cooldownRatio = 1f - remaining * remaining;
+            return Math.Max(MinimumCooldown, cooldownRatio * MaximumCooldown);
+        }
 
         // 준비 상태 페이드 시간 0.2초
         private const int VisualReadyTime = 12;
@@ -683,7 +690,7 @@ namespace CAmod.Players
 
             lumenAegisActive = true;
 
-            lumenAegisShieldMax = Player.statManaMax2 + 120f;
+            lumenAegisShieldMax = 120f + Player.statManaMax2;
 
             lumenAegisShield =
                 lumenAegisShieldMax;
@@ -738,8 +745,7 @@ namespace CAmod.Players
                     0f,
                     1f);
 
-            float cooldownSeconds =
-    Math.Max(MinimumCooldown, damageRatio * MaximumCooldown);
+            float cooldownSeconds = CooldownSecondsForConsumedRatio(damageRatio);
 
             lumenAegisCooldownMax =
                 (int)(cooldownSeconds * 60f);
@@ -768,6 +774,13 @@ namespace CAmod.Players
             lumenAegisVisualAlpha = 0.5f;
             lumenAegisVisualFresnelPower =
                 NormalFresnelPower;
+
+            // Keep the visual tail alive independently of the spent shield or lethal overflow.
+            SpawnLumenAegisProjectile();
+            if (lumenAegisProjectileIndex >= 0 && lumenAegisProjectileIndex < Main.maxProjectiles
+                && Main.projectile[lumenAegisProjectileIndex].ModProjectile is LumenAegisProjectile visual)
+                visual.BeginEnding(ShieldBrightness(.5f, false, true,
+                    ggReadyBrightness, ggActiveBrightness, ggHitBrightness), VisualEndTime, LumenDyeShader);
         }
 
         // =========================

@@ -63,7 +63,7 @@ namespace CAmod.Players
 
         private bool IsMaxLevel()
         {
-            return LeafWardSystem.GetLeafShieldStage(Player) >= 40;
+            return LeafWardSystem.HasPerfectLeafArmor(Player);
         }
 
         private int GetMaxCooldownTicks()
@@ -74,7 +74,7 @@ namespace CAmod.Players
             }
 
             int stage = LeafWardSystem.GetLeafShieldStage(Player);
-            return 1200 - (stage * 15); // 20초 ~ 10.25초 사이 대역 부드럽게 감소
+            return 3000 - (stage * 60); // 20초 ~ 10.25초 사이 대역 부드럽게 감소
         }
 
         public override void ProcessTriggers(Terraria.GameInput.TriggersSet triggersSet)
@@ -406,7 +406,7 @@ namespace CAmod.Players
             int stage = LeafWardSystem.GetLeafShieldStage(Player);
             int bonusLifeRegen = (int)Math.Ceiling(1f + stage * (4f / 40f));
 
-            Player.lifeRegen += bonusLifeRegen;
+            // Passive natural regeneration is handled by RecoveryGrowthPlayer.
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using Terraria;
+using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 using CAmod.Players;
@@ -63,7 +63,7 @@ namespace CAmod.Items
 
             player.manaCost -= 0.10f; // 마나 소모량을 10% 감소시킨다
 
-            player.GetModPlayer<AureolaPlayer>().aureola = true; // Aureola 전용 마나 회복 효과를 활성화한다
+            player.GetModPlayer<AureolaPlayer>().aureola = true;
         }
     }
 }

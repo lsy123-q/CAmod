@@ -86,7 +86,7 @@ namespace CAmod.Items
 
             magicPowerValue = (int)Math.Round(1000 * magicPowerValue);
             int heatCount = owner.GetModPlayer<PyromancerPlayer>().TargetDebuffsApplied;
-            magicPowerValue *= 1f + BRAND_DAMAGE_PER_DEBUFF * heatCount;
+            magicPowerValue *= (1f + BRAND_DAMAGE_PER_DEBUFF * heatCount) * .9f;
             magicPowerValue = Math.Max(1f, magicPowerValue);
             foreach (var line in tooltips)
             {

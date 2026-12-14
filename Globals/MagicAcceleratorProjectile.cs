@@ -9,6 +9,13 @@ namespace CAmod.Globals
         public override bool InstancePerEntity => true;
         private bool boosted, swept;
         private Vector2 movementStart;
+        public override void OnSpawn(Projectile projectile, Terraria.DataStructures.IEntitySource source)
+        {
+            if (projectile.ModProjectile is CalamityMod.Projectiles.Magic.MagneticOrb
+                && projectile.owner >= 0 && projectile.owner < Main.maxPlayers
+                && Main.player[projectile.owner].GetModPlayer<Players.MagicAcceleratorPlayer>().Equipped)
+                projectile.velocity *= 1.5f;
+        }
 
         public override bool PreAI(Projectile projectile)
         {

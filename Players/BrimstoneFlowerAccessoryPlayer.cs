@@ -21,7 +21,8 @@ namespace CAmod.Players
             target.AddBuff(ModContent.BuffType<CalamityMod.Buffs.DamageOverTime.BrimstoneFlames>(), 300);
             if (damageDone <= 0 || Player.whoAmI != Main.myPlayer
                 || proj.type == ModContent.ProjectileType<Projectiles.BrimstoneFlower>()) return;
-            AccumulatedDamage += damageDone;
+            // Store at most one bloom, discarding damage beyond the threshold.
+            AccumulatedDamage = Math.Min(10000L, Math.Clamp(AccumulatedDamage, 0L, 10000L) + damageDone);
             if (CooldownTicks > 0 || AccumulatedDamage < 10000) return;
             AccumulatedDamage -= 10000;
             CooldownTicks = 120;

@@ -1,9 +1,9 @@
-using System;
+﻿using System;
 using Terraria;
-using ParticleLibrary.Core.V3.Particles;
-using ParticleLibrary.Core.V3;
+using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
+using global::CAmod.Internal.ParticleLibrary.Core.V3;
 using Terraria.ModLoader;
-using ParticleLibrary.Core;
+using global::CAmod.Internal.ParticleLibrary.Core;
 
 namespace CAmod.Particles
 {

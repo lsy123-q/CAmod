@@ -1,11 +1,11 @@
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 using CAmod.Projectiles;
 using CAmod.Particles;
-using ParticleLibrary.Core.V3.Particles;
-using ParticleLibrary.Utilities;
+using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
+using global::CAmod.Internal.ParticleLibrary.Utilities;
 using System;
 using System;
 using Terraria.Audio;
@@ -29,6 +29,7 @@ namespace CAmod.Players
         private float vampAccelFrozen = 1f; // 쿨 시작 시점의 가속값을 저장한다
         public float vampCooldownMax; // UI용 최대 쿨타임을 저장한다
         public bool bloodMageEquipped;
+        internal bool SuppressLifeRegen => bloodMageEquipped && vampCooldown > 0f;
         public int def;
         public float cachedRegenPerSecond;
         // 장신구로 재생을 0으로 만들기 전에 기존 초당 재생량을 캐싱한다
@@ -51,7 +52,7 @@ namespace CAmod.Players
             wasBloodMageEquipped = bloodMageEquipped;
             bloodMageEquipped = false;
             allowBloodHeal = false;
-            // 기본적으로 모든 치유를 차단한다
+
         }
 
         public override void OnEnterWorld()
@@ -78,33 +79,10 @@ namespace CAmod.Players
                 lastLife = Player.statLifeMax2;
             }
 
-            if (bloodMageEquipped == true)
-            {
-                float regenPerSecond = Player.lifeRegen / 2f;
-                var cal = Player.GetModPlayer<global::CalamityMod.CalPlayer.CalamityPlayer>();
-                if (!cal.noLifeRegen)
-                {
-                    if (cal.bloodfinBoost)
-                        regenPerSecond += 60f / Math.Max(1, global::CalamityMod.Items.Fishing.BrimstoneCragCatches.Bloodfin.FramesForExtraRegen);
-                    if (cal.pinkCandle)
-                        regenPerSecond += (float)(Player.statLifeMax2 * global::CalamityMod.Items.Placeables.Furniture.VigorousCandle.PercentHealthPerSecond);
-                }
-
-                cachedRegenPerSecond = (regenPerSecond > -2.5f)
-                    ? regenPerSecond
-                    : -2.5f;
-            }
-
             if (bloodMageEquipped && !wasBloodMageEquipped)
             {
                 lastLife = Player.statLife;
                 // 장신구 착용 시점의 체력을 기준으로 저장한다
-            }
-
-            if (!bloodMageEquipped && wasBloodMageEquipped && vampCooldown > 0f)
-            {
-                // 쿨타임 도중 장신구를 해제하면 즉사한다
-                return;
             }
 
             int missing = Player.statLifeMax2 - Player.statLife;
@@ -116,35 +94,11 @@ namespace CAmod.Players
             );
             // 현재 잃은 체력 비율이다
 
-            float accel = MathHelper.Lerp(1f, 2.0f, missingRatio);
-
             if (vampCooldown > 0f && bloodMageEquipped)
             {
-                vampCooldown -= accel * (2.5f + cachedRegenPerSecond);
-            }
-
-            if (vampCooldown <= 0f && bloodMageEquipped)
-            {
-                vampCooldown = 0f;
-            }
-
-            if ((bloodMageEquipped || vampCooldown > 0f) && !allowBloodHeal && !Player.creativeGodMode)
-            {
-                int restored = Math.Max(0, Player.statLife - lastLife);
-                if (restored > 0)
-                {
-                    Player.statLife = lastLife;
-                    // Regen still contributes to the accessory's cooldown instead of HP.
-                    // Only the rejected gain beyond actual native regen receives combat text.
-                    int rejectedExternalHealing = Math.Max(0, restored - NaturalRegenThisTick);
-                    if (rejectedExternalHealing > 0)
-                    {
-                        CombatText.NewText(Player.getRect(), new Color(180, 30, 30),
-                            "-" + rejectedExternalHealing);
-                    }
-                }
-                if (Player.statLife < lastLife)
-                    lastLife = Player.statLife;
+                float regen = cachedRegenPerSecond;
+                float missingBonus = regen >= 0f ? 15f * missingRatio : 0f;
+                vampCooldown = Math.Max(0f, vampCooldown - Math.Max(0f, regen + missingBonus));
             }
             if (bloodMageEquipped)
             {
@@ -157,10 +111,10 @@ namespace CAmod.Players
                 );
                 // 잃은 체력 비율이다 (0~1)
 
-                float bonus = MathHelper.Lerp(0f, 0.10f, missingRatio2);
+                float bonus = MathHelper.Lerp(0.05f, 0.10f, missingRatio2);
                 // 최대 10%까지 증가한다
 
-                float bonus2 = MathHelper.Lerp(0f, 0.20f, missingRatio2);
+                float bonus2 = MathHelper.Lerp(0.10f, 0.20f, missingRatio2);
 
                 Player.GetCritChance(DamageClass.Magic) += bonus * 100f;
                 Player.GetDamage(DamageClass.Magic) += bonus2;
@@ -253,7 +207,7 @@ namespace CAmod.Players
                 damageDone <= 0)
                 return;
 
-            if (cachedRegenPerSecond <= -2.5f)
+            if (cachedRegenPerSecond < 0f)
             {
                 return;
             }
@@ -371,22 +325,5 @@ namespace CAmod.Players
             // 적 위치에서 흡혈 구체를 생성한다
         }
 
-        private int CalculateVampCooldown(int healPotential)
-        {
-            float at = 1f;
-            float regen = cachedRegenPerSecond;
-
-            float framesPerHeal =
-                60f / (5f + regen * at);
-
-            int cooldown =
-                (int)(healPotential * framesPerHeal);
-
-            if (cooldown < 1)
-                cooldown = 1;
-
-            return cooldown;
-        }
-        // 예상 회복량 기준으로 쿨타임을 산출한다
     }
 }

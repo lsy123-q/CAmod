@@ -1,11 +1,11 @@
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 using CAmod.Players;
 using CAmod.Particles;
-using ParticleLibrary.Core.V3.Particles;
-using ParticleLibrary.Utilities;
+using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
+using global::CAmod.Internal.ParticleLibrary.Utilities;
 
 namespace CAmod.Globals
 {

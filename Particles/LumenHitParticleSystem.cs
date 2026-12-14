@@ -1,13 +1,13 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using CAmod.Players;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using ParticleLibrary.Core;
-using ParticleLibrary.Core.V3;
-using ParticleLibrary.Core.V3.Interfaces;
-using ParticleLibrary.Core.V3.Particles;
-using ParticleLibrary.Utilities;
+using global::CAmod.Internal.ParticleLibrary.Core;
+using global::CAmod.Internal.ParticleLibrary.Core.V3;
+using global::CAmod.Internal.ParticleLibrary.Core.V3.Interfaces;
+using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
+using global::CAmod.Internal.ParticleLibrary.Utilities;
 using ReLogic.Content;
 using Terraria;
 using Terraria.DataStructures;
@@ -55,6 +55,19 @@ namespace CAmod.Particles
             }
         }
         internal static void Created(int owner) { if (buffers.TryGetValue(owner, out var b)) b.Live++; }
+        public static void EmitRecovery(Player player, int count)
+        {
+            if (Main.dedServ || star == null || count <= 0) return;
+            int owner = player.whoAmI;
+            if (!buffers.TryGetValue(owner, out var buffer)) buffers[owner] = buffer = new LumenHitBuffer(owner);
+            for (int i = 0; i < Math.Min(40, count); i++)
+            {
+                Vector2 offset = Main.rand.NextVector2Square(-40f, 40f);
+                buffer.Create(new ParticleInfo((player.Center + offset).ToNumerics(),
+                    (-offset * .075f).ToNumerics(), Main.rand.NextFloat(MathHelper.TwoPi),
+                    new System.Numerics.Vector2(12f), Color.White, 20, owner, 1f));
+            }
+        }
         internal static void Expired(int owner) { if (buffers.TryGetValue(owner, out var b)) b.Live = Math.Max(0, b.Live - 1); }
         internal static Texture2D TextureFor(int owner)
         {
@@ -170,6 +183,16 @@ namespace CAmod.Particles
         public override void Update(ref ParticleInfo info)
         {
             if (LumenHitParticleSystem.Clearing) { info.Time = 0; info.Color = Color.Transparent; }
+            else if (info.Data.Length > 1 && info.Data[1] == 1f)
+            {
+                var p = Main.player[(int)info.Data[0]];
+                var target = p.Center.ToNumerics();
+                info.Position = System.Numerics.Vector2.Lerp(info.Position, target, .16f);
+                float fade = info.Time / (float)info.Duration;
+                info.Color = info.InitialColor * fade;
+                info.Scale = info.InitialScale * fade;
+                info.Time--;
+            }
             else base.Update(ref info);
             if (info.Time <= 0) LumenHitParticleSystem.Expired((int)info.Data[0]);
         }

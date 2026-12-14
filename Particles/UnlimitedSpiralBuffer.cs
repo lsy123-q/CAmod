@@ -1,9 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using ParticleLibrary.Core.V3.Particles;
+using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
 using Terraria;
 using Terraria.ID;
 

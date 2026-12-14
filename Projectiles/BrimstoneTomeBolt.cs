@@ -1,10 +1,10 @@
-using System;
+﻿using System;
 using System.IO;
 using CAmod.Particles;
 using CAmod.Players;
 using Microsoft.Xna.Framework;
-using ParticleLibrary.Core.V3.Particles;
-using ParticleLibrary.Utilities;
+using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
+using global::CAmod.Internal.ParticleLibrary.Utilities;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ModLoader;

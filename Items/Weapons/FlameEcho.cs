@@ -5,8 +5,8 @@ using Microsoft.Xna.Framework;
 using Terraria.DataStructures;
 using Microsoft.Xna.Framework.Graphics;
 using System;
-using ParticleLibrary.Core.V3.Particles;
-using ParticleLibrary.Utilities;
+using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
+using global::CAmod.Internal.ParticleLibrary.Utilities;
 using CAmod.Particles;
 
 namespace CAmod.Items.Weapons

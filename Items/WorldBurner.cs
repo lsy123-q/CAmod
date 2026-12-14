@@ -1,4 +1,4 @@
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using CAmod.Players;
 using CalamityMod.Tiles.Furniture.CraftingStations;
@@ -25,7 +25,7 @@ namespace CAmod.Items
             Color alphaColor, ref float rotation, ref float scale, int whoAmI)
         {
             Texture2D texture = Terraria.GameContent.TextureAssets.Item[Type].Value;
-            var state = new ParticleLibrary.Core.SpriteBatchState(spriteBatch);
+            var state = new global::CAmod.Internal.ParticleLibrary.Core.SpriteBatchState(spriteBatch);
             if (state.BeginCalled) spriteBatch.End();
             try
             {
@@ -38,7 +38,7 @@ namespace CAmod.Items
             }
             finally
             {
-                if (state.BeginCalled) ParticleLibrary.Core.SpriteBatchState.Apply(spriteBatch, in state);
+                if (state.BeginCalled) global::CAmod.Internal.ParticleLibrary.Core.SpriteBatchState.Apply(spriteBatch, in state);
             }
             return false;
         }

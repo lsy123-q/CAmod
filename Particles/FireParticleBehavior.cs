@@ -1,6 +1,6 @@
-using System;
-using ParticleLibrary.Core.V3.Particles;
-using ParticleLibrary.Utilities;
+﻿using System;
+using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
+using global::CAmod.Internal.ParticleLibrary.Utilities;
 using Terraria;
 using Microsoft.Xna.Framework;
 

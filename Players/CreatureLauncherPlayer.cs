@@ -14,25 +14,25 @@ namespace CAmod.Players
     {
         public const byte TargetPacket = 3;
 
-        public bool HiveEquipped, TentacleEquipped, SharkEquipped;
-        private readonly int[] charges = new int[3];
-        private readonly int[] chargeTimers = new int[3];
-        private readonly int[] shotTimers = new int[3];
-        private readonly int[] targets = { -1, -1, -1 };
+        public bool HiveEquipped;
+        private readonly int[] charges = new int[1];
+        private readonly int[] chargeTimers = new int[1];
+        private readonly int[] shotTimers = new int[1];
+        private readonly int[] targets = { -1 };
         private int requestCooldown;
 
         public override void ResetEffects()
         {
-            HiveEquipped = TentacleEquipped = SharkEquipped = false;
+            HiveEquipped = false;
 
         }
 
-        private bool Equipped(int kind) => kind == 0 ? HiveEquipped : kind == 1 ? TentacleEquipped : SharkEquipped;
+        private bool Equipped(int kind) => HiveEquipped;
 
         public override void UpdateDead()
         {
 
-            for (int i = 0; i < 3; i++) Clear(i);
+            for (int i = 0; i < 1; i++) Clear(i);
         }
 
         private void Clear(int i)
@@ -46,7 +46,7 @@ namespace CAmod.Players
             if (requestCooldown > 0) requestCooldown--;
             // NPC creation and all charges are authoritative on the server.
             if (Main.netMode == NetmodeID.MultiplayerClient) return;
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 1; i++)
             {
                 if (!Equipped(i) || Player.dead) { Clear(i); continue; }
                 if (++chargeTimers[i] >= 300)
@@ -63,9 +63,7 @@ namespace CAmod.Players
                 }
                 if (++shotTimers[i] < 15) continue;
                 shotTimers[i] = 0;
-                int type = i == 0 ? ModContent.NPCType<LauncherHiveNPC>()
-                    : i == 1 ? ModContent.NPCType<LauncherTentacleNPC>()
-                    : ModContent.NPCType<LauncherSharkNPC>();
+                int type = ModContent.NPCType<LauncherHiveNPC>();
                 int index = NPC.NewNPC(Player.GetSource_FromThis(), (int)Player.Center.X,
                     (int)Player.Center.Y, type, ai0: targets[i], ai1: Player.whoAmI);
                 if (index < Main.maxNPCs)
@@ -81,7 +79,7 @@ namespace CAmod.Players
         private void RequestTarget(NPC target)
         {
             if (Player.whoAmI != Main.myPlayer || requestCooldown > 0 || !target.CanBeChasedBy()
-                || !(HiveEquipped || TentacleEquipped || SharkEquipped)) return;
+                || !HiveEquipped) return;
             requestCooldown = 15;
             if (Main.netMode != NetmodeID.MultiplayerClient) { QueueTarget(target.whoAmI); return; }
             ModPacket packet = Mod.GetPacket();
@@ -97,7 +95,7 @@ namespace CAmod.Players
         private void QueueTarget(int index)
         {
             if (!Player.active || Player.dead || index < 0 || index >= Main.maxNPCs) return;
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 1; i++)
                 if (Equipped(i) && charges[i] > 0 && targets[i] < 0 && CanTarget(i, Main.npc[index]))
                 {
                     targets[i] = index;

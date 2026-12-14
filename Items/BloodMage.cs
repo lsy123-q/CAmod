@@ -1,4 +1,4 @@
-using Terraria;
+﻿using Terraria;
 using Terraria.ModLoader;
 using CAmod.Players;
 using CAmod.Players;
@@ -47,6 +47,8 @@ namespace CAmod.Items
         public override void UpdateAccessory(Player player2, bool hideVisual)
         {
             player2.GetModPlayer<BloodMagePlayer>().bloodMageEquipped = true;
+            if (player2.GetModPlayer<BloodMagePlayer>().SuppressLifeRegen)
+                player2.GetModPlayer<global::CalamityMod.CalPlayer.CalamityPlayer>().noLifeRegen = true;
 
            
 

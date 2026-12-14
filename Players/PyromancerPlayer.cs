@@ -21,6 +21,7 @@ namespace CAmod.Players
         public int decayTimer = 0;
 
         public float dotRemainderStock = 0f;
+        private float growthRemainder;
 
         public int totalDustCounter = 0;
         // 1초 동안 생성된 전체 더스트 수를 저장한다
@@ -138,7 +139,10 @@ namespace CAmod.Players
             // 최종 스택 계산한다
             integerPart += damageStack;
 
-            return integerPart;
+            growthRemainder += integerPart * .9f;
+            int growth = (int)growthRemainder;
+            growthRemainder -= growth;
+            return growth;
         }
     }
 }

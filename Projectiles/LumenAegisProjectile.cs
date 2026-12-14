@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
@@ -6,8 +6,8 @@ using Terraria;
 using Terraria.ModLoader;
 using Terraria.Graphics.Shaders;
 using Terraria.DataStructures;
-using ParticleLibrary.Core;
-using Luminance.Core.Graphics;
+using global::CAmod.Internal.ParticleLibrary.Core;
+using global::CAmod.Internal.Graphics;
 using CAmod.Players;
 
 namespace CAmod.Projectiles
@@ -20,6 +20,33 @@ namespace CAmod.Projectiles
         private static Asset<Effect> dyeInputPreparation;
 
         private const int DrawSize = 120;
+        private bool ending;
+        private int endingAge, endingDuration, endingDye;
+        private float endingBrightness;
+
+        internal void BeginEnding(float brightness, int duration, int dye)
+        {
+            if (ending) return;
+            ending = true;
+            endingAge = 0;
+            endingDuration = System.Math.Max(1, duration);
+            endingBrightness = brightness;
+            endingDye = dye;
+            Projectile.timeLeft = endingDuration + 2;
+        }
+
+        private int DyeShader(Player player) => ending ? endingDye
+            : player.GetModPlayer<LumenAegisPlayer>().LumenDyeShader;
+
+        internal bool TryGetRenderData(Player player, out float alpha, out float fresnel, out float scale)
+        {
+            if (!ending) return player.GetModPlayer<LumenAegisPlayer>().TryGetLumenAegisRenderData(out alpha, out fresnel, out scale);
+            float progress = MathHelper.Clamp(endingAge / (float)endingDuration, 0f, 1f);
+            alpha = endingBrightness * (1f - progress);
+            fresnel = NormalFresnelPower;
+            scale = MathHelper.Lerp(1f, 2f, progress);
+            return alpha > .001f;
+        }
 
         // 셰이더에 사용하는 기본 색상을 지정한다
         private static readonly Vector4 BaseColor =
@@ -151,8 +178,19 @@ namespace CAmod.Projectiles
             Player player =
                 Main.player[Projectile.owner];
 
-            if (!player.active ||
-                player.dead)
+            if (ending)
+            {
+                if (++endingAge >= endingDuration)
+                {
+                    player.GetModPlayer<LumenAegisPlayer>().ClearLumenAegisProjectileIndex(Projectile.whoAmI);
+                    Projectile.Kill();
+                    return;
+                }
+                if (player.active && !player.dead) Projectile.Center = player.Center;
+                Projectile.timeLeft = 2;
+                return;
+            }
+            if (!player.active || player.dead)
             {
                 Projectile.Kill();
                 return;
@@ -197,16 +235,12 @@ namespace CAmod.Projectiles
             Player player =
                 Main.player[Projectile.owner];
 
-            if (!player.active ||
-                player.dead)
-            {
-                return false;
-            }
+            if (!ending && (!player.active || player.dead)) return false;
 
             LumenAegisPlayer lumenPlayer =
                 player.GetModPlayer<LumenAegisPlayer>();
 
-            if (!lumenPlayer.TryGetLumenAegisRenderData(
+            if (!TryGetRenderData(player,
                 out float alpha,
                 out float fresnelPower,
                 out float renderScale))
@@ -233,7 +267,7 @@ namespace CAmod.Projectiles
                 fresnelPower);
 
             Vector2 drawPosition =
-                player.Center -
+                Projectile.Center -
                 Main.screenPosition;
 
             Vector2 origin =
@@ -252,7 +286,7 @@ namespace CAmod.Projectiles
                 Main.spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.Additive, SamplerState.LinearClamp,
                     DepthStencilState.None, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
                 begun = true;
-                if (lumenPlayer.LumenDyeShader != 0 && preparedOwners.Contains(Projectile.owner)
+                if (DyeShader(player) != 0 && preparedOwners.Contains(Projectile.owner)
                     && dyeTargets.TryGetValue(Projectile.owner, out var target) && !target.IsDisposed
                     && originalTargets.TryGetValue(Projectile.owner, out var original) && !original.IsDisposed)
                 {
@@ -322,8 +356,10 @@ namespace CAmod.Projectiles
                         || projectile.owner < 0 || projectile.owner >= Main.maxPlayers || preparedOwners.Contains(projectile.owner)) continue;
                     Player owner = Main.player[projectile.owner];
                     var settings = owner.GetModPlayer<LumenAegisPlayer>();
-                    if (!owner.active || owner.dead || settings.LumenDyeShader == 0
-                        || !settings.TryGetLumenAegisRenderData(out float alpha, out float fresnel, out _)) continue;
+                    var visual = (LumenAegisProjectile)projectile.ModProjectile;
+                    int dye = visual.DyeShader(owner);
+                    if ((!visual.ending && (!owner.active || owner.dead)) || dye == 0
+                        || !visual.TryGetRenderData(owner, out float alpha, out float fresnel, out _)) continue;
                     if (!suspended) { if (state.BeginCalled) Main.spriteBatch.End(); suspended = true; }
                     if (!originalTargets.TryGetValue(projectile.owner, out var target) || target.IsDisposed)
                     {
@@ -372,7 +408,7 @@ namespace CAmod.Projectiles
                     begun = true;
                     var dyeData = new DrawData(normalized, Vector2.Zero, null, Color.White, 0f,
                         Vector2.Zero, 1f, SpriteEffects.None, 0);
-                    GameShaders.Armor.GetSecondaryShader(settings.LumenDyeShader, owner).Apply(projectile, dyeData);
+                    GameShaders.Armor.GetSecondaryShader(dye, owner).Apply(projectile, dyeData);
                     dyeData.Draw(Main.spriteBatch);
                     Main.spriteBatch.End(); begun = false;
                     preparedOwners.Add(projectile.owner);

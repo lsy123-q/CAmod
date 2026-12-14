@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -21,7 +21,7 @@ namespace CAmod.Items.Weapons
             Item.width = 40;
             Item.height = 40;
 
-            Item.damage = 415;
+            Item.damage = 311;
             Item.DamageType = DamageClass.Magic; // 투사체가 Generic이라 맞춘다
             Item.knockBack = 3f;
             Item.crit = 0;
@@ -72,7 +72,7 @@ namespace CAmod.Items.Weapons
             // =============================
             // 기존 Round 제거 → 확률 기반 count 계산
             // =============================
-            float raw = MathHelper.Lerp(3f, 9f, curved);
+            float raw = MathHelper.Lerp(3f, 6f, curved);
             // 3~9 사이 실수값이다
 
             int lower = (int)Math.Floor(raw);
@@ -84,7 +84,7 @@ namespace CAmod.Items.Weapons
             int count = lower + (Main.rand.NextFloat() < frac ? 1 : 0);
             // 소수점 확률로 +1 한다
 
-            count = Utils.Clamp(count, 3, 9);
+            count = Utils.Clamp(count, 3, 6);
             // 범위를 3~9로 제한한다
 
             // 🔹 전체 투사체가 공유하는 선회값이다

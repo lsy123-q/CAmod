@@ -200,8 +200,6 @@ namespace CAmod.NPCs
 
     public class LauncherHiveNPC : LauncherCreatureNPC { protected override int Kind => 0; }
     public class LauncherBeeNPC : LauncherCreatureNPC { protected override int Kind => 1; }
-    public class LauncherTentacleNPC : LauncherCreatureNPC { protected override int Kind => 2; }
-    public class LauncherSharkNPC : LauncherCreatureNPC { protected override int Kind => 3; }
 
     public class LauncherBeeGore : ModGore
     {

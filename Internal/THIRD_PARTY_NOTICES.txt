@@ -1,0 +1,17 @@
+CAmod internal V3 rendering fork
+ParticleLibrary 3.2.1.0, SnowyStarfall, GPL-3.0.
+Source: https://github.com/SnowyStarfall/ParticleLibrary/tree/7b945ef
+Original license: ParticleLibrary/LICENSE.txt.
+Adaptations: private namespaces/assets, host client quality config, cached texture lookup,
+.NET private-field accessors, independent lifetime/disposal, unused emitters/UI omitted.
+
+Luminance 1.0.14, Lucille Karma and contributors, MIT.
+Source: https://github.com/LucilleKarma/Luminance
+Original license: Graphics/LICENSE-Luminance.txt.
+Only ManagedShader parameter/cache handling is derived here; private CAmod shader registry
+replaces global shader scanning, recompilation, filters, and dye bindings.
+
+GPL-covered source and modifications are in Internal/ParticleLibrary, included in this source tree.
+Preserve these notices and supply the corresponding source under GPL terms if redistributing
+an application derived from the GPL-covered renderer. No license on existing CAmod artwork
+or unrelated material is asserted by this notice.

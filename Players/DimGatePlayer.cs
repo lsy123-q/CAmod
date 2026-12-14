@@ -1,4 +1,4 @@
-using Terraria;
+﻿using Terraria;
 using Terraria.ModLoader;
 using Microsoft.Xna.Framework;
 using Terraria.DataStructures;
@@ -12,8 +12,8 @@ using CAmod.Items;
 using CAmod.Buffs;
 using CAmod.Particles;
 
-using ParticleLibrary.Core.V3.Particles;
-using ParticleLibrary.Utilities;
+using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
+using global::CAmod.Internal.ParticleLibrary.Utilities;
 namespace CAmod.Players
 {
     public class DimGatePlayer : ModPlayer
@@ -149,12 +149,12 @@ namespace CAmod.Players
                     // 무적 중 재시전 시 즉시 종료한다
                     
                     endflag = true;
-                    int baseCooldown = 60 * 25; // 기본 쿨타임 25초다
-                    int maxReduce = 60 * 10; // 최대 감소량 10초다
+                    int baseCooldown = 60 * 75; // 기본 쿨타임 25초다
+                    int maxReduce = 60 * 50; // 최대 감소량 10초다
                     endDustRandomRot = Main.rand.NextFloat(MathHelper.TwoPi);
                     endDustDir = Main.rand.NextBool() ? 1f : -1f; // 방향 고정한다
                     // 남은 지속시간 비율을 계산한다 (0~1)
-                    float ratio = gateTime / 270f;
+                    float ratio = MathHelper.Clamp(gateTime / 300f, 0f, 1f);
 
                     // 비례 감소량을 산출한다
                     int reduce = (int)(maxReduce * ratio);
@@ -210,8 +210,8 @@ namespace CAmod.Players
             // 자연 종료 시 종료 연출을 발생시킨다
             if (gateTime == 1) {
 
-                gateCooldownmax = 60 * 25; // 추가
-                gateCooldown = 60 * 25;
+                gateCooldownmax = 60 * 75; // 추가
+                gateCooldown = gateCooldownmax = 60 * 75 - (int)(60 * 50 * MathHelper.Clamp(gateTime / 300f, 0f, 1f));
                 Player.dashDelay = 0;
                endflag = true;
                 endDustRandomRot = Main.rand.NextFloat(MathHelper.TwoPi);
@@ -260,7 +260,7 @@ namespace CAmod.Players
             {
 
                 
-                gateCooldown = 60 * 25;
+                gateCooldown = gateCooldownmax = 60 * 75 - (int)(60 * 50 * MathHelper.Clamp(gateTime / 300f, 0f, 1f));
                 gateTime = 0;
                 endflag = true;
                 endDustRandomRot = Main.rand.NextFloat(MathHelper.TwoPi);

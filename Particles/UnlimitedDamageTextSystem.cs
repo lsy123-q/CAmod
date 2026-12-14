@@ -1,12 +1,12 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using ParticleLibrary.Core;
-using ParticleLibrary.Core.V3;
-using ParticleLibrary.Core.V3.Interfaces;
-using ParticleLibrary.Core.V3.Particles;
+using global::CAmod.Internal.ParticleLibrary.Core;
+using global::CAmod.Internal.ParticleLibrary.Core.V3;
+using global::CAmod.Internal.ParticleLibrary.Core.V3.Interfaces;
+using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
 using ReLogic.Content;
 using ReLogic.Graphics;
 using Terraria.GameContent;

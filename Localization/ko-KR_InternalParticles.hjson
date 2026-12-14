@@ -1,0 +1,15 @@
+{
+  "Mods": {
+    "CAmod": {
+      "Configs": {
+        "InternalParticleConfig": {
+          "DisplayName": "내장 파티클",
+          "Detail": {
+            "Label": "파티클 품질",
+            "Tooltip": "버퍼 용량을 끄기 / 1/8 / 1/4 / 1/2 / 전체로 설정합니다. 다시 불러오면 적용됩니다."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
-using System;
+﻿using System;
 using CAmod.Particles;
 using Microsoft.Xna.Framework;
-using ParticleLibrary.Core.V3.Particles;
+using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
 using CalamityMod.CalPlayer;
 using CalamityMod.CalPlayer.Dashes;
 using CalamityMod.Items.Accessories;

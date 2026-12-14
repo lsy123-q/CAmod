@@ -10,12 +10,6 @@
 
 	
 	<ItemGroup>
-		<Reference Include="ParticleLibrary">
-			<HintPath>References/ParticleLibrary.dll</HintPath>
-		</Reference>
-		<Reference Include="Luminance">
-			<HintPath>References/Luminance.dll</HintPath>
-		</Reference>
 		<Reference Include="CalamityMod">
 			<HintPath>References/CalamityMod.dll</HintPath>
 		</Reference>
@@ -41,4 +35,5 @@
 	  <None Remove="Effects\SimpleAlchemicalSeal_B.fxc" />
 	</ItemGroup>
 
+<ItemGroup><ShaderCompile Remove="Internal/ParticleLibrary/Assets/InstancedParticle.fx" /></ItemGroup>
 </Project>

@@ -1,7 +1,7 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
-using ParticleLibrary.Core;
-using ParticleLibrary.Core.V3;
-using ParticleLibrary.Core.V3.Particles;
+using global::CAmod.Internal.ParticleLibrary.Core;
+using global::CAmod.Internal.ParticleLibrary.Core.V3;
+using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
 using Terraria.ModLoader;
 
 namespace CAmod.Particles

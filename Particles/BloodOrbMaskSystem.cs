@@ -1,13 +1,13 @@
-using ParticleLibrary.Core;
+﻿using global::CAmod.Internal.ParticleLibrary.Core;
 using Terraria.GameContent;
 using System.Collections.Generic;
 using CalamityMod.Enums;
 using CalamityMod.Graphics.Metaballs;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using ParticleLibrary.Core.V3;
-using ParticleLibrary.Core.V3.Interfaces;
-using ParticleLibrary.Core.V3.Particles;
+using global::CAmod.Internal.ParticleLibrary.Core.V3;
+using global::CAmod.Internal.ParticleLibrary.Core.V3.Interfaces;
+using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
 using ReLogic.Content;
 using Terraria;
 using Terraria.ModLoader;

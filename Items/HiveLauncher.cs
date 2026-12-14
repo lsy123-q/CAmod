@@ -26,7 +26,6 @@ namespace CAmod.Items
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient<RabbitLauncher>()
                 .AddIngredient(ItemID.BeeWax, 10)
                 .AddIngredient(ItemID.Hive, 15)
                 .AddCondition(Condition.DownedQueenBee)

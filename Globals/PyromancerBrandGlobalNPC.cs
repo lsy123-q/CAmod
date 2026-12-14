@@ -1,8 +1,8 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using Microsoft.Xna.Framework;
-using ParticleLibrary.Core.V3.Particles;
+using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -225,7 +225,7 @@ namespace CAmod.Globals
                 now = rawDamage;
                 // Amplify dealt brand damage after the stack cap; accumulation stays unchanged.
                 int heatCount = owner.GetModPlayer<PyromancerPlayer>().TargetDebuffsApplied;
-                rawDamage = Math.Max(1, (int)(rawDamage * (1d + BRAND_DAMAGE_PER_DEBUFF * heatCount)));
+                rawDamage = Math.Max(1, (int)(rawDamage * (1d + BRAND_DAMAGE_PER_DEBUFF * heatCount) * .9d));
                 if (Owner != Main.myPlayer)
                     return true;
 

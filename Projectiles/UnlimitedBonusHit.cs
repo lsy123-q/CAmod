@@ -1,4 +1,4 @@
-using ParticleLibrary.Utilities;
+﻿using global::CAmod.Internal.ParticleLibrary.Utilities;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -78,7 +78,7 @@ namespace CAmod.Projectiles
                         Vector2 velocity = new Vector2(1f, 1f).SafeNormalize(Vector2.UnitX).RotatedByRandom(100) * speed * hitboxScale;
                         int life = Main.rand.Next(System.Math.Max(1, settings.ImpactParticleLifetimeMin),
                             System.Math.Max(settings.ImpactParticleLifetimeMin, settings.ImpactParticleLifetimeMax) + 1);
-                        global::CAmod.Particles.UnlimitedMaskSystem.Create(new ParticleLibrary.Core.V3.Particles.ParticleInfo(
+                        global::CAmod.Particles.UnlimitedMaskSystem.Create(new global::CAmod.Internal.ParticleLibrary.Core.V3.Particles.ParticleInfo(
                             position: origin.ToNumerics(), velocity: velocity.ToNumerics(), rotation: 0f,
                             scale: new System.Numerics.Vector2(System.Math.Max(0f, settings.ImpactParticleDiameter) * hitboxScale),
                             depth: 1f, color: Color.White, duration: life));

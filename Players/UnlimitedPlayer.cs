@@ -1,4 +1,4 @@
-using Terraria.Audio;
+﻿using Terraria.Audio;
 using ReLogic.Utilities;
 using CalamityMod.CalPlayer;
 using System;
@@ -17,7 +17,7 @@ namespace CAmod.Players
         public const byte StatePacket = 30;
         public const int ChargeDuration = 1800;
         public const int GrowthPauseDuration = 300;
-        public const float BonusPerTick = (9f / 14f) / 3600f * 2.7f;
+        public const float BonusPerTick = .02857f / 60f;
         public int ActivationParticlesPerSegment = 96;
         public Microsoft.Xna.Framework.Vector2 ActivationPointA = new(0f, -120f);
         public Microsoft.Xna.Framework.Vector2 ActivationPointB = new(-48f, 24f);
@@ -44,6 +44,10 @@ namespace CAmod.Players
         public float sssTrailOffsetX = 0f, sssTrailOffsetY = 0f;
         public float sssTrailTeleportCutoff = 256f;
         public bool sssTrailPreserveDyeShaders = false;
+
+        public Microsoft.Xna.Framework.Color ActiveLightColor = new(135, 206, 250);
+        public float ActiveLightBrightnessMin = .2f;
+        public float ActiveLightBrightnessMax = 1.2f;
 
         private float chargeCredit;
         private bool shieldHandled, fullChargeNotified;
@@ -107,7 +111,7 @@ namespace CAmod.Players
         private int pendingTarget = -1, pendingDamage;
         private static bool NamelessSuppressed => global::CAmod.Systems.UnlimitedNamelessCompatibilitySystem.IsSuppressed;
         public bool Active => Equipped && ActiveTicks > 0 && !NamelessSuppressed;
-        public float GrowthSpeedMultiplier => 1.15f + .10f * BoostCount;
+        public float GrowthSpeedMultiplier => 1.10f + .05f * BoostCount;
         public float ExtraDamage => Active ? GrowthTicks * BonusPerTick * GrowthSpeedMultiplier : 0f;
         public float ProcDamageMultiplier => Math.Max(1f, ExtraDamage);
         public float ProcChance => Math.Clamp(ExtraDamage, 0f, 1f);
@@ -157,7 +161,15 @@ namespace CAmod.Players
         {
             if (Equipped) DisableNativeAdrenaline();
             if (Equipped && SuppressForNameless()) return;
-            if (Active && !Main.dedServ && Player.active && !Player.dead) EmitActiveSpiral();
+            if (Active && !Main.dedServ && Player.active && !Player.dead)
+            {
+                EmitActiveSpiral();
+                float progress = Math.Clamp(GrowthTicks / (float)MaximumDuration, 0f, 1f);
+                float minimum = float.IsFinite(ActiveLightBrightnessMin) ? Math.Clamp(ActiveLightBrightnessMin, 0f, 5f) : .2f;
+                float maximum = float.IsFinite(ActiveLightBrightnessMax) ? Math.Clamp(ActiveLightBrightnessMax, minimum, 5f) : Math.Max(minimum, 1.2f);
+                float brightness = Microsoft.Xna.Framework.MathHelper.Lerp(minimum, maximum, progress);
+                Lighting.AddLight(Player.Center, ActiveLightColor.ToVector3() * brightness);
+            }
             else { spiralCredit = 0f; previousSpiralPosition = null; }
             if (Player.whoAmI != Main.myPlayer && Main.netMode != NetmodeID.SinglePlayer) return;
             if (!Equipped || Player.dead)
@@ -251,7 +263,7 @@ namespace CAmod.Players
                     int life = Main.rand.Next(Math.Max(1, SpiralLifetimeMin), Math.Max(Math.Max(1, SpiralLifetimeMin), SpiralLifetimeMax) + 1);
                     life += (int)MathF.Round(Math.Max(0, SpiralLifetimeGrowthBonus) * growth);
                     bool front = Main.rand.NextFloat() < Math.Clamp(SpiralFrontChance, 0f, 1f);
-                    global::CAmod.Particles.UnlimitedMaskSystem.Create(new ParticleLibrary.Core.V3.Particles.ParticleInfo(
+                    global::CAmod.Particles.UnlimitedMaskSystem.Create(new global::CAmod.Internal.ParticleLibrary.Core.V3.Particles.ParticleInfo(
                         new System.Numerics.Vector2(position.X + Player.Center.X + SpiralOriginOffsetX, position.Y + Player.Center.Y + SpiralOriginOffsetY), new System.Numerics.Vector2(velocity.X, velocity.Y),
                         radian, new System.Numerics.Vector2(size * Microsoft.Xna.Framework.MathHelper.Lerp(.5f, 1f, growth)), Microsoft.Xna.Framework.Color.White,
                         life, 0f, 0f, 0f, 0f, Player.direction, Player.whoAmI, 0f, 0f), front);
@@ -321,7 +333,7 @@ namespace CAmod.Players
                     var velocity = Main.rand.NextVector2Unit() * speed;
                     float size = Main.rand.NextFloat(Math.Max(0f, ActivationSizeMin), Math.Max(Math.Max(0f, ActivationSizeMin), ActivationSizeMax));
                     int life = Main.rand.Next(Math.Max(1, ActivationLifetimeMin), Math.Max(Math.Max(1, ActivationLifetimeMin), ActivationLifetimeMax) + 1);
-                    global::CAmod.Particles.UnlimitedMaskSystem.Create(new ParticleLibrary.Core.V3.Particles.ParticleInfo(
+                    global::CAmod.Particles.UnlimitedMaskSystem.Create(new global::CAmod.Internal.ParticleLibrary.Core.V3.Particles.ParticleInfo(
                         new System.Numerics.Vector2(position.X, position.Y), new System.Numerics.Vector2(velocity.X, velocity.Y),
                         0f, new System.Numerics.Vector2(size), Microsoft.Xna.Framework.Color.White, life,
                         Math.Clamp(ActivationVelocityDecay, 0f, 1f), Math.Clamp(ActivationScaleDecay, 0f, 1f)));

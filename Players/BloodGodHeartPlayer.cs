@@ -1,7 +1,8 @@
-using System;
+﻿using System;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
+using Terraria.DataStructures;
 using Terraria.GameContent.UI.ResourceSets;
 using Terraria.ModLoader;
 using CAmod.Buffs;
@@ -13,70 +14,61 @@ namespace CAmod.Players
         public int bloodHeartCooldown;
         public int reviveInvulnTimer;
 
-        private const double BleedDecay = 0.0083333333333; // 성배와 동일한 수치
+        private const int DeathPreventionDuration = 180;
         public bool regen;
         public override void ResetEffects()
         {
             bloodHeartEquipped = false;
             regen = false;
         }
+        private bool CooldownRecovery => regen || (bloodHeartEquipped && bloodHeartCooldown > 0);
+
+        public override void PostUpdateEquips()
+        {
+            if (CooldownRecovery) Player.crimsonRegen = true;
+        }
+
         public override void UpdateLifeRegen()
         {
-            if (regen == true) {
-                Player.lifeRegen += 4;
-            }
-
-
-
+            if (CooldownRecovery) Player.lifeRegen += 4; // +2 HP/sec.
         }
+
+        public override void PreUpdate()
+        {
+            if (reviveInvulnTimer > 0) ClearChaliceBuffer();
+        }
+
         public override void PostUpdate()
         {
-            if (bloodHeartCooldown > 0)
-                bloodHeartCooldown--;
-
-            if (reviveInvulnTimer > 0)
-                reviveInvulnTimer--;
-
-            CheckChaliceNextTick(); // 다음 틱 출혈 데미지 감지한다
+            if (reviveInvulnTimer > 0) ClearChaliceBuffer();
+            if (bloodHeartCooldown > 0) bloodHeartCooldown--;
+            if (reviveInvulnTimer > 0) reviveInvulnTimer--;
         }
 
-        // ─────────────────────────────
-        // 일반 치명타 차단
-        // ─────────────────────────────
-        public override bool FreeDodge(Player.HurtInfo info)
-        {
-            if (!bloodHeartEquipped || bloodHeartCooldown > 0)
-                return false;
+        public override bool PreKill(double damage, int hitDirection, bool pvp,
+            ref bool playSound, ref bool genGore, ref PlayerDeathReason damageSource)
+            => !TryPreventDeath(ref playSound, ref genGore);
 
-            if (info.Damage >= Player.statLife)
+        internal bool TryPreventDeath(ref bool playSound, ref bool genGore)
+        {
+            if (reviveInvulnTimer > 0)
             {
-                TriggerRevive();
+                ClearChaliceBuffer();
+                Player.statLife = Math.Max(1, Player.statLife);
+                playSound = genGore = false;
                 return true;
             }
+            if (!bloodHeartEquipped || bloodHeartCooldown > 0) return false;
 
-            return false;
+            TriggerRevive();
+            playSound = genGore = false;
+            return true;
         }
+
         public override void OnRespawn()
         {
-            bloodHeartCooldown = 0; // 부활 시 혈심장 쿨타임을 0으로 초기화한다
-           
-        }
-        // ─────────────────────────────
-        // 성배 "다음 틱" 실제 감소량 계산
-        // ─────────────────────────────
-        private void CheckChaliceNextTick()
-        {
-            if (!bloodHeartEquipped || bloodHeartCooldown > 0)
-                return;
-
-            var calPlayer = Player.GetModPlayer<global::CalamityMod.CalPlayer.CalamityPlayer>();
-            double buffer = calPlayer.chaliceBleedoutBuffer;
-            if (buffer <= 0)
-                return;
-
-            double total = calPlayer.chaliceDamagePointPartialProgress + buffer * BleedDecay;
-            if ((int)total >= Player.statLife)
-                TriggerRevive();
+            bloodHeartCooldown = 0;
+            reviveInvulnTimer = 0;
         }
 
         // ─────────────────────────────
@@ -107,9 +99,7 @@ namespace CAmod.Players
                 Player.Center
             );
 
-            reviveInvulnTimer = 120; // 1초 하드 무적
-            Player.immune = true; // 플레이어를 무적 상태로 만든다
-            Player.immuneTime = 120; // 60틱 = 1초 동안 무적을 부여한다
+            reviveInvulnTimer = DeathPreventionDuration;
             ClearChaliceBuffer();
         }
 
@@ -120,25 +110,8 @@ namespace CAmod.Players
         {
             var calPlayer = Player.GetModPlayer<global::CalamityMod.CalPlayer.CalamityPlayer>();
             calPlayer.chaliceBleedoutBuffer = 0D;
-        }
-
-        // ─────────────────────────────
-        // 칼라미티 하드무적 차단
-        // ─────────────────────────────
-        public override bool CanBeHitByNPC(NPC npc, ref int cooldownSlot)
-        {
-            if (reviveInvulnTimer > 0)
-                return false;
-
-            return true;
-        }
-
-        public override bool CanBeHitByProjectile(Projectile proj)
-        {
-            if (reviveInvulnTimer > 0)
-                return false;
-
-            return true;
+            calPlayer.chaliceBleedoutToApplyOnHurt = 0;
+            calPlayer.chaliceDamagePointPartialProgress = 0D;
         }
 
         // ─────────────────────────────

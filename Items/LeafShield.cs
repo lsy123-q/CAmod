@@ -49,8 +49,8 @@ namespace CAmod.Items
             // 스탯 적용
             // =========================
 
-            player.GetDamage(DamageClass.Magic) += count * 0.005f + 0.05f;
-            player.GetCritChance(DamageClass.Magic) += count * 0.25f + 2.5f;
+            player.GetDamage(DamageClass.Magic) += 0.15f;
+            player.GetCritChance(DamageClass.Magic) += 5f;
 
             // 5% base + 0.5% per stage, using integer arithmetic to avoid float truncation.
             int bonusLife = (int)((long)player.statLifeMax * (10 + count) / 200);
@@ -58,8 +58,8 @@ namespace CAmod.Items
 
             
 
-            player.statManaMax2 += count * 2 + 20;
-            player.manaCost -= .02f + count * .002f;
+            player.statManaMax2 += 100;
+            player.manaCost -= .10f;
 
             // =========================
             // 가격 계산
@@ -92,17 +92,17 @@ namespace CAmod.Items
 
             int stage = LeafWardSystem.GetLeafShieldStage(Main.LocalPlayer);
 
-            float bonusMagicDamage = stage * 0.5f + 5f;
-            float bonusMagicCrit = stage * 0.25f + 2.5f;
+            float bonusMagicDamage = 15f;
+            float bonusMagicCrit = 5f;
 
             float bonusLifePercent = 5f + stage * (20f / 40f);
             int bonusLifeRegen = (int)Math.Ceiling(1f + stage * (4f / 40f));
-            int bonusMana = stage * 2 + 20;
-            float manaCostReduction = 2f + stage * .2f;
+            int bonusMana = 100;
+            float manaCostReduction = 10f;
 
             float progress = (stage / 40f) * 100f;
-            float cooldownReductionSec = stage * 0.25f;
-            float lastcool = stage >= 40 ? 1f : 20f - cooldownReductionSec;
+            float cooldownReductionSec = stage * 1f;
+            float lastcool = LeafWardSystem.HasPerfectLeafArmor(Main.LocalPlayer) ? 1f : 50f - cooldownReductionSec;
 
             string keyText = KeySystem.leafshield.GetAssignedKeys().Count > 0
                 ? KeySystem.leafshield.GetAssignedKeys()[0]
@@ -136,7 +136,7 @@ namespace CAmod.Items
                 Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafLife", bonusLifePercent)));
 
             tooltips.Add(new TooltipLine(Mod, "L11",
-                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafRegen", bonusLifeRegen)));
+                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafNaturalRegen", stage * 1.25f, stage * 2.5f)));
 
             tooltips.Add(new TooltipLine(Mod, "L12",
                 Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafMana", bonusMana)));

@@ -2,4 +2,5 @@ displayName = Calamity Acane Evolution
 author = LSY
 version = 1.2.6
 include = Effects/*.fx
-modReferences = ParticleLibrary, Luminance, CalamityMod
+modReferences = CalamityMod
+includeSource = true

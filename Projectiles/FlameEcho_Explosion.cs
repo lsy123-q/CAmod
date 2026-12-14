@@ -1,4 +1,4 @@
-using CalamityMod.NPCs.StormWeaver;
+﻿using CalamityMod.NPCs.StormWeaver;
 using Terraria;
 using Terraria.ModLoader;
 using Microsoft.Xna.Framework;
@@ -6,8 +6,8 @@ using Terraria.ID;
 using System;
 using CAmod.Particles;
 
-using ParticleLibrary.Core.V3.Particles;
-using ParticleLibrary.Utilities;
+using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
+using global::CAmod.Internal.ParticleLibrary.Utilities;
 
 namespace CAmod.Projectiles
 {

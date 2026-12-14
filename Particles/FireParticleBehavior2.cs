@@ -1,4 +1,4 @@
-﻿using ParticleLibrary.Core.V3.Particles;
+﻿using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
 
 namespace CAmod.Particles
 {
