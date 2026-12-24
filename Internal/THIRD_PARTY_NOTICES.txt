@@ -15,3 +15,6 @@ GPL-covered source and modifications are in Internal/ParticleLibrary, included i
 Preserve these notices and supply the corresponding source under GPL terms if redistributing
 an application derived from the GPL-covered renderer. No license on existing CAmod artwork
 or unrelated material is asserted by this notice.
+
+PrometheusHolyFireLayer.png: HolyFirePixelLayer.png from InfernumTeam/InfernumMode, MIT license. See LICENSE-Infernum.txt. Source: https://github.com/InfernumTeam/InfernumMode/blob/master/Assets/ExtraTextures/ScrollingLayers/HolyFirePixelLayer.png
+PrometheusHolyFireLayerNight.png: HolyFirePixelLayerNight.png from the same InfernumTeam/InfernumMode source and MIT license.

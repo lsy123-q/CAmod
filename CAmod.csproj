@@ -35,5 +35,5 @@
 	  <None Remove="Effects\SimpleAlchemicalSeal_B.fxc" />
 	</ItemGroup>
 
-<ItemGroup><ShaderCompile Remove="Internal/ParticleLibrary/Assets/InstancedParticle.fx" /></ItemGroup>
+
 </Project>

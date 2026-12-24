@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -97,7 +97,7 @@ namespace CAmod.Players
             if (vampCooldown > 0f && bloodMageEquipped)
             {
                 float regen = cachedRegenPerSecond;
-                float missingBonus = regen >= 0f ? 15f * missingRatio : 0f;
+                float missingBonus = Math.Max(0f, regen) * 0.6f * missingRatio;
                 vampCooldown = Math.Max(0f, vampCooldown - Math.Max(0f, regen + missingBonus));
             }
             if (bloodMageEquipped)

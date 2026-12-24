@@ -1,4 +1,4 @@
-﻿// Adapted from SnowyStarfall/ParticleLibrary 3.2.1 (GPL-3.0); see LICENSE.txt.
+// Adapted from SnowyStarfall/ParticleLibrary 3.2.1 (GPL-3.0); see LICENSE.txt.
 using Microsoft.Xna.Framework.Graphics;
 using global::CAmod.Internal.ParticleLibrary.Core.V3.Interfaces;
 using System;
@@ -28,6 +28,11 @@ namespace CAmod.Internal.ParticleLibrary.Core.V3
 		// Geometry
 		private TVertex[] _vertices;
 		private short[] _indices;
+        private VertexElement[] _instanceElements;
+        private TInstance[] _pendingData;
+        private int _pendingStartIndex;
+        private volatile bool _ready, _disposed;
+        public bool IsReady => _ready && !_disposed;
 
 		public GeometryBuffer(int maxInstances)
 		{
@@ -44,47 +49,79 @@ namespace CAmod.Internal.ParticleLibrary.Core.V3
 		/// <param name="vertices">The geometry.</param>
 		/// <param name="indices">The indices for the geometry.</param>
 		/// <param name="instanceElements">The elements describing the instance struct.</param>
-		public void Initialize(TVertex[] vertices, short[] indices, VertexElement[] instanceElements)
-		{
-			if (_maxInstances == 0)
-			{
-				return;
-			}
+        public void Initialize(TVertex[] vertices, short[] indices, VertexElement[] instanceElements)
+        {
+            if (_maxInstances == 0 || _disposed) return;
+            _vertices = vertices;
+            _indices = indices;
+            _instanceElements = instanceElements;
+            if (Terraria.Program.IsMainThread) InitializeBuffers();
+            else Main.QueueMainThreadAction(InitializeBuffers);
+        }
 
-			Main.QueueMainThreadAction(() =>
-			{
-				_vertices = vertices;
-				_indices = indices;
+        private void InitializeBuffers()
+        {
+            if (_disposed || _ready || _maxInstances == 0) return;
+            var device = Main.graphics.GraphicsDevice;
+            _geometryBuffer = new(device, typeof(TVertex), _vertices.Length, BufferUsage.WriteOnly);
+            _indexBuffer = new(device, IndexElementSize.SixteenBits, _indices.Length, BufferUsage.WriteOnly);
+            _geometryBuffer.SetData(_vertices);
+            _indexBuffer.SetData(_indices);
+            _instanceDeclaration = new(_instanceElements);
+            _instanceBuffer = new(device, _instanceDeclaration, _maxInstances, BufferUsage.WriteOnly);
+            _bufferBindings = new[] { new VertexBufferBinding(_geometryBuffer), new VertexBufferBinding(_instanceBuffer, 0, 1) };
+            _ready = true;
+            FlushPendingData();
+        }
 
-				// Create our static buffers.
-				_geometryBuffer = new(Main.graphics.GraphicsDevice, typeof(TVertex), _vertices.Length, BufferUsage.WriteOnly);
-				_indexBuffer = new(Main.graphics.GraphicsDevice, IndexElementSize.SixteenBits, _indices.Length, BufferUsage.WriteOnly);
-				_geometryBuffer.SetData(_vertices);
-				_indexBuffer.SetData(_indices);
+        private void FlushPendingData()
+        {
+            if (!IsReady || _pendingData == null || !Terraria.Program.IsMainThread) return;
+            var data = _pendingData;
+            int start = _pendingStartIndex;
+            _pendingData = null;
+            Upload(data, start);
+        }
 
-				// Initialize our instance buffer - which holds our instance data - and our buffer bindings.
-				_instanceDeclaration = new(instanceElements);
-				_instanceBuffer = new(Main.graphics.GraphicsDevice, _instanceDeclaration, _maxInstances, BufferUsage.WriteOnly);
+        private void Upload(TInstance[] data, int startIndex)
+        {
+            if (startIndex == 0) _instanceBuffer.SetData(data);
+            else _instanceBuffer.SetData(data, startIndex, data.Length - startIndex, SetDataOptions.None);
+        }
 
-				// Initialize our buffer bindings, allowing us to assign multiple vertex buffers.
-				_bufferBindings = new VertexBufferBinding[2];
-				_bufferBindings[0] = new VertexBufferBinding(_geometryBuffer);
-				_bufferBindings[1] = new VertexBufferBinding(_instanceBuffer, 0, 1);
-			});
-		}
+        public bool PrepareForRender()
+        {
+            if (!IsReady) return false;
+            FlushPendingData();
+            return true;
+        }
 
 		/// <summary>
 		/// Overwrites the instance buffer data with new data.
 		/// </summary>
 		/// <param name="data"></param>
-		public void SetData(TInstance[] data) => _instanceBuffer.SetData(data);
+		public void SetData(TInstance[] data) => SetData(data, 0);
 
 		/// <summary>
 		/// Overwrites a section of the instance buffer data with new data, starting at index <paramref name="startIndex"/> with a length of <paramref name="data"/>.Length.
 		/// </summary>
 		/// <param name="data">The data</param>
 		/// <param name="startIndex">The index to begin replacement.</param>
-		public void SetData(TInstance[] data, int startIndex) => _instanceBuffer.SetData(data, startIndex, data.Length, SetDataOptions.None);
+		public void SetData(TInstance[] data, int startIndex)
+        {
+            if (_disposed || _maxInstances == 0) return;
+            ArgumentNullException.ThrowIfNull(data);
+            if (startIndex < 0 || startIndex > data.Length) throw new ArgumentOutOfRangeException(nameof(startIndex));
+            if (!IsReady || !Terraria.Program.IsMainThread)
+            {
+                // Preserve the latest CPU state instead of uploading into a queued/uninitialized GPU buffer.
+                _pendingStartIndex = startIndex;
+                _pendingData = data;
+                return;
+            }
+            _pendingData = null;
+            Upload(data, startIndex);
+        }
 
 		/// <summary>
 		/// Provides direct access to the buffers and their values.
@@ -110,6 +147,11 @@ namespace CAmod.Internal.ParticleLibrary.Core.V3
 
 		public virtual void Dispose()
 		{
+            if (_disposed) return;
+            _disposed = true;
+            _ready = false;
+            _pendingData = null;
+            _instanceElements = null;
 			_geometryBuffer?.Dispose();
 			_geometryBuffer = null;
 			_indexBuffer?.Dispose();
@@ -126,3 +168,4 @@ namespace CAmod.Internal.ParticleLibrary.Core.V3
 		}
 	}
 }
+

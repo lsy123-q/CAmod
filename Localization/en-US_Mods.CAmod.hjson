@@ -3,26 +3,20 @@ Items: {
 		DisplayName: Magic Accelerator
 		Tooltip:
 			'''
+			5% increased magic damage
 			Increases magic projectile velocity by 50%
-			Magnetic orbs and their beams are not accelerated
-			Magnetic Meltdown orbs launch 50% faster
 			'''
-	}
-
-	BrimstoneTome: {
-		DisplayName: Azaphure's Wrath
-		Tooltip: Fires piercing brimstone bolts that accelerate, slow on impact, and stop against walls
 	}
 
 	SpellScorchBrimstone: {
 		DisplayName: Spell Scorch: Brimstone Flames
 		Tooltip:
 			'''
-			         5% increased magic damage and +5% magic critical strike chance
-			         Magic projectiles inflict Brimstone Flames for 5 seconds on hit
-			         Halves the duration and damage over time of Brimstone Flames inflicted on you
-			         Stat bonuses do not stack with other Spell Scorch accessories; only the highest bonus applies
-			         
+			5% increased magic damage and +5% magic critical strike chance
+			Magic projectiles inflict Brimstone Flames for 5 seconds on hit
+			Halves the damage over time of Brimstone Flames inflicted on you
+			Stat bonuses do not stack with other Spell Scorch accessories; only the highest bonus applies
+
 			'''
 	}
 
@@ -30,11 +24,11 @@ Items: {
 		DisplayName: Spell Scorch: Holy Flames
 		Tooltip:
 			'''
-			         10% increased magic damage and +5% magic critical strike chance
-			         Magic projectiles inflict Holy Flames for 5 seconds on hit
-			         Halves the duration and damage over time of Holy Flames inflicted on you
-			         Stat bonuses do not stack with other Spell Scorch accessories; only the highest bonus applies
-			         
+			10% increased magic damage and +5% magic critical strike chance
+			Magic projectiles inflict Holy Flames for 5 seconds on hit
+			Halves the damage over time of Holy Flames inflicted on you
+			Stat bonuses do not stack with other Spell Scorch accessories; only the highest bonus applies
+
 			'''
 	}
 
@@ -42,11 +36,11 @@ Items: {
 		DisplayName: Spell Scorch: God Slayer Inferno
 		Tooltip:
 			'''
-			         15% increased magic damage and +5% magic critical strike chance
-			         Magic projectiles inflict God Slayer Inferno for 5 seconds on hit
-			         Halves the duration and damage over time of God Slayer Inferno inflicted on you
-			         Stat bonuses do not stack with other Spell Scorch accessories; only the highest bonus applies
-			         
+			15% increased magic damage and +5% magic critical strike chance
+			Magic projectiles inflict God Slayer Inferno for 5 seconds on hit
+			Halves the damage over time of God Slayer Inferno inflicted on you
+			Stat bonuses do not stack with other Spell Scorch accessories; only the highest bonus applies
+
 			'''
 	}
 
@@ -54,11 +48,11 @@ Items: {
 		DisplayName: Spell Scorch: Dragonfire
 		Tooltip:
 			'''
-			         15% increased magic damage and +5% magic critical strike chance
-			         Magic projectiles inflict Dragonfire for 5 seconds on hit
-			         Halves the duration and damage over time of Dragonfire inflicted on you
-			         Stat bonuses do not stack with other Spell Scorch accessories; only the highest bonus applies
-			         
+			15% increased magic damage and +5% magic critical strike chance
+			Magic projectiles inflict Dragonfire for 5 seconds on hit
+			Halves the damage over time of Dragonfire inflicted on you
+			Stat bonuses do not stack with other Spell Scorch accessories; only the highest bonus applies
+
 			'''
 	}
 
@@ -66,18 +60,14 @@ Items: {
 		DisplayName: Unlimited
 		Tooltip:
 			'''
+			Arcane accessory
 			+50 maximum mana, 15% increased magic damage, +5% magic critical strike chance and 10% reduced mana cost
-			Replaces Adrenaline with Unlimited; charge for 30 seconds during a boss fight without taking damage
-			         Taking a hit at full charge greatly reduces the damage taken and consumes the charge
-			Shielded hits halve charge; ordinary dodges preserve it, but Evolution dodges reset it
-			         Adrenaline charge-speed modifiers, including Stress Pills, also apply
-			         Activate with your Adrenaline hotkey for 30 seconds, plus 5 seconds per Adrenaline upgrade (up to 45 seconds)
-			Mana is unlimited while active; magic hits gain a steadily growing chance to trigger a follow-up strike
-			Follow-up chance steadily increases while active; growth speed is increased by 10%, plus 5% per Adrenaline upgrade (up to 25%)
-			Follow-up strikes match the original attack in power; once their chance reaches 100%, their power grows instead
-			Taking damage pauses growth for 5 seconds; the remaining duration continues to decrease
-			Taking another hit refreshes the pause; existing bonuses are retained
-			Removing this accessory immediately ends the effect and clears its charge
+			Replaces Adrenaline with Unlimited
+			Unlimited mode: immediately reduces mana consumption by 100%; magic projectile hits have a chance to
+			release a mana wave that deals additional damage
+			The mana wave's activation chance increases with time spent in Unlimited; taking damage pauses this growth for 5 seconds
+			Unlimited lasts for 30 seconds, with each Adrenaline upgrade adding 5 seconds
+			Only one arcane accessory can be equipped at a time
 			'''
 	}
 
@@ -92,49 +82,19 @@ Items: {
 			'''
 	}
 
-	TentacleLauncher: {
-		DisplayName: Tentacle Launcher
-		Tooltip:
-			'''
-			Charges one tentacle every 5 seconds, storing up to 5
-			Magic hits launch Plantera's tentacles in succession
-			Deals 625 contact damage and can be intercepted by enemy projectiles
-			'''
-	}
-
-	SharkLauncher: {
-		DisplayName: Shark Launcher
-		Tooltip:
-			'''
-			Charges one shark every 5 seconds, storing up to 5
-			Magic hits launch sharks in succession
-			Deals 1,250 contact damage and can be intercepted by enemy projectiles
-			'''
-	}
-
-	MageCharm: {
-		DisplayName: Mage Charm
-		Tooltip: ""
-	}
-
-	DimGate: {
-		DisplayName: Dim Gate
-		Tooltip: ""
-	}
-
 	DimensionGate: {
 		DisplayName: Dimension Gate
 		Tooltip:
 			'''
-			15% increases Magic damage 
-			5% increases Magic critical chance
-			15% increased Movement speed
-			All magic projectiles inflict God Slayer Inferno for 3 seconds on hit
-			Press [KEY] to enter another dimension for 5 seconds and become immune to all attacks.
-			You cannot attack or dash while in another dimension.
-			If you press [KEY] again when you are in another dimension, you can leave early.	
-			Returning from another dimension fires 8 God Slayer Darts in all directions, each dealing 750 damage
-			This effect has a 25–75 second cooldown based on time spent in the other dimension and uses 500 mana.
+			Arcane accessory
+			15% increased magic damage, +5% magic critical strike chance and 15% increased movement speed
+			Magic projectiles inflict God Slayer Inferno for 3 seconds on hit
+			Press [KEY] to enter another dimension for 5 seconds and become immune to all attacks
+			You cannot attack or dash while in another dimension
+			Press [KEY] again to return early
+			Returning fires 8 God Slayer Darts in all directions, each dealing 750 damage
+			Costs 500 mana; cooldown ranges from 25 to 75 seconds based on time spent in the other dimension
+			Only one arcane accessory can be equipped at a time
 			'''
 	}
 
@@ -147,46 +107,41 @@ Items: {
 		DisplayName: Porphyria
 		Tooltip:
 			'''
-			Increases maximum life by 25%
+			Arcane accessory
+			25% increased maximum life
 			10% increased magic damage and +5% magic critical strike chance
 			Gain up to another 10% magic damage and 5% magic critical strike chance based on missing life
 			Magic attacks steal life; life regeneration is disabled only during the lifesteal cooldown
-			Life regeneration accelerates the lifesteal cooldown
-			Missing life grants up to 15 additional cooldown acceleration, only while life regeneration is nonnegative
+			Missing life and your existing life regeneration accelerate the lifesteal cooldown
 			'''
-	}
-
-	BrimstoneBombTerror: {
-		DisplayName: Brimstone Bomb Terror
-		Tooltip: "\n\n"
-	}
-
-	ArcaneAugmenter: {
-		Tooltip: ""
-		DisplayName: Arcane Augmenter
 	}
 
 	AncientEmblem: {
 		DisplayName: Ancient Emblem
 		Tooltip:
 			'''
-			Remnants of ancient magic. 
-			Materials for arcane accessory.
+			Remnants of ancient magic
+			Crafting material for arcane accessories
 			'''
 	}
 
-	MonsterController: {
-		DisplayName: Monster Controller
-		Tooltip: ""
-	}
-
-	SpeedFreak: {
-		DisplayName: Speed Freak
-		Tooltip: ""
-	}
-
 	LeafShield: {
-		Tooltip: ""
+		Tooltip:
+			'''
+			{2:0.#}% increased magic damage
+			{3:0.#}% increased magic critical strike chance
+			+{8} maximum mana
+			Magic projectiles inflict Dryad's Bane for 3 seconds
+			Press [{0}] to use the Dryad NPC's Leaf Shield
+			Automatically uses Leaf Shield when needed while accessory visibility is enabled
+			Your vitality grows stronger with each new boss defeated
+			Growth: {1:0.#}%
+			Maximum life +{4:0.#}%
+			Life regeneration +{6:0.#}%, regeneration acceleration +{7:0.#}%
+			DR +{5}%
+			Leaf Shield cooldown: {10:0.#} seconds
+			Wearing Silva armor awakens its power, instantly granting maximum growth and maintaining Leaf Shield permanently
+			'''
 		DisplayName: The First Dryad's Blessing
 	}
 
@@ -205,60 +160,46 @@ Items: {
 	}
 
 	DivineRetribution: {
-		DisplayName: Divine Retribution
-		Tooltip: ""
+		DisplayName: Prometheus' Retribution
+		NightDisplayName: Epimetheus' Retribution
+		Tooltip:
+			'''
+			Bombards enemies from below with holy homing fireballs
+			Its colors and name change with the time of day
+			Inspired by the removed weapon Divine Retribution
+			'''
 	}
 
 	BloodGodHeart: {
 		DisplayName: Blood God Heart
 		Tooltip:
 			'''
-			+10% magic damage
-			+25% maximum life
-			When taking fatal damage, releases 16 Empowered Bloodflare Souls and survives with 10 life
-			Activates before other revival effects and prevents death for 3 seconds
-			Cooldown is 60 seconds; grants +2 life regeneration per second and the Crimson armor set bonus while on cooldown
+			10% increased magic damage and 25% increased maximum life
+			Taking fatal damage releases 16 Empowered Bloodflare Souls and lets you survive with 10 life
+			Activates before other revival effects and prevents death for 3 seconds after activation
+			Has a 60-second cooldown; while on cooldown, grants +2 life regeneration per second and the Crimson armor set bonus
 			'''
-	}
-
-	AsteroidStaff: {
-		DisplayName: Asteroid Staff
-		Tooltip: ""
 	}
 
 	Pyromancer: {
 		DisplayName: Pyromancer
 		Tooltip:
 			'''
-			Magic projectiles brand enemies with a stacking Flame Sigil on hit.
-			The strength of the Flame Sigil scales with your Magic damage and Magic critical strike chance, 
-			and ignores debuff immunity.
+			Arcane accessory
+			Magic projectiles brand enemies with a stacking Flame Sigil on hit
+			Flame Sigil power scales with magic damage and magic critical strike chance, ignoring debuff immunity
 			Increases maximum mana by 50
-			Flame Sigil damage is increased by 15% per burning debuff on a branded enemy.
+			Each burning debuff on a branded enemy increases Flame Sigil damage by 15%
 			Current maximum Sigil damage: [fire]
 			Current bonus: +[damage]% Flame Sigil damage
 			Unequipping this accessory immediately removes all of your Flame Sigils
+			Only one arcane accessory can be equipped at a time
 			'''
 	}
 
-	ArcaneHook123: {
-		DisplayName: Arcane Hook123
-		Tooltip: ""
-	}
-
-	ArcaneHook: {
-		DisplayName: Arcane Hook
-		Tooltip: ""
-	}
-
 	Lazhar: {
-		DisplayName: Lazhar
+		DisplayName: Lazhar Staff
 		Tooltip: ""
-	}
-
-	RuneBolt: {
-		Tooltip: ""
-		DisplayName: Rune Bolt
 	}
 
 	UltraCosmicDivide: {
@@ -266,29 +207,17 @@ Items: {
 		DisplayName: Ultra Cosmic Divide
 	}
 
-	HarmonyCycle: {
-		Tooltip: ""
-		DisplayName: Harmony Cycle
-	}
-
 	WorldBurner: {
 		DisplayName: World Burner
 		Tooltip:
 			'''
 			Increases maximum mana by 50
-			+50 maximum mana, 15% increased magic damage, +5% magic critical strike chance and 10% reduced mana cost
-			Magic projectiles inflict Brimstone Flames, Holy Flames, God Slayer Inferno, and Dragonfire for 5 seconds
+			15% increased magic damage and +5% magic critical strike chance
+			Magic projectiles inflict Brimstone Flames, Holy Flames, God Slayer Inferno and Dragonfire for 5 seconds on hit
 			Stat bonuses do not stack with Spell Scorch accessories
-			Prevents up to 20 life damage per second from burning debuffs, including Mana Burn
-			This protection consumes no mana
-			Applies damage-over-time mitigation from Infected Jewel, Radiance, and similar effects first
+			Prevents up to 20 damage per second from burning debuffs, including Mana Burn
 			Any burning damage beyond the limit is taken normally
 			'''
-	}
-
-	RabbitLauncher: {
-		Tooltip: ""
-		DisplayName: Rabbit Launcher
 	}
 
 	Aureola: {
@@ -299,6 +228,7 @@ Items: {
 			Increases maximum mana by 150 and reduces mana usage by 10%
 			Increases mana star pickup range
 			Automatically uses mana potions when needed
+			All attacks inflict Auric Rebuke for 3 seconds
 			'''
 	}
 
@@ -306,13 +236,12 @@ Items: {
 		DisplayName: Lumen Aegis
 		Tooltip:
 			'''
-			Taking damage equal to at least 5% of maximum life activates an Overcharged Quantum Shield
-			Shield capacity equals 120 plus maximum mana; grants 10% damage reduction and lasts 3 seconds
-			Cooldown ranges from 15 to 90 seconds based on damage absorbed
-			Becomes available 15 seconds after equipping
-			While on cooldown, natural life regeneration is increased by 75% and recovers twice as quickly
-			Natural regeneration amount bonuses do not stack; only the stronger effect applies
-			Gain additional life regeneration based on missing life
+			Prepares an Overcharged Quantum Shield 15 seconds after equipping
+			Taking damage equal to at least 5% of maximum life materializes the shield to absorb damage
+			The shield has maximum mana + 120 health and 10% damage reduction, but disappears 3 seconds after first absorbing damage
+			After disappearing, the shield recharges in 15–90 seconds based on the damage it absorbed
+			While recharging, natural life regeneration is increased by 75% and natural recovery accelerates twice as quickly
+			Life regeneration increases based on missing life
 			'''
 	}
 }
@@ -332,31 +261,6 @@ Keybinds: {
 }
 
 Buffs: {
-	DimensionGateCooltime: {
-		DisplayName: Dimension Gate Cooldown
-		Description: You cannot enter another dimension yet.
-	}
-
-	DimensionGate: {
-		DisplayName: Dimension Gate
-		Description: You are in another dimension.
-	}
-
-	ToAnotherWorld: {
-		DisplayName: To Another World
-		Description: Run!
-	}
-
-	BloodMageCooldown: {
-		DisplayName: Blood Saturation
-		Description: You cannot steal enemy energy yet.
-	}
-
-	BloodMageOn: {
-		DisplayName: Blood Thirst
-		Description: Your next magic attack steals enemy energy.
-	}
-
 	LeafShieldCooltime: {
 		DisplayName: Leaf Shield Cooldown
 		Description: You cannot use Leaf Shield yet.
@@ -365,11 +269,6 @@ Buffs: {
 	BloodflareSoul: {
 		DisplayName: Bloodflare Soul's Whisper
 		Description: Increased life regeneration
-	}
-
-	UltimateCool: {
-		DisplayName: Ability Cooldown
-		Description: Your ability is recharging.
 	}
 
 	ManaOverheat: {
@@ -419,6 +318,9 @@ Projectiles: {
 	UnlimitedBonusHit.DisplayName: Unlimited Bonus Hit
 	BrimstoneTomeBolt.DisplayName: Brimstone Tome Bolt
 	BrimstoneFlower.DisplayName: Brimstone Flower
+	PrometheusHoldout.DisplayName: Prometheus Holdout
+	YharonFireBeamTest.DisplayName: Yharon Fire Beam Test
+	LazharHoldout.DisplayName: Lazhar Holdout
 }
 
 Configs: {
@@ -544,9 +446,9 @@ Configs: {
 	LanguageConfig: {
 		DisplayName: Language Settings
 
-		UseKorean: {
-			Label: Use Korean
-			Tooltip: Use Korean for CAmod text. Disable to use English. Reload mods to apply.
+		Language: {
+			Label: Language
+			Tooltip: Select the language used by CAmod. Applies immediately when saved.
 		}
 	}
 
@@ -602,19 +504,5 @@ NPCs: {
 UI: {
 	Unbound: Unbound
 	BossSummary: Boss fight: {0} | Pyromancer brand damage: {1:N0} | Unlimited follow-up damage: {2:N0} | Adrenaline bonus damage: {3:N0} | Brimstone Flower bloom damage: {4:N0}
-	LeafActivate: Press [{0}] to use the Dryad's Leaf Shield.
-	LeafDebuff: Magic projectiles inflict Dryad's Bane for 3 seconds.
-	LeafLight: Provides faint green light and reduces Abyss darkness intensity by 2.
-	LeafGrowth: Grows with each new boss defeated. The Silva armor set bonus grants maximum growth.
-	LeafProgress: Growth: {0:F1}%
-	LeafBonuses: Current bonuses:
-	LeafDamage: +{0:F1}% magic damage
-	LeafCrit: +{0:F1}% magic critical strike chance
-	LeafLife: +{0:F1}% maximum life
-	LeafRegen: +{0} life regeneration
-	LeafMana: +{0} maximum mana
-	LeafManaCost: "{0:0.#}% reduced mana cost"
-	LeafNaturalRegen: Natural life regeneration +{0:F1}% (does not stack with other increases), natural recovery speed +{1:F1}%
-	LeafCooldown: Leaf Shield cooldown: {0:F1} seconds
 	LeafTitle: Leaf Shield
 }

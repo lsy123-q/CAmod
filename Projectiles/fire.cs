@@ -219,6 +219,13 @@ namespace CAmod.Projectiles
 
         public override bool PreDraw(ref Color lightColor)
         {
+            DrawVisuals();
+            return false;
+        }
+
+        // Shared by the normal projectile pass and its isolated bloom source.
+        internal void DrawVisuals()
+        {
             // =========================================================
             // ✅ 페이드 아웃을 "timeLeft 기반 절대값"으로 교체한다
             // - 누적 감소(fadecount -=) 제거한다
@@ -318,10 +325,14 @@ namespace CAmod.Projectiles
                 0.0f
             );
 
-            return false;
         }
 
-        private Color GetGradientColor(float progress)
+        public override void OnKill(int timeLeft)
+        {
+            global::CAmod.Systems.BlazingRevenantTrailSystem.Detach(Projectile, this, lifeFade01);
+        }
+
+        internal Color GetGradientColor(float progress)
         {
             if (TrailColors.Length == 1)
                 return TrailColors[0];

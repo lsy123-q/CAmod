@@ -263,12 +263,9 @@ float4 PixelShaderFunction(VertexOutput input) : COLOR0
 
 
     // SpriteBatch의 원본 색상과 텍스처 알파를 적용한다
-    float4 texColor =
-        tex2D(TextureSampler, input.UV);
-
+    // Procedural circle: ignore the transparent placeholder texture alpha.
     float finalAlpha =
         alpha *
-        texColor.a *
         input.Color.a;
 
 

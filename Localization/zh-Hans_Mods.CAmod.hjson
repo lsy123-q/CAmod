@@ -1,0 +1,504 @@
+Items: {
+	MagicAccelerator: {
+		DisplayName: 魔法加速器
+		Tooltip:
+			'''
+			魔法伤害提高5%
+			魔法弹幕的移动速度提高50%
+			'''
+	}
+
+	SpellScorchBrimstone: {
+		DisplayName: 法术灼烧：硫磺火焰
+		Tooltip:
+			'''
+			魔法伤害提高5%，魔法暴击率提高5个百分点
+			魔法弹幕命中时施加5秒硫磺火焰
+			自身受到的硫磺火焰持续伤害减半
+			法术灼烧系列的属性加成不叠加，仅最高值生效
+			'''
+	}
+
+	SpellScorchHoly: {
+		DisplayName: 法术灼烧：神圣之火
+		Tooltip:
+			'''
+			魔法伤害提高10%，魔法暴击率提高5个百分点
+			魔法弹幕命中时施加5秒神圣之火
+			自身受到的神圣之火持续伤害减半
+			法术灼烧系列的属性加成不叠加，仅最高值生效
+			'''
+	}
+
+	SpellScorchGodSlayer: {
+		DisplayName: 法术灼烧：弑神怒焰
+		Tooltip:
+			'''
+			魔法伤害提高15%，魔法暴击率提高5个百分点
+			魔法弹幕命中时施加5秒弑神怒焰
+			自身受到的弑神怒焰持续伤害减半
+			法术灼烧系列的属性加成不叠加，仅最高值生效
+			'''
+	}
+
+	SpellScorchDragonfire: {
+		DisplayName: 法术灼烧：巨龙之火
+		Tooltip:
+			'''
+			魔法伤害提高15%，魔法暴击率提高5个百分点
+			魔法弹幕命中时施加5秒巨龙之火
+			自身受到的巨龙之火持续伤害减半
+			法术灼烧系列的属性加成不叠加，仅最高值生效
+			'''
+	}
+
+	PhantomDragonLauncher: {
+		DisplayName: 无限
+		Tooltip:
+			'''
+			奥术饰品
+			最大魔力值增加50，魔法伤害提高15%，魔法暴击率提高5个百分点，魔力消耗降低10%
+			以无限模式替代肾上腺素
+			无限模式：激活后魔力消耗立即降低100%，魔法弹幕命中时有一定概率
+			释放魔力波，造成额外伤害
+			魔力波的触发概率随无限模式的持续时间增长；受伤后5秒内停止增长
+			无限模式持续30秒，每次肾上腺素升级额外延长5秒
+			同一时间只能装备一件奥术饰品
+			'''
+	}
+
+	HiveLauncher: {
+		DisplayName: 蜂巢发射器
+		Tooltip:
+			'''
+			每5秒储存1个蜂巢，最多储存5个
+			魔法攻击命中时连续发射蜂巢
+			每个蜂巢碰撞或被拦截后释放10只小蜜蜂，每只造成25点基础伤害
+			小蜜蜂可被敌方弹幕拦截
+			'''
+	}
+
+	DimensionGate: {
+		DisplayName: 维度之门
+		Tooltip:
+			'''
+			奥术饰品
+			魔法伤害提高15%，魔法暴击率提高5个百分点，移动速度提高15%
+			魔法弹幕命中时施加3秒弑神怒焰
+			按下[KEY]进入另一维度，持续5秒，期间免疫所有攻击
+			在另一维度中无法攻击或冲刺
+			再次按下[KEY]可提前返回
+			返回时向四周发射8枚弑神飞镖，每枚造成750点伤害
+			消耗500魔力，冷却时间根据停留时间在25至75秒之间变化
+			同一时间只能装备一件奥术饰品
+			'''
+	}
+
+	FlameEcho: {
+		Tooltip: 释放一道在敌人之间连锁传递的神圣光束
+		DisplayName: 焰之回响
+	}
+
+	BloodMage: {
+		DisplayName: 卟啉病
+		Tooltip:
+			'''
+			奥术饰品
+			最大生命值提高25%
+			魔法伤害提高10%，魔法暴击率提高5个百分点
+			根据已损失的生命值，额外获得最多10%魔法伤害和5个百分点魔法暴击率
+			魔法攻击吸取生命，仅在吸血冷却期间禁用生命再生
+			已损失的生命值和原有生命再生量会加快吸血冷却
+			'''
+	}
+
+	AncientEmblem: {
+		DisplayName: 远古徽章
+		Tooltip:
+			'''
+			远古魔法的残迹
+			用于制作奥术饰品
+			'''
+	}
+
+	LeafShield: {
+		Tooltip:
+			'''
+			魔法伤害提高{2:0.#}%
+			魔法暴击率提高{3:0.#}%
+			最大魔力值增加{8}
+			魔法弹幕对敌人施加3秒树妖之毒
+			按下[{0}]使用树妖NPC的叶之护盾
+			启用饰品可见性时，会在需要时自动使用叶之护盾
+			每击败一种新的Boss，你的生命力都会变强
+			成长进度 {1:0.#}%
+			最大生命值 +{4:0.#}%
+			生命再生 +{6:0.#}%，生命再生加速 +{7:0.#}%
+			伤害减免 +{5}%
+			叶之护盾冷却时间 {10:0.#}秒
+			穿戴始源林海套装时，始源林海之力觉醒，立即达到最大成长，并永久维持叶之护盾
+			'''
+		DisplayName: 初代树妖的祝福
+	}
+
+	OmegaManaPotion: {
+		DisplayName: 欧米伽魔力药水
+		Tooltip: ""
+	}
+
+	BlazingRevenant: {
+		Tooltip:
+			'''
+			发射不懈追踪敌人的愤怒古圣金源火球
+			攻击速度随已损失的生命值大幅提高
+			'''
+		DisplayName: 炽焰亡魂
+	}
+
+	DivineRetribution: {
+		DisplayName: 普罗米修斯的惩戒
+		NightDisplayName: 厄庇墨透斯的惩戒
+		Tooltip:
+			'''
+			从下方向敌人倾泻神圣追踪火球
+			颜色和名称随昼夜变化
+			以已删除的武器“神之惩戒”为灵感
+			'''
+	}
+
+	BloodGodHeart: {
+		DisplayName: 血神之心
+		Tooltip:
+			'''
+			魔法伤害提高10%，最大生命值提高25%
+			受到致命伤害时释放16个强化血炎亡魂，并以10点生命值存活
+			优先于其他复活效果触发，随后3秒内不会死亡
+			冷却时间为60秒，冷却期间每秒生命再生增加2，并获得猩红套装效果
+			'''
+	}
+
+	Pyromancer: {
+		DisplayName: 烈焰术士
+		Tooltip:
+			'''
+			奥术饰品
+			魔法弹幕命中时为敌人施加可叠加的火焰烙印
+			烙印威力随魔法伤害和魔法暴击率提高，并无视减益免疫
+			最大魔力值增加50
+			目标每有一种燃烧减益，烙印伤害提高15%
+			当前最大烙印伤害：[fire]
+			当前加成：烙印伤害 +[damage]%
+			卸下饰品会立即清除你施加的所有火焰烙印
+			同一时间只能装备一件奥术饰品
+			'''
+	}
+
+	Lazhar: {
+		DisplayName: 拉扎尔法杖
+		Tooltip: ""
+	}
+
+	UltraCosmicDivide: {
+		Tooltip: ""
+		DisplayName: 超星河断界
+	}
+
+	WorldBurner: {
+		DisplayName: 焚世者
+		Tooltip:
+			'''
+			最大魔力值增加50
+			魔法伤害提高15%，魔法暴击率提高5个百分点
+			魔法弹幕命中时施加5秒硫磺火焰、神圣之火、弑神怒焰和巨龙之火
+			属性加成不与法术灼烧系列叠加
+			每秒最多阻挡20点燃烧减益伤害，包括魔力烧蚀
+			超出上限的燃烧伤害仍会正常承受
+			'''
+	}
+
+	Aureola: {
+		DisplayName: 光轮
+		Tooltip:
+			'''
+			魔法伤害提高20%，魔法暴击率提高10个百分点
+			最大魔力值增加150，魔力消耗降低10%
+			扩大魔力星拾取范围
+			在需要时自动使用魔力药水
+			所有攻击对敌人施加3秒圣金源之怒
+			'''
+	}
+
+	LumenAegis: {
+		DisplayName: 辉光圣盾
+		Tooltip:
+			'''
+			装备15秒后准备过载量子护盾
+			受到不低于最大生命值5%的伤害时，护盾实体化并吸收伤害
+			护盾生命值等于最大魔力值加120，并拥有10%伤害减免，但首次吸收伤害3秒后消失
+			护盾消失后，根据吸收的伤害在15至90秒后重新就绪
+			护盾冷却期间，自然生命再生量提高75%，自然恢复速度翻倍
+			生命再生量随已损失的生命值提高
+			'''
+	}
+}
+
+Keybinds: {
+	"Dimension Gate.DisplayName": 维度之门
+	"Monster Control.DisplayName": 怪物控制
+	SummonControlledMonster.DisplayName: 召唤受控怪物
+	"Leaf Ward.DisplayName": 叶之守护
+
+	"Leaf Shield": {
+		.DisplayName: 叶之护盾
+		DisplayName: 叶之护盾
+	}
+
+	"Harmony Cycle Toggle.DisplayName": 切换和谐循环
+}
+
+Buffs: {
+	LeafShieldCooltime: {
+		DisplayName: 叶之护盾冷却
+		Description: 暂时无法使用叶之护盾
+	}
+
+	BloodflareSoul: {
+		DisplayName: 血炎亡魂的低语
+		Description: 生命再生提高
+	}
+
+	ManaOverheat: {
+		DisplayName: 魔力过热
+		Description: 你的魔力已过热
+	}
+
+	CosmicDivideCooltime: {
+		DisplayName: 星河断界冷却
+		Description: 星河断界正在充能
+	}
+}
+
+Projectiles: {
+	FlameEcho_Controller.DisplayName: 焰之回响控制器
+	FlameEcho_Explosion.DisplayName: 焰之回响爆炸
+	FlameEcho_CastVisual.DisplayName: 焰之回响施法效果
+	BloodHealOrb.DisplayName: 血液治疗球
+	bomb.DisplayName: 炸弹
+	LeafBlowerOrbit.DisplayName: 环绕树叶
+	GodKiller.DisplayName: 弑神者
+	fire.DisplayName: 火焰
+	DivineRetributionSpear.DisplayName: 神圣惩戒之矛
+	BloodflareSoul.DisplayName: 血炎亡魂
+
+	Magic: {
+		Asteroid.DisplayName: 小行星
+		LazharSolarBeam.DisplayName: 拉扎尔太阳光束
+	}
+
+	HolyFlame.DisplayName: 神圣火焰
+	ArcaneHookProj.DisplayName: 奥术钩爪
+	ArcaneHookCore.DisplayName: 奥术钩爪核心
+	ArcaneHookDamage.DisplayName: 奥术钩爪伤害
+	FlameEcho_ChainNode.DisplayName: 焰之回响连锁节点
+	FuckYou.DisplayName: 追踪魔法弹
+	RuneBoltProj.DisplayName: 符文弹
+	UltraCosmicBeam.DisplayName: 超星河光束
+	CosmicAttack.DisplayName: 星河攻击
+	UltraCosmicDoGBeam.DisplayName: 超星河噬神光束
+	CosmicAttackHitbox.DisplayName: 星河攻击判定
+	ExoProj.DisplayName: 星流弹幕
+	MaskingProjectile.DisplayName: 遮罩弹幕
+	RabbitDamageProjectile.DisplayName: 兔子伤害判定
+	LumenAegisProjectile.DisplayName: 辉光圣盾
+	SimpleAlchemicalSealProjectile.DisplayName: 简易炼金法阵
+	UnlimitedBonusHit.DisplayName: 无限追加打击
+	BrimstoneTomeBolt.DisplayName: 硫磺魔典弹
+	BrimstoneFlower.DisplayName: 硫磺之花
+	PrometheusHoldout.DisplayName: 普罗米修斯持握
+	YharonFireBeamTest.DisplayName: 丛林龙火焰光束测试
+	LazharHoldout.DisplayName: 拉扎尔持握
+}
+
+Configs: {
+	MonsterControlConfig: {
+		DisplayName: 怪物控制设置
+		Headers.MonsterControl: 怪物控制
+
+		SummonNPCType: {
+			Label: 召唤的NPC类型
+			Tooltip: 例如：Zombie、3或ModName/NPCName
+		}
+	}
+
+	UIConfig: {
+		DisplayName: 界面设置
+
+		UIPosX: {
+			Label: 界面横向位置
+			Tooltip: ""
+		}
+
+		UIPosY: {
+			Label: 界面纵向位置
+			Tooltip: ""
+		}
+
+		ArcaneAccessoryWorldScale: {
+			Label: 奥术饰品掉落图像缩放
+			Tooltip: 奥术饰品掉落在世界中的图像缩放，默认0.75倍。不会影响背包图像、冷却图标或物品碰撞体积。
+		}
+
+		ArcaneAccessoryImageScale: {
+			Label: 奥术饰品图像缩放
+			Tooltip: 六种奥术饰品的背包图像和冷却图标缩放，默认1.35倍。可与维度之门的独立缩放叠加。
+		}
+
+		ArcaneCooldownUIScale: {
+			Label: 冷却界面缩放
+			Tooltip: ""
+		}
+
+		Headers: {
+			BloodMageCooldownUI: 卟啉病冷却
+			DimensionGateCooldownUI: 维度之门冷却
+			LeafShieldCooldownUI: 叶之护盾冷却
+			ArcaneCooldownUI: 冷却显示
+			LumenAegisCooldownUI: 辉光圣盾冷却
+			BloodGodHeartCooldownUI: 血神之心冷却
+			BorderlessCooldownUI: 无限冷却
+		}
+
+		BloodMageUIPosX: {
+			Label: 卟啉病界面横向位置
+			Tooltip: ""
+		}
+
+		BloodMageUIPosY: {
+			Label: 卟啉病界面纵向位置
+			Tooltip: ""
+		}
+
+		DimensionGateUIPosX: {
+			Label: 维度之门界面横向位置
+			Tooltip: ""
+		}
+
+		DimensionGateUIPosY: {
+			Label: 维度之门界面纵向位置
+			Tooltip: ""
+		}
+
+		LeafShieldUIPosX: {
+			Label: 叶之护盾界面横向位置
+			Tooltip: ""
+		}
+
+		LeafShieldUIPosY: {
+			Label: 叶之护盾界面纵向位置
+			Tooltip: ""
+		}
+
+		CooldownUIIconAlpha: {
+			Label: 冷却图标不透明度
+			Tooltip: ""
+		}
+
+		CooldownUIOverallAlpha: {
+			Label: 冷却界面不透明度
+			Tooltip: ""
+		}
+
+		LumenAegisUIPosX: {
+			Label: 辉光圣盾界面横向位置
+			Tooltip: ""
+		}
+
+		LumenAegisUIPosY: {
+			Label: 辉光圣盾界面纵向位置
+			Tooltip: ""
+		}
+
+		BloodGodHeartUIPosX: {
+			Label: 血神之心界面横向位置
+			Tooltip: ""
+		}
+
+		BorderlessUIPosX: {
+			Label: 无限界面横向位置
+			Tooltip: ""
+		}
+
+		BorderlessUIPosY: {
+			Label: 无限界面纵向位置
+			Tooltip: ""
+		}
+
+		BloodGodHeartUIPosY: {
+			Label: 血神之心界面纵向位置
+			Tooltip: ""
+		}
+	}
+
+	LanguageConfig: {
+		DisplayName: 语言设置
+
+		Language: {
+			Label: 语言
+			Tooltip: 选择CAmod的显示语言。保存后立即生效。
+		}
+	}
+
+	InternalParticleConfig: {
+		DisplayName: 内置粒子
+
+		Detail: {
+			Label: 粒子质量
+			Tooltip: 缓冲区容量：关闭 / 八分之一 / 四分之一 / 二分之一 / 全部。重新加载后生效。
+		}
+	}
+
+	ParticleLimit: {
+		Tooltip: ""
+
+		None: {
+			Label: 关闭
+			Tooltip: ""
+		}
+
+		Low: {
+			Label: 低
+			Tooltip: ""
+		}
+
+		Medium: {
+			Label: 中
+			Tooltip: ""
+		}
+
+		High: {
+			Label: 高
+			Tooltip: ""
+		}
+
+		Unlimited: {
+			Label: 无限
+			Tooltip: ""
+		}
+	}
+}
+
+NPCs: {
+	LauncherHiveNPC.DisplayName: 发射的蜂巢
+	LauncherBeeNPC.DisplayName: 小蜜蜂
+	LauncherTentacleNPC.DisplayName: 发射的触手
+	LauncherSharkNPC.DisplayName: 发射的鲨鱼
+	ControlledMonster.DisplayName: 受控怪物
+	AdaptationSensorNPC.DisplayName: 适应感知器
+	RabbitMissileNPC.DisplayName: 兔子导弹
+}
+
+UI: {
+	Unbound: 未绑定
+	BossSummary: Boss战斗时间：{0} | 烈焰术士烙印总伤害：{1:N0} | 无限追加打击总伤害：{2:N0} | 肾上腺素额外伤害：{3:N0} | 硫磺之花绽放总伤害：{4:N0}
+	LeafTitle: 叶之护盾
+}

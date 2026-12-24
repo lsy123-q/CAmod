@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -116,7 +116,7 @@ namespace CAmod.Players
         internal static float CooldownSecondsForConsumedRatio(float consumedRatio)
         {
             float remaining = 1f - MathHelper.Clamp(consumedRatio, 0f, 1f);
-            float cooldownRatio = 1f - remaining * remaining;
+            float cooldownRatio = 1f - MathF.Pow(remaining, 1.5f);
             return Math.Max(MinimumCooldown, cooldownRatio * MaximumCooldown);
         }
 

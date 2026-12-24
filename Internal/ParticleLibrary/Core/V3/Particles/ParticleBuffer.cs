@@ -107,6 +107,8 @@ namespace CAmod.Internal.ParticleLibrary.Core.V3.Particles
 				}
 
 				Behavior.Update(ref _infos[i]);
+				// Upload the updated state, including chain positions solved this tick.
+				particle = _infos[i];
 
 				_instances[i].Position_Scale = new Vector4(particle.Position.X, particle.Position.Y, particle.Scale.X, particle.Scale.Y);
 				_instances[i].Rotation_Depth = new Vector2(particle.Rotation, particle.Depth);
@@ -126,7 +128,7 @@ namespace CAmod.Internal.ParticleLibrary.Core.V3.Particles
 		public override void Render()
 		{
 			// No active instances
-			if (Count == 0)
+			if (!PrepareForRender() || Count == 0)
 			{
 				return;
 			}

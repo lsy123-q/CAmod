@@ -39,8 +39,19 @@ namespace CAmod.Systems
         }
         public static bool HasPerfectLeafArmor(Player player)
         {
-            var cal = player.GetModPlayer<global::CalamityMod.CalPlayer.CalamityPlayer>();
-            return cal.silvaSet || cal.auricSet;
+            // Accessories are updated before armor set flags are populated. Inspect the
+            // functional armor slots directly so every growth calculation agrees this tick.
+            Item head = player.armor[0];
+            Item body = player.armor[1];
+            Item legs = player.armor[2];
+            ModItem helmet = head.ModItem;
+            if (helmet?.Mod.Name != "CalamityMod")
+                return false;
+
+            string armorNamespace = helmet.GetType().Namespace;
+            bool eligibleArmor = armorNamespace == "CalamityMod.Items.Armor.Silva"
+                || armorNamespace == "CalamityMod.Items.Armor.Auric";
+            return eligibleArmor && helmet.IsArmorSet(head, body, legs);
         }
 
         private static int CalculateBossCount()

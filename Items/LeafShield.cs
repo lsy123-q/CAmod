@@ -55,8 +55,7 @@ namespace CAmod.Items
             // 5% base + 0.5% per stage, using integer arithmetic to avoid float truncation.
             int bonusLife = (int)((long)player.statLifeMax * (10 + count) / 200);
             player.statLifeMax2 += bonusLife;
-
-            
+            player.endurance += 0.05f;
 
             player.statManaMax2 += 100;
             player.manaCost -= .10f;
@@ -96,7 +95,6 @@ namespace CAmod.Items
             float bonusMagicCrit = 5f;
 
             float bonusLifePercent = 5f + stage * (20f / 40f);
-            int bonusLifeRegen = (int)Math.Ceiling(1f + stage * (4f / 40f));
             int bonusMana = 100;
             float manaCostReduction = 10f;
 
@@ -108,43 +106,14 @@ namespace CAmod.Items
                 ? KeySystem.leafshield.GetAssignedKeys()[0]
                 : Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.Unbound");
 
-            tooltips.Add(new TooltipLine(Mod, "L1",
-                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafActivate", keyText)));
+            // Edit the complete tooltip in Items.LeafShield.Tooltip in either language file.
+            string text = Terraria.Localization.Language.GetTextValue("Mods.CAmod.Items.LeafShield.Tooltip",
+                keyText, progress, bonusMagicDamage, bonusMagicCrit, bonusLifePercent, 5,
+                stage * 1.25f, stage * 2.5f, bonusMana, manaCostReduction, lastcool);
+            string[] lines = text.Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+                tooltips.Add(new TooltipLine(Mod, "LeafTooltip" + i, lines[i]));
 
-            tooltips.Add(new TooltipLine(Mod, "L3",
-                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafDebuff")));
-
-            tooltips.Add(new TooltipLine(Mod, "L4",
-                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafLight")));
-
-            tooltips.Add(new TooltipLine(Mod, "L5",
-                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafGrowth")));
-
-            tooltips.Add(new TooltipLine(Mod, "L6",
-                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafProgress", progress)));
-
-            tooltips.Add(new TooltipLine(Mod, "L7",
-                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafBonuses")));
-
-            tooltips.Add(new TooltipLine(Mod, "L8",
-                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafDamage", bonusMagicDamage)));
-
-            tooltips.Add(new TooltipLine(Mod, "L9",
-                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafCrit", bonusMagicCrit)));
-
-            tooltips.Add(new TooltipLine(Mod, "L10",
-                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafLife", bonusLifePercent)));
-
-            tooltips.Add(new TooltipLine(Mod, "L11",
-                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafNaturalRegen", stage * 1.25f, stage * 2.5f)));
-
-            tooltips.Add(new TooltipLine(Mod, "L12",
-                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafMana", bonusMana)));
-            tooltips.Add(new TooltipLine(Mod, "LeafManaCost",
-                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafManaCost", manaCostReduction)));
-
-            tooltips.Add(new TooltipLine(Mod, "L13",
-                Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.LeafCooldown", lastcool)));
         }
 
         public override void AddRecipes()

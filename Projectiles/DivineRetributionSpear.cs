@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 using Terraria.Audio;
 using Terraria.ID;
@@ -10,11 +10,13 @@ namespace CAmod.Projectiles
 {
     public class DivineRetributionSpear : ModProjectile
     {
+        private Particles.PrometheusRibbon ribbon;
+        internal Particles.PrometheusRibbon Ribbon => ribbon ??= new();
+
         public override void SetStaticDefaults()
         {
-            ProjectileID.Sets.TrailCacheLength[Projectile.type] = 7;
-            ProjectileID.Sets.TrailingMode[Projectile.type] = 0;
-            // 잔상 설정이다
+            ProjectileID.Sets.TrailCacheLength[Type] = 128;
+            ProjectileID.Sets.TrailingMode[Type] = 0;
         }
 
         public override void SetDefaults()
@@ -43,25 +45,19 @@ namespace CAmod.Projectiles
             float num954 = 1000f;
             // 플레이어와의 최대 거리다
 
-            if (Projectile.velocity.X < 0f)
-            {
-                Projectile.spriteDirection = -1;
-                Projectile.rotation = (float)Math.Atan2(-Projectile.velocity.Y, -Projectile.velocity.X);
-            }
-            else
-            {
-                Projectile.spriteDirection = 1;
-                Projectile.rotation = (float)Math.Atan2(Projectile.velocity.Y, Projectile.velocity.X);
-            }
-
-            Lighting.AddLight(Projectile.Center, 0.7f, 0.3f, 0f);
+            Color lightColor = Color.Lerp(PrometheusSettings.PrometheusLightColor, PrometheusSettings.PrometheusNightLightColor,
+                Systems.PrometheusAppearanceSystem.NightBlend);
+            Lighting.AddLight(Projectile.Center, lightColor.ToVector3()
+                * Particles.PrometheusMaskSystem.Safe(PrometheusSettings.PrometheusLightIntensity, .7f, 0f, 10f));
             // 발광 효과다
 
             Player owner = Main.player[Projectile.owner];
 
             if (owner.active && !owner.dead)
             {
-                if (Projectile.Distance(owner.Center) > num954)
+                bool hasTarget = GodKiller.TryHomeInOnNPC(
+                    Projectile, true, 200f, 9f, 20f, ref a);
+                if (!hasTarget && Projectile.Distance(owner.Center) > num954)
                 {
                     Vector2 moveDirection = owner.Center - Projectile.Center;
                     if (moveDirection.LengthSquared() < 0.001f)
@@ -74,14 +70,6 @@ namespace CAmod.Projectiles
                     return;
                 }
 
-                GodKiller.HomeInOnNPC(
-                    Projectile,
-                    true,
-                    200f,
-                    9f,
-                    20f,
-                    ref a);
-                // 적을 추적한다
             }
             else
             {
@@ -91,46 +79,41 @@ namespace CAmod.Projectiles
             }
         }
 
+        public override void PostAI()
+        {
+            // Homing changes velocity during AI; pose must use that final direction.
+            Projectile.spriteDirection = Projectile.velocity.X < 0f ? -1 : 1;
+            Vector2 facing = Projectile.velocity * Projectile.spriteDirection;
+            if (facing.LengthSquared() > .000001f)
+                Projectile.rotation = MathF.Atan2(facing.Y, facing.X);
+        }
+
+        internal static Vector2 VisualPivot(Projectile projectile) => projectile.Center;
+
         public override bool PreDraw(ref Color lightColor)
         {
-            Texture2D tex = Terraria.GameContent.TextureAssets.Projectile[Projectile.type].Value;
-            Vector2 origin = tex.Size() * 0.5f;
-
-            for (int i = 0; i < Projectile.oldPos.Length; i++)
-            {
-                Vector2 drawPos = Projectile.oldPos[i] + Projectile.Size / 2f - Main.screenPosition;
-                float fade = (Projectile.oldPos.Length - i) / (float)Projectile.oldPos.Length;
-
-                Color color = lightColor * fade;
-                color.A = 0;
-
-                Main.spriteBatch.Draw(
-                    tex,
-                    drawPos,
-                    null,
-                    Color.White * fade,
-                    Projectile.rotation,
-                    origin,
-                    Projectile.scale,
-                    Projectile.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally,
-                    0f
-                );
-            }
-
             return false;
-            // 기본 투사체도 함께 그린다
+        }
+
+        internal static void DrawBody(SpriteBatch batch, Projectile projectile)
+        {
+            float night = Systems.PrometheusAppearanceSystem.NightBlend;
+            float scale = projectile.scale * Particles.PrometheusMaskSystem.Safe(
+                PrometheusSettings.PrometheusProjectileVisualScale, 1, .01f, 10)
+                * Particles.PrometheusMaskSystem.ExpireScale(projectile);
+            Color color = Color.White * Particles.PrometheusMaskSystem.Safe(PrometheusSettings.PrometheusProjectileOpacity, 1, 0, 1);
+            var dayTexture = Terraria.GameContent.TextureAssets.Projectile[projectile.type].Value;
+            var nightTexture = Systems.PrometheusAppearanceSystem.NightSpear.Value;
+            var flip = projectile.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
+            Vector2 position = VisualPivot(projectile) - Main.screenPosition;
+            batch.Draw(dayTexture, position, null, color * (1f - night), projectile.rotation,
+                dayTexture.Size() * .5f, scale, flip, 0f);
+            batch.Draw(nightTexture, position, null, color * night, projectile.rotation,
+                nightTexture.Size() * .5f, scale, flip, 0f);
         }
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            try
-            {
-                int crush = ModContent.Find<ModBuff>("CalamityMod", "CrushDepth").Type;
-                target.AddBuff(crush, 180);
-                // CrushDepth 디버프를 3초 부여한다
-            }
-            catch { }
-
             try
             {
                 int holy = ModContent.Find<ModBuff>("CalamityMod", "HolyFlames").Type;
@@ -142,6 +125,8 @@ namespace CAmod.Projectiles
 
         public override void Kill(int timeLeft)
         {
+            // Capture oldPos before the explosion changes the projectile's hitbox size.
+            Particles.PrometheusRibbonSystem.Detach(Projectile);
             Projectile.position = Projectile.Center;
             Projectile.width = Projectile.height = 96;
             Projectile.position -= new Vector2(Projectile.width / 2f, Projectile.height / 2f);
@@ -159,21 +144,7 @@ namespace CAmod.Projectiles
             SoundEngine.PlaySound(SoundID.Item74, Projectile.Center);
             // 폭발음을 재생한다
 
-            for (int i = 0; i < 6; i++)
-            {
-                Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.CopperCoin);
-            }
-
-            for (int i = 0; i < 10; i++)
-            {
-                int d = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.CopperCoin);
-                Main.dust[d].noGravity = true;
-                Main.dust[d].velocity *= 3f;
-
-                d = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.CopperCoin);
-                Main.dust[d].noGravity = true;
-                Main.dust[d].velocity *= 2f;
-            }
+            Particles.PrometheusMaskSystem.EmitExplosion(Projectile);
         }
 
 

@@ -52,16 +52,29 @@ namespace CAmod.Items
 
             return false; // 기본 인벤토리 그리기를 막고 직접 그린다
         }
+        public override void AddRecipes() => CreateRecipe()
+            .AddIngredient<CalamityMod.Items.Accessories.EtherealTalisman>()
+            .AddIngredient<CalamityMod.Items.Materials.AuricBar>(5)
+            .AddTile<CalamityMod.Tiles.Furniture.CraftingStations.CosmicAnvil>()
+            .Register();
+
+        public override bool CanAccessoryBeEquippedWith(Item equippedItem, Item incomingItem, Player player)
+        {
+            int talisman = ModContent.ItemType<CalamityMod.Items.Accessories.EtherealTalisman>();
+            return equippedItem.type != talisman && incomingItem.type != talisman;
+        }
+
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
-            player.GetDamage(DamageClass.Magic) += 0.20f; // 마법 데미지를 20% 증가시킨다
-            player.GetCritChance(DamageClass.Magic) += 10; // 마법 치명타 확률을 10% 증가시킨다
-            player.statManaMax2 += 150; // 최대 마나를 150 증가시킨다
+            // Inherit the actual Calamity accessory behavior, including mana utility.
+            ModContent.GetInstance<CalamityMod.Items.Accessories.EtherealTalisman>()
+                .UpdateAccessory(player, hideVisual);
+            player.GetDamage(DamageClass.Magic) += .05f;
+            player.GetCritChance(DamageClass.Magic) += 5f;
 
-            player.manaFlower = true; // 마나 꽃 기능을 활성화한다
-            player.manaMagnet = true; // 마나 별 획득 범위를 증가시킨다
-
-            player.manaCost -= 0.10f; // 마나 소모량을 10% 감소시킨다
+            // Preserve Aureola's existing +150 mana and -10% mana cost totals.
+            player.statManaMax2 += 150 - CalamityMod.Items.Accessories.EtherealTalisman.MaxManaBoost;
+            player.manaCost -= .10f - CalamityMod.Items.Accessories.EtherealTalisman.ManaCostReduction;
 
             player.GetModPlayer<AureolaPlayer>().aureola = true;
         }

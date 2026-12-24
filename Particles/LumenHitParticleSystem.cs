@@ -206,7 +206,7 @@ namespace CAmod.Particles
         public override void Render()
         {
             Texture2D texture = LumenHitParticleSystem.TextureFor(owner);
-            if (Live <= 0 || texture == null) return;
+            if (!PrepareForRender() || Live <= 0 || texture == null) return;
             GetBuffers(out var vertices, out var indices);
             var device = Main.graphics.GraphicsDevice;
             device.RasterizerState = Main.LocalPlayer.gravDir == -1f ? RasterizerState.CullClockwise : RasterizerState.CullCounterClockwise;

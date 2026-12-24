@@ -1,4 +1,4 @@
-// Ported from the supplied Unity DualLaser_EXP shader.
+﻿// Ported from the supplied Unity DualLaser_EXP shader.
 float LineSpacing = 0.11;
 float InnerRange = 0.015;
 float OuterRange = 0.075;
@@ -42,7 +42,7 @@ float4 AdditivePixelShaderFunction(float4 vertexColor : COLOR0, float2 uv : TEXC
 
 technique CosmicDivideGlowAdditive
 {
-    pass Pass1
+    pass AdditivePass
     {
         PixelShader = compile ps_3_0 AdditivePixelShaderFunction();
     }

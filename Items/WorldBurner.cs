@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using CAmod.Players;
 using CalamityMod.Tiles.Furniture.CraftingStations;
@@ -10,30 +10,37 @@ namespace CAmod.Items
 {
     public class WorldBurner : ModItem
     {
-        public override string Texture => "CAmod/Items/WorldBurner";
+        public override string Texture => "CAmod/Items/WorldBurnerLayer1";
+
+        private static ReLogic.Content.Asset<Texture2D>[] layers;
+
+        private static ReLogic.Content.Asset<Texture2D>[] LayerTextures
+        {
+            get
+            {
+                layers ??= new[]
+                {
+                    ModContent.Request<Texture2D>("CAmod/Items/WorldBurnerLayer1"),
+                    ModContent.Request<Texture2D>("CAmod/Items/WorldBurnerLayer2"),
+                    ModContent.Request<Texture2D>("CAmod/Items/WorldBurnerLayer3"),
+                    ModContent.Request<Texture2D>("CAmod/Items/WorldBurnerLayer4")
+                };
+                return layers;
+            }
+        }
+
+        public override void Unload() => layers = null;
 
         public override bool PreDrawInInventory(SpriteBatch spriteBatch, Vector2 position,
             Rectangle frame, Color drawColor, Color itemColor, Vector2 origin, float scale)
         {
-            global::CAmod.Globals.ArcaneIconRendering.DrawInventoryLinear(spriteBatch,
-                Terraria.GameContent.TextureAssets.Item[Type].Value, position, frame, drawColor,
-                0f, origin, scale, SpriteEffects.None, 0f);
-            return false;
-        }
-
-        public override bool PreDrawInWorld(SpriteBatch spriteBatch, Color lightColor,
-            Color alphaColor, ref float rotation, ref float scale, int whoAmI)
-        {
-            Texture2D texture = Terraria.GameContent.TextureAssets.Item[Type].Value;
             var state = new global::CAmod.Internal.ParticleLibrary.Core.SpriteBatchState(spriteBatch);
             if (state.BeginCalled) spriteBatch.End();
             try
             {
                 spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp,
-                    DepthStencilState.None, RasterizerState.CullCounterClockwise, null,
-                    Main.GameViewMatrix.TransformationMatrix);
-                spriteBatch.Draw(texture, Item.Center - Main.screenPosition, null, Item.GetAlpha(lightColor),
-                    rotation, texture.Size() * .5f, scale, SpriteEffects.None, 0f);
+                    DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.UIScaleMatrix);
+                DrawLayers(spriteBatch, position, drawColor, 0f, scale);
                 spriteBatch.End();
             }
             finally
@@ -41,6 +48,40 @@ namespace CAmod.Items
                 if (state.BeginCalled) global::CAmod.Internal.ParticleLibrary.Core.SpriteBatchState.Apply(spriteBatch, in state);
             }
             return false;
+        }
+
+        public override bool PreDrawInWorld(SpriteBatch spriteBatch, Color lightColor,
+            Color alphaColor, ref float rotation, ref float scale, int whoAmI)
+        {
+            var state = new global::CAmod.Internal.ParticleLibrary.Core.SpriteBatchState(spriteBatch);
+            if (state.BeginCalled) spriteBatch.End();
+            try
+            {
+                spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp,
+                    DepthStencilState.None, RasterizerState.CullCounterClockwise, null,
+                    Main.GameViewMatrix.TransformationMatrix);
+                DrawLayers(spriteBatch, Item.Center - Main.screenPosition, Item.GetAlpha(lightColor), rotation, scale);
+                spriteBatch.End();
+            }
+            finally
+            {
+                if (state.BeginCalled) global::CAmod.Internal.ParticleLibrary.Core.SpriteBatchState.Apply(spriteBatch, in state);
+            }
+            return false;
+        }
+
+        private static void DrawLayers(SpriteBatch spriteBatch, Vector2 position, Color color, float rotation, float scale)
+        {
+            var textures = LayerTextures;
+            float time = Main.GlobalTimeWrappedHourly * MathHelper.PiOver2;
+            for (int i = 0; i < textures.Length; i++)
+            {
+                // Four simultaneous layers, each a quarter-cycle apart; one cycle takes four seconds.
+                float opacity = .5f + .5f * System.MathF.Sin(time + i * MathHelper.PiOver2);
+                Texture2D texture = textures[i].Value;
+                spriteBatch.Draw(texture, position, null, color * opacity, rotation,
+                    texture.Size() * .5f, scale, SpriteEffects.None, 0f);
+            }
         }
 
         public override void SetDefaults()

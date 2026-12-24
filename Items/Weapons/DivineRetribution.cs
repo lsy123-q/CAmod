@@ -15,10 +15,51 @@ using System.Collections.Generic;
 using System;
 using Microsoft.Xna.Framework;
 using CAmod.Projectiles;
+using Microsoft.Xna.Framework.Graphics;
+using Terraria.GameContent;
+using Terraria.Localization;
 namespace CAmod.Items.Weapons
 {
     public class DivineRetribution : ModItem
     {
+        private void RefreshName()
+        {
+            if (Main.dayTime) Item.ClearNameOverride();
+            else Item.SetNameOverride(Language.GetTextValue("Mods.CAmod.Items.DivineRetribution.NightDisplayName"));
+        }
+        public override void UpdateInventory(Player player) => RefreshName();
+        public override void Update(ref float gravity, ref float maxFallSpeed) => RefreshName();
+        public override void ModifyTooltips(List<TooltipLine> tooltips)
+        {
+            RefreshName();
+            foreach (var line in tooltips)
+                if (line.Mod == "Terraria" && line.Name == "ItemName") line.Text = Item.AffixName();
+        }
+        public override bool PreDrawInInventory(SpriteBatch spriteBatch, Vector2 position, Rectangle frame,
+            Color drawColor, Color itemColor, Vector2 origin, float scale)
+        {
+            float night = Systems.PrometheusAppearanceSystem.NightBlend;
+            spriteBatch.Draw(TextureAssets.Item[Type].Value, position, frame, drawColor * (1f - night), 0f,
+                origin, scale, SpriteEffects.None, 0f);
+            Texture2D texture = Systems.PrometheusAppearanceSystem.NightWeapon.Value;
+            spriteBatch.Draw(texture, position, null, drawColor * night, 0f,
+                texture.Size() * .5f, scale, SpriteEffects.None, 0f);
+            return false;
+        }
+        public override bool PreDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor,
+            ref float rotation, ref float scale, int whoAmI)
+        {
+            float night = Systems.PrometheusAppearanceSystem.NightBlend;
+            Texture2D dayTexture = TextureAssets.Item[Type].Value;
+            Texture2D nightTexture = Systems.PrometheusAppearanceSystem.NightWeapon.Value;
+            Vector2 position = Item.Center - Main.screenPosition;
+            Color color = Item.GetAlpha(lightColor);
+            spriteBatch.Draw(dayTexture, position, null, color * (1f - night), rotation,
+                dayTexture.Size() * .5f, scale, SpriteEffects.None, 0f);
+            spriteBatch.Draw(nightTexture, position, null, color * night, rotation,
+                nightTexture.Size() * .5f, scale, SpriteEffects.None, 0f);
+            return false;
+        }
         public override void SetStaticDefaults()
         {
             Item.staff[Item.type] = true;
@@ -26,7 +67,7 @@ namespace CAmod.Items.Weapons
         }
         public override void SetDefaults()
         {
-            Item.damage = 60;
+            Item.damage = 55;
             Item.DamageType = DamageClass.Magic;
             // 마법 무기로 설정한다
 
@@ -37,6 +78,7 @@ namespace CAmod.Items.Weapons
             Item.useAnimation = 12;
             Item.value = Item.sellPrice(gold: 30);
             Item.noMelee = true;
+            Item.noUseGraphic = true;
             Item.knockBack = 3.5f;
             Item.useStyle = ItemUseStyleID.Shoot;
             if (ModLoader.TryGetMod("CalamityMod", out Mod calamity))
@@ -56,12 +98,6 @@ namespace CAmod.Items.Weapons
             Item.shoot = ModContent.ProjectileType<Projectiles.DivineRetributionSpear>();
         }
 
-        public override Vector2? HoldoutOrigin()
-        {
-            return new Vector2(5f, 5f);
-            // 아이템을 쥐는 기준 위치다
-        }
-
         public override bool Shoot(
             Player player,
             Terraria.DataStructures.EntitySource_ItemUse_WithAmmo source,
@@ -71,6 +107,8 @@ namespace CAmod.Items.Weapons
             int damage,
             float knockback)
         {
+            PrometheusHoldout.SpawnIfNeeded(player, source, velocity);
+
             float num72 = Item.shootSpeed;
             // 투사체 기본 속도다
 

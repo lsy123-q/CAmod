@@ -1,4 +1,4 @@
-﻿using Terraria;
+using Terraria;
 using Terraria.ModLoader;
 using Microsoft.Xna.Framework;
 using Terraria.DataStructures;
@@ -18,6 +18,12 @@ namespace CAmod.Players
 {
     public class DimGatePlayer : ModPlayer
     {
+        public Color DimGateSilhouetteColor = new Color(150, 65, 255);
+        public float DimGateOutlineThickness = 2f;
+        public float DimGateSilhouetteOpacity = .2f;
+        public float DimGateInteriorBrightness = .5f;
+        public float DimGateMinimumCoverage = 1f;
+        public float DimGateMinimumBrightness = .06f;
         public float cap = 27f;
         public int gateEndGrace = 0;
         public int gateTime;        // 무적 지속 시간
@@ -36,6 +42,9 @@ namespace CAmod.Players
         public int dustprogress = 0;
 
         public bool dimGateEquipped;
+        // Let the normal hurt pipeline consume Lumen durability before FreeDodge
+        // protects the player, just as external energy shields remain vulnerable.
+        private bool LumenCanReceiveHit => Player.GetModPlayer<LumenAegisPlayer>().HasReadyOrActiveShield;
         public int endprogress = 0;
         private float startDustRandomRot;
         private float endDustRandomRot;
@@ -75,47 +84,14 @@ namespace CAmod.Players
 
             target.AddBuff(ModContent.BuffType<global::CalamityMod.Buffs.DamageOverTime.GodSlayerInferno>(), 180);
         }
-        public override void ModifyDrawInfo(ref PlayerDrawSet drawInfo)
-        {
-            float alpha;
-            float asd = 1f;
-
-            if (gateTime>0) {
-                asd = 1 - (dustprogress / 20f);
-            }
-
-            else if (endprogress >= 0 && endflag == true)
-            {
-                asd = (endprogress / 10f);
-
-            }
-
-
-
-                alpha = MathHelper.Lerp(0.05f, 1f, asd);
-
-        
-
-            drawInfo.colorArmorBody *= alpha;
-                drawInfo.colorArmorLegs *= alpha;
-                drawInfo.colorArmorHead *= alpha;
-                drawInfo.colorHair *= alpha;
-                drawInfo.colorEyeWhites *= alpha;
-                drawInfo.colorEyes *= alpha;
-                drawInfo.colorBodySkin *= alpha;
-                drawInfo.colorUnderShirt *= alpha;
-                drawInfo.colorShirt *= alpha;
-                drawInfo.colorPants *= alpha;
-                drawInfo.colorShoes *= alpha;
-                drawInfo.colorHead *= alpha;
-                drawInfo.colorLegs *= alpha;
-                drawInfo.cWings *= (int)alpha;
-
-
-        }
+        // Final player draw data is tinted by DimGateSilhouetteLayer, after armor dyes are selected.
+        internal float SilhouetteStrength => gateTime > 0
+            ? MathHelper.Clamp(dustprogress / 20f, 0f, 1f)
+            : endflag ? 1f - MathHelper.Clamp(endprogress / 10f, 0f, 1f) : 0f;
 
         public override void PostUpdate()
         {
+
             
 
            
@@ -432,7 +408,7 @@ namespace CAmod.Players
         }
         public override void ModifyHitByNPC(NPC npc, ref Player.HurtModifiers modifiers)
         {
-            if (gateTime > 0 && gateTime < 270)
+            if (gateTime > 0 && gateTime < 270 && !LumenCanReceiveHit)
             {
                 modifiers.FinalDamage *= 0f; // NPC 피해를 완전히 0으로 만든다
             }
@@ -440,7 +416,7 @@ namespace CAmod.Players
 
         public override bool CanBeHitByProjectile(Projectile proj)
         {
-            if (gateTime > 0 && gateTime < 270)
+            if (gateTime > 0 && gateTime < 270 && !LumenCanReceiveHit)
             {
                 return false; // 무적 중에는 투사체 피격 자체를 부정한다
             }
@@ -450,7 +426,7 @@ namespace CAmod.Players
 
         public override bool CanBeHitByNPC(NPC npc, ref int cooldownSlot)
         {
-            if (gateTime > 0 && gateTime < 270)
+            if (gateTime > 0 && gateTime < 270 && !LumenCanReceiveHit)
             {
                 return false; // 무적 중에는 NPC 접촉 피격 자체를 부정한다
             }

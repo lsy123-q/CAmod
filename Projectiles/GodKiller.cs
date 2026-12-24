@@ -101,9 +101,15 @@ namespace CAmod.Projectiles
             float inertia,
             ref int defaultExtraUpdates
         )
+            => TryHomeInOnNPC(projectile, ignoreTiles, distanceRequired, homingVelocity,
+                inertia, ref defaultExtraUpdates);
+
+        public static bool TryHomeInOnNPC(
+            Projectile projectile, bool ignoreTiles, float distanceRequired,
+            float homingVelocity, float inertia, ref int defaultExtraUpdates)
         {
             if (!projectile.friendly)
-                return;
+                return false;
             // 아군 투사체가 아니면 처리하지 않는다
 
             if (defaultExtraUpdates == -1)
@@ -162,6 +168,7 @@ namespace CAmod.Projectiles
                 projectile.extraUpdates = defaultExtraUpdates;
                 // 타겟이 없으면 복구한다
             }
+            return locatedTarget;
         }
 
         public override bool PreDraw(ref Color lightColor)

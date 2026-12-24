@@ -21,11 +21,11 @@ namespace CAmod.Items.Weapons
             Item.width = 40;
             Item.height = 40;
 
-            Item.damage = 311;
+            Item.damage = 365;
             Item.DamageType = DamageClass.Magic; // 투사체가 Generic이라 맞춘다
             Item.knockBack = 3f;
             Item.crit = 0;
-            Item.mana = 30;
+            Item.mana = 15;
             Item.useStyle = ItemUseStyleID.Shoot; // 발사 무기 스타일이다
             Item.noMelee = true; // 근접 판정 안쓴다
             Item.autoReuse = true; // 자동사용 가능하게 한다

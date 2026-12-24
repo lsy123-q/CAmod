@@ -26,7 +26,7 @@ namespace CAmod.Items
         {
             if (line.Mod == "Terraria" && line.Name == "ItemName")
             {
-                global::CAmod.Rarities.ArcaneCosmic.Draw(Item, line);
+                global::CAmod.Rarities.ArcaneUnlimited.Draw(Item, line);
                 return false;
             }
             return true;

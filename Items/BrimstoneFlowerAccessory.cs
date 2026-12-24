@@ -19,10 +19,5 @@ namespace CAmod.Items
             player.GetModPlayer<Players.BrimstoneFlowerAccessoryPlayer>().Equipped = true;
             player.GetCritChance(DamageClass.Magic) += 5f;
         }
-        public override void AddRecipes() => CreateRecipe()
-            .AddIngredient<SpellScorchBrimstone>()
-            .AddIngredient<CalamityMod.Items.Materials.AshesofCalamity>(15)
-            .AddIngredient(ItemID.Fireblossom, 5)
-            .AddTile(TileID.MythrilAnvil).Register();
     }
 }
