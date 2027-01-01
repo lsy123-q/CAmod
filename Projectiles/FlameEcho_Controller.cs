@@ -1,4 +1,4 @@
-﻿using Terraria;
+using Terraria;
 using Terraria.ModLoader;
 using Microsoft.Xna.Framework;
 using Terraria.ID;
@@ -6,8 +6,8 @@ using Terraria.Audio;
 using Terraria.DataStructures;
 using System;
 using System.Collections.Generic;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
-using global::CAmod.Internal.ParticleLibrary.Utilities;
+using CAmod.Graphics.Particles;
+using global::CAmod.Graphics;
 using CAmod.Particles;
 
 namespace CAmod.Projectiles
@@ -139,7 +139,7 @@ namespace CAmod.Projectiles
             );
 
             // =========================================
-            // V3 파티클 아스테로이드 폭발
+            // GPU 파티클 아스테로이드 폭발
             // =========================================
 
             for (int i2 = 0; i2 < 75; i2++)
@@ -185,7 +185,7 @@ namespace CAmod.Projectiles
                     );
 
                 CosmicParticleSystem.Buffer.Create(
-                    new ParticleInfo(
+                    new GpuParticleSpawn(
                         position: npc.Center.ToNumerics(),
                         velocity: puffVelocity.ToNumerics(),
                         rotation: particleRotation,

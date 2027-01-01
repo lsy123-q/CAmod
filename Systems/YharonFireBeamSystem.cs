@@ -1,4 +1,4 @@
-using CAmod.Internal.ParticleLibrary.Core;
+using CAmod.Graphics.Rendering;
 using CAmod.Projectiles;
 using CAmod.Players;
 using System.Collections.Generic;
@@ -132,7 +132,7 @@ public sealed class YharonFireBeamSystem : ModSystem
                 Main.spriteBatch.End();
             }
             global::CAmod.Particles.YharonBeamStarSystem.DrawInFrontOfBeams();
-            global::CAmod.Particles.LazharWarbannerV3System.Draw();
+            global::CAmod.Particles.LazharWarbannerGpuSystem.Draw();
         }
         finally
         {

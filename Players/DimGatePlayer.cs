@@ -12,8 +12,8 @@ using CAmod.Items;
 using CAmod.Buffs;
 using CAmod.Particles;
 
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
-using global::CAmod.Internal.ParticleLibrary.Utilities;
+using CAmod.Graphics.Particles;
+using global::CAmod.Graphics;
 namespace CAmod.Players
 {
     public class DimGatePlayer : ModPlayer
@@ -491,7 +491,7 @@ namespace CAmod.Players
                     Main.rand.NextFloat(MathHelper.TwoPi);
 
                 CosmicParticleSystem.Buffer.Create(
-                    new ParticleInfo(
+                    new GpuParticleSpawn(
                         position: (pos + offset).ToNumerics(),
                         velocity: velocity.ToNumerics(),
                         rotation: particleRotation,
@@ -562,7 +562,7 @@ namespace CAmod.Players
                     Main.rand.NextFloat(MathHelper.TwoPi);
 
                 CosmicParticleSystem.Buffer.Create(
-                    new ParticleInfo(
+                    new GpuParticleSpawn(
                         position: (pos + offset).ToNumerics(),
                         velocity: velocity.ToNumerics(),
                         rotation: particleRotation,

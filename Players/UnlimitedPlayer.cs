@@ -263,7 +263,7 @@ namespace CAmod.Players
                     int life = Main.rand.Next(Math.Max(1, SpiralLifetimeMin), Math.Max(Math.Max(1, SpiralLifetimeMin), SpiralLifetimeMax) + 1);
                     life += (int)MathF.Round(Math.Max(0, SpiralLifetimeGrowthBonus) * growth);
                     bool front = Main.rand.NextFloat() < Math.Clamp(SpiralFrontChance, 0f, 1f);
-                    global::CAmod.Particles.UnlimitedMaskSystem.Create(new global::CAmod.Internal.ParticleLibrary.Core.V3.Particles.ParticleInfo(
+                    global::CAmod.Particles.UnlimitedMaskSystem.Create(new global::CAmod.Graphics.Particles.GpuParticleSpawn(
                         new System.Numerics.Vector2(position.X + Player.Center.X + SpiralOriginOffsetX, position.Y + Player.Center.Y + SpiralOriginOffsetY), new System.Numerics.Vector2(velocity.X, velocity.Y),
                         radian, new System.Numerics.Vector2(size * Microsoft.Xna.Framework.MathHelper.Lerp(.5f, 1f, growth)), Microsoft.Xna.Framework.Color.White,
                         life, 0f, 0f, 0f, 0f, Player.direction, Player.whoAmI, 0f, 0f), front);
@@ -333,7 +333,7 @@ namespace CAmod.Players
                     var velocity = Main.rand.NextVector2Unit() * speed;
                     float size = Main.rand.NextFloat(Math.Max(0f, ActivationSizeMin), Math.Max(Math.Max(0f, ActivationSizeMin), ActivationSizeMax));
                     int life = Main.rand.Next(Math.Max(1, ActivationLifetimeMin), Math.Max(Math.Max(1, ActivationLifetimeMin), ActivationLifetimeMax) + 1);
-                    global::CAmod.Particles.UnlimitedMaskSystem.Create(new global::CAmod.Internal.ParticleLibrary.Core.V3.Particles.ParticleInfo(
+                    global::CAmod.Particles.UnlimitedMaskSystem.Create(new global::CAmod.Graphics.Particles.GpuParticleSpawn(
                         new System.Numerics.Vector2(position.X, position.Y), new System.Numerics.Vector2(velocity.X, velocity.Y),
                         0f, new System.Numerics.Vector2(size), Microsoft.Xna.Framework.Color.White, life,
                         Math.Clamp(ActivationVelocityDecay, 0f, 1f), Math.Clamp(ActivationScaleDecay, 0f, 1f)));

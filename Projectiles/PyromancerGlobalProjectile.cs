@@ -1,11 +1,11 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 using CAmod.Players;
 using CAmod.Particles;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
-using global::CAmod.Internal.ParticleLibrary.Utilities;
+using CAmod.Graphics.Particles;
+using global::CAmod.Graphics;
 
 namespace CAmod.Globals
 {
@@ -117,9 +117,9 @@ namespace CAmod.Globals
                 // 파티클 크기를 약간 랜덤하게 만든다
                 float size = Main.rand.NextFloat(7f, 10f);
 
-                // V3 파티클을 생성한다
+                // GPU 파티클을 생성한다
                 CosmicParticleSystem.Buffer.Create(
-                    new ParticleInfo(
+                    new GpuParticleSpawn(
                         position: spawnPos.ToNumerics(),
                         velocity: velocity.ToNumerics(),
                         rotation: projectile.velocity.ToRotation(),

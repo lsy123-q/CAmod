@@ -1,7 +1,7 @@
-﻿using System;
+using System;
 using CAmod.Particles;
 using Microsoft.Xna.Framework;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
+using CAmod.Graphics.Particles;
 using CalamityMod.CalPlayer;
 using CalamityMod.CalPlayer.Dashes;
 using CalamityMod.Items.Accessories;
@@ -158,7 +158,7 @@ namespace CAmod.Players
                 float size = Main.rand.NextFloat(6f, 12f) * 1.3f;
                 var buffer = Main.rand.NextBool(4)
                     ? FlameWardSpiralSystem.FrontBuffer : FlameWardSpiralSystem.Buffer;
-                buffer.Create(new ParticleInfo(
+                buffer.Create(new GpuParticleSpawn(
                     new System.Numerics.Vector2(position.X, position.Y),
                     new System.Numerics.Vector2(velocity.X, velocity.Y),
                     Main.rand.NextFloat(MathHelper.TwoPi),

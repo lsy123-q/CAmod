@@ -1,0 +1,14 @@
+Mods: {
+	CAmod: {
+		Configs: {
+			GpuParticleConfig: {
+				DisplayName: GPU particles
+
+				ParticleLimit: {
+					Label: Total active particle limit
+					Tooltip: Default 250,000. Shared across all CAmod GPU particle effects. Zero prevents new emission.
+				}
+			}
+		}
+	}
+}

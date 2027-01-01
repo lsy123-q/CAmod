@@ -2,8 +2,8 @@ using System;
 using CAmod.Particles;
 using CAmod.Players;
 using Microsoft.Xna.Framework;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
-using global::CAmod.Internal.ParticleLibrary.Utilities;
+using CAmod.Graphics.Particles;
+using global::CAmod.Graphics;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ModLoader;
@@ -133,7 +133,7 @@ namespace CAmod.Projectiles
                 int delay = (int)MathF.Round(radialProgress * Math.Clamp(s.iiPlacementDelayTicks, 0, 3600));
                 int life = (int)MathF.Round(MathHelper.Lerp(lifeMin, lifeMax,
                     MathF.Pow(point.Weight, Safe(s.iiLifetimeWeightPower, 1f, .01f, 20f))));
-                BrimstoneTomeMaskSystem.Create(new ParticleInfo(center.ToNumerics(), Vector2.Zero.ToNumerics(),
+                BrimstoneTomeMaskSystem.Create(new GpuParticleSpawn(center.ToNumerics(), Vector2.Zero.ToNumerics(),
                     0f, new System.Numerics.Vector2(Main.rand.NextFloat(sizeMin, sizeMax)), delay > 0 ? Color.Transparent : Color.White, life + delay,
                     Safe(s.iiShrinkPower, 2f, 1f, 20f), Safe(s.iiEndScale, 0f, 0f, 1f),
                     Safe(s.iiFadeInFraction, .1f, .001f, 1f), Safe(s.iiOpacity, 1f, 0f, 1f),

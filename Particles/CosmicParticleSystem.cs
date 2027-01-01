@@ -1,26 +1,25 @@
-﻿using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
-using global::CAmod.Internal.ParticleLibrary.Core.V3;
+using CAmod.Graphics.Particles;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Terraria.ModLoader;
-using global::CAmod.Internal.ParticleLibrary.Core;
+using global::CAmod.Graphics.Rendering;
 
 namespace CAmod.Particles
 {
     public class CosmicParticleSystem : ModSystem
     {
-        public static ParticleBuffer<CosmicParticleBehavior> Buffer;
+        public static GpuParticleBuffer<CosmicProfile> Buffer;
 
         public override void OnModLoad()
         {
-            Buffer = new ParticleBuffer<CosmicParticleBehavior>(50000)
+            Buffer = new GpuParticleBuffer<CosmicProfile>(50000)
     .SetBlendState(Microsoft.Xna.Framework.Graphics.BlendState.Additive);
 
-            ParticleManagerV3.RegisterUpdatable(Buffer);
-            ParticleManagerV3.RegisterRenderable(
+            GpuParticleManager.RegisterUpdatable(Buffer);
+            GpuParticleManager.RegisterRenderable(
     Layer.BeforeDust,
     Buffer
 );

@@ -2,10 +2,8 @@ using System;
 using CAmod.Projectiles;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using global::CAmod.Internal.ParticleLibrary.Core.V3;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Interfaces;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
-using global::CAmod.Internal.ParticleLibrary.Utilities;
+using CAmod.Graphics.Particles;
+using global::CAmod.Graphics;
 using ReLogic.Content;
 using Terraria;
 using Terraria.ModLoader;
@@ -13,21 +11,21 @@ using Terraria.ModLoader;
 namespace CAmod.Particles;
 
 // Original additive Star: path particles behind beams, muzzle particles in front.
-public sealed class YharonBeamStarSystem : ModSystem, IUpdatable
+public sealed class YharonBeamStarSystem : ModSystem, IGpuUpdatable
 {
-    private ParticleBuffer<YharonBeamStarBehavior> buffer;
-    private ParticleBuffer<YharonBeamStarBehavior> muzzleBuffer;
+    private GpuParticleBuffer<YharonBeamStarProfile> buffer;
+    private GpuParticleBuffer<YharonBeamStarProfile> muzzleBuffer;
     internal static bool Clearing;
     public override void OnModLoad()
     {
         if (Main.dedServ) return;
         ModContent.Request<Texture2D>("CAmod/Particles/Star", AssetRequestMode.ImmediateLoad);
         ModContent.Request<Texture2D>("CalamityMod/Particles/SmallBloom", AssetRequestMode.ImmediateLoad);
-        buffer = new ParticleBuffer<YharonBeamStarBehavior>(8192);
+        buffer = new GpuParticleBuffer<YharonBeamStarProfile>(8192);
         buffer.SetBlendState(BlendState.Additive).SetSamplerState(SamplerState.LinearClamp);
-        muzzleBuffer = new ParticleBuffer<YharonBeamStarBehavior>(8192);
+        muzzleBuffer = new GpuParticleBuffer<YharonBeamStarProfile>(8192);
         muzzleBuffer.SetBlendState(BlendState.Additive).SetSamplerState(SamplerState.LinearClamp);
-        ParticleManagerV3.RegisterUpdatable(this);
+        GpuParticleManager.RegisterUpdatable(this);
     }
     public void Update() { buffer?.Update(); muzzleBuffer?.Update(); }
     internal static void DrawBehindBeams() => ModContent.GetInstance<YharonBeamStarSystem>().buffer?.Render();
@@ -60,7 +58,7 @@ public sealed class YharonBeamStarSystem : ModSystem, IUpdatable
             if (screen.X < -160 || screen.Y < -160 || screen.X > Main.screenWidth + 160 || screen.Y > Main.screenHeight + 160) continue;
             Vector2 velocity = Main.rand.NextVector2Unit() * Main.rand.NextFloat(minimumSpeed, maximumSpeed);
             float size = Main.rand.NextFloat(minimumSize, maximumSize);
-            buffer.Create(new ParticleInfo(position.ToNumerics(), velocity.ToNumerics(), Main.rand.NextFloat(MathHelper.TwoPi),
+            buffer.Create(new GpuParticleSpawn(position.ToNumerics(), velocity.ToNumerics(), Main.rand.NextFloat(MathHelper.TwoPi),
                 new System.Numerics.Vector2(size), color, Math.Clamp(s.YharonFireBeamStarLifetimeTicks, 1, 3600)));
         }
     }
@@ -83,7 +81,7 @@ public sealed class YharonBeamStarSystem : ModSystem, IUpdatable
                 Vector2 velocity = angle.ToRotationVector2() * MathHelper.Lerp(s.LazharMuzzleSpeedInner, s.LazharMuzzleSpeedOuter, t);
                 float size = Math.Max(0, MathHelper.Lerp(s.LazharMuzzleSizeInner, s.LazharMuzzleSizeOuter, t));
                 Color color = Color.Lerp(s.LazharMuzzleColorInner, s.LazharMuzzleColorOuter, t) * Math.Clamp(s.LazharMuzzleOpacity, 0, 1);
-                buffer.Create(new ParticleInfo(beam.Projectile.Center.ToNumerics(), velocity.ToNumerics(), angle,
+                buffer.Create(new GpuParticleSpawn(beam.Projectile.Center.ToNumerics(), velocity.ToNumerics(), angle,
                     new System.Numerics.Vector2(size), color, Math.Clamp(s.LazharMuzzleLifetimeTicks, 1, 3600)));
             }
         }
@@ -97,20 +95,11 @@ public sealed class YharonBeamStarSystem : ModSystem, IUpdatable
     }
     public override void Unload()
     {
-        if (!Main.dedServ) ParticleManagerV3.UnregisterUpdatable(this);
+        if (!Main.dedServ) GpuParticleManager.UnregisterUpdatable(this);
         buffer = null;
         muzzleBuffer = null;
         Clearing = false;
-        // ParticleManagerV3 owns and disposes registered geometry buffers.
+        // GpuParticleManager owns and disposes registered geometry buffers.
     }
 }
 
-public sealed class YharonBeamStarBehavior : CosmicParticleBehavior
-{
-    public override void Update(ref ParticleInfo info)
-    {
-        if (YharonBeamStarSystem.Clearing) { info.Time = 0; info.Color = Color.Transparent; return; }
-        base.Update(ref info);
-
-    }
-}

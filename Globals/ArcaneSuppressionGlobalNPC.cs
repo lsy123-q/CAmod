@@ -7,16 +7,16 @@ namespace CAmod.Globals
     public class ArcaneSuppressionGlobalNPC : GlobalNPC
     {
         public override bool InstancePerEntity => true;
-        // NPC¸¶´Ù °³º° »óÅÂ¸¦ ÀúÀåÇÑ´Ù
+        // NPCë§ˆë‹¤ ê°œë³„ ìƒíƒœë¥¼ ì €ì¥í•œë‹¤
 
-        public bool Suppressed = false; // Á¦¾Ğ »óÅÂÀÌ´Ù
-        private int savedDamage = -1;   // ¿ø·¡ Á¢ÃË µ¥¹ÌÁö¸¦ ÀúÀåÇÑ´Ù
+        public bool Suppressed = false; // ì œì•• ìƒíƒœì´ë‹¤
+        private int savedDamage = -1;   // ì›ë˜ ì ‘ì´‰ ë°ë¯¸ì§€ë¥¼ ì €ì¥í•œë‹¤
 
         public override void ResetEffects(NPC npc)
         {
             if (Suppressed)
             {
-                npc.damage = 0; // Á¦¾Ğ »óÅÂ¸é Ãæµ¹ µ¥¹ÌÁö¸¦ 0À¸·Î ¸¸µç´Ù
+                npc.damage = 0; // ì œì•• ìƒíƒœë©´ ì¶©ëŒ ë°ë¯¸ì§€ë¥¼ 0ìœ¼ë¡œ ë§Œë“ ë‹¤
             }
         }
         public override void AI(NPC npc)
@@ -32,7 +32,7 @@ namespace CAmod.Globals
             {
                 if (!Suppressed)
                 {
-                    savedDamage = npc.damage; // ¿ø·¡ °ªÀ» ÀúÀåÇÑ´Ù
+                    savedDamage = npc.damage; // ì›ë˜ ê°’ì„ ì €ì¥í•œë‹¤
                     Suppressed = true;
                 }
             }

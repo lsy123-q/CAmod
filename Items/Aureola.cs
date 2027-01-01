@@ -4,7 +4,6 @@ using Terraria.ModLoader;
 using CAmod.Players;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 namespace CAmod.Items
 {
     public class Aureola : ModItem

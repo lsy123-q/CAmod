@@ -1,10 +1,10 @@
-﻿using System;
+using System;
 using System.IO;
 using CAmod.Particles;
 using CAmod.Players;
 using Microsoft.Xna.Framework;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
-using global::CAmod.Internal.ParticleLibrary.Utilities;
+using CAmod.Graphics.Particles;
+using global::CAmod.Graphics;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ModLoader;
@@ -186,7 +186,7 @@ namespace CAmod.Projectiles
             int lifeMin = Math.Clamp(settings.CCCParticleLifetimeMin, 1, 3600);
             int lifeMax = Math.Clamp(settings.CCCParticleLifetimeMax, lifeMin, 3600);
             for (int i = 0; i < Math.Clamp(settings.CCCParticlesPerSample, 0, 100); i++)
-                BrimstoneTomeMaskSystem.Create(new ParticleInfo(position.ToNumerics(), Vector2.Zero.ToNumerics(),
+                BrimstoneTomeMaskSystem.Create(new GpuParticleSpawn(position.ToNumerics(), Vector2.Zero.ToNumerics(),
                     0f, new System.Numerics.Vector2(Main.rand.NextFloat(minimum, maximum)), Color.White,
                     Main.rand.Next(lifeMin, lifeMax + 1),
                     Safe(settings.CCCShrinkPower, 3f, 1f, 20f),
@@ -236,7 +236,7 @@ namespace CAmod.Projectiles
             float maximum = Safe(settings.BBBParticleSizeMax, 18f, minimum, 500f);
             int lifeMin = Math.Clamp(settings.BBBParticleLifetimeMin, 1, 3600);
             int lifeMax = Math.Clamp(settings.BBBParticleLifetimeMax, lifeMin, 3600);
-            BrimstoneTomeMaskSystem.Create(new ParticleInfo(position.ToNumerics(), Vector2.Zero.ToNumerics(),
+            BrimstoneTomeMaskSystem.Create(new GpuParticleSpawn(position.ToNumerics(), Vector2.Zero.ToNumerics(),
                 angle, new System.Numerics.Vector2(Main.rand.NextFloat(minimum, maximum)), Color.White,
                 Main.rand.Next(lifeMin, lifeMax + 1),
                 anchor.X, anchor.Y, angle, radius, Projectile.direction,

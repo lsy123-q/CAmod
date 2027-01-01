@@ -84,7 +84,7 @@ internal static class LazharWarbannerHitEffects
             float speed = Main.rand.NextFloat(speedMin, speedMax) * intensity * sizeMultiplier;
             Vector2 endVelocity = direction * speed;
             Vector2 velocity = endVelocity.RotatedByRandom(s.LazharWarbannerHitSpread * intensity);
-            LazharWarbannerV3System.Emit(position, velocity, endVelocity, Main.rand.Next(lifeMin, lifeMax + 1),
+            LazharWarbannerGpuSystem.Emit(position, velocity, endVelocity, Main.rand.Next(lifeMin, lifeMax + 1),
                 Main.rand.NextFloat(scaleMin, scaleMax) * sizeMultiplier, color * Math.Clamp(s.LazharWarbannerHitOpacity, 0, 1),
                 s.LazharWarbannerHitStretch, s.LazharWarbannerHitShrinkSpeed, s.LazharWarbannerHitVelocityConvergence);
             if (Main.rand.NextFloat() < s.LazharWarbannerHitDustChance)

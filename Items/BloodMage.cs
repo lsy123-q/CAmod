@@ -1,7 +1,6 @@
 using Terraria;
 using Terraria.ModLoader;
 using CAmod.Players;
-using CAmod.Players;
 using Terraria.ID;
 using System.Collections.Generic;
 using System;

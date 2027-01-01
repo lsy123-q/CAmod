@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
@@ -6,7 +6,7 @@ using Terraria;
 using Terraria.ModLoader;
 using Terraria.Graphics.Shaders;
 using Terraria.DataStructures;
-using global::CAmod.Internal.ParticleLibrary.Core;
+using global::CAmod.Graphics.Rendering;
 using global::CAmod.Internal.Graphics;
 using CAmod.Players;
 

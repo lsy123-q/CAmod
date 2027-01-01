@@ -1,24 +1,22 @@
-﻿using global::CAmod.Internal.ParticleLibrary.Core;
+using global::CAmod.Graphics.Rendering;
 using Terraria.GameContent;
 using System.Collections.Generic;
 using CalamityMod.Enums;
 using CalamityMod.Graphics.Metaballs;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using global::CAmod.Internal.ParticleLibrary.Core.V3;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Interfaces;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
+using CAmod.Graphics.Particles;
 using ReLogic.Content;
 using Terraria;
 using Terraria.ModLoader;
 
 namespace CAmod.Particles
 {
-    // V3 owns simulation and instanced geometry; Calamity owns the mask/composite pass.
-    public sealed class LeafRecoveryMaskSystem : ModSystem, IUpdatable
+    // GPU owns simulation and instanced geometry; Calamity owns the mask/composite pass.
+    public sealed class LeafRecoveryMaskSystem : ModSystem, IGpuUpdatable
     {
-        public static ParticleBuffer<LeafRecoveryMaskBehavior> Buffer { get; private set; }
-        public static ParticleBuffer<LeafRecoveryMaskBehavior> FrontBuffer { get; private set; }
+        public static GpuParticleBuffer<LeafRecoveryProfile> Buffer { get; private set; }
+        public static GpuParticleBuffer<LeafRecoveryProfile> FrontBuffer { get; private set; }
         internal static bool Clearing;
         public static int ActiveParticleCount { get; private set; }
         public static float LifetimeAcceleration { get; private set; } = 1f;
@@ -49,22 +47,21 @@ namespace CAmod.Particles
         {
             ResetLifetimeLoad();
             if (Main.dedServ) return;
-            Buffer = new ParticleBuffer<LeafRecoveryMaskBehavior>(8192)
+            Buffer = new GpuParticleBuffer<LeafRecoveryProfile>(8192)
                 .SetBlendState(BlendState.AlphaBlend)
                 .SetSamplerState(SamplerState.LinearClamp);
-            FrontBuffer = new ParticleBuffer<LeafRecoveryMaskBehavior>(8192)
+            FrontBuffer = new GpuParticleBuffer<LeafRecoveryProfile>(8192)
                 .SetBlendState(BlendState.AlphaBlend)
                 .SetSamplerState(SamplerState.LinearClamp);
-            ParticleManagerV3.RegisterUpdatable(this);
+            GpuParticleManager.RegisterUpdatable(this);
         }
 
-        public static void Create(ParticleInfo info, bool front = false)
+        public static void Create(GpuParticleSpawn info, bool front = false)
         {
             if (Main.dedServ || Buffer == null) return;
             FlushClear();
             visibleUntil = System.Math.Max(visibleUntil,
                 Main.GameUpdateCount + (ulong)System.Math.Max(1, info.Duration) + 2);
-            if (ActiveParticleCount >= 8192) return;
             if (front) FrontBuffer.Create(info);
             else Buffer.Create(info);
         }
@@ -104,8 +101,8 @@ namespace CAmod.Particles
 
         public override void Unload()
         {
-            if (!Main.dedServ) ParticleManagerV3.UnregisterUpdatable(this);
-            // The V3 manager owns GPU buffer disposal on the graphics thread.
+            if (!Main.dedServ) GpuParticleManager.UnregisterUpdatable(this);
+            // The GPU manager owns GPU buffer disposal on the graphics thread.
             Buffer = null;
             FrontBuffer = null;
             visibleUntil = 0;
@@ -115,65 +112,6 @@ namespace CAmod.Particles
         }
     }
 
-    public sealed class LeafRecoveryMaskBehavior : Behavior<ParticleInfo>
-    {
-        internal static float OpacityAt(float start, float target, float age, float fadeTicks)
-            => MathHelper.Lerp(start, target, fadeTicks <= 0f ? 1f : MathHelper.Clamp(age / fadeTicks, 0f, 1f));
-        public override string Texture => "CalamityMod/ExtraTextures/BasicCircle";
-
-        public override void Initialize(ref ParticleInfo info)
-        {
-            LeafRecoveryMaskSystem.ParticleCreated();
-            info.Color = Color.White * OpacityAt(info.Data[7], info.Data[6], 0f, info.Data[8]);
-        }
-
-        public override void Update(ref ParticleInfo info)
-        {
-            if (LeafRecoveryMaskSystem.Clearing)
-            {
-                LeafRecoveryMaskSystem.ParticleExpired();
-                info.Time = 0;
-                info.Color = Color.Transparent;
-                return;
-            }
-            int owner = (int)info.Data[0];
-            if (owner < 0 || owner >= Main.maxPlayers || !Main.player[owner].active || Main.player[owner].dead)
-            {
-                LeafRecoveryMaskSystem.ParticleExpired();
-                info.Time = 0; info.Color = Color.Transparent; return;
-            }
-            var player = Main.player[owner];
-            var target = new System.Numerics.Vector2(player.Center.X, player.Center.Y);
-            float remaining = MathHelper.Clamp(info.Time / (float)System.Math.Max(1, info.Duration), 0f, 1f);
-            // Translation compensation is independent of the particle's own velocity/attraction.
-            var previousCenter = new System.Numerics.Vector2(info.Data[9], info.Data[10]);
-            info.Position += (target - previousCenter) * remaining;
-            info.Data[9] = target.X;
-            info.Data[10] = target.Y;
-            if (ParticleCulling.Cull(ref info))
-            {
-                LeafRecoveryMaskSystem.ParticleExpired();
-                info.Time = 0; info.Color = Color.Transparent; return;
-            }
-            var delta = target - info.Position;
-            if (delta.LengthSquared() <= 4f)
-            {
-                LeafRecoveryMaskSystem.ParticleExpired();
-                info.Time = 0; info.Color = Color.Transparent; return;
-            }
-            var desired = System.Numerics.Vector2.Normalize(delta) * info.Data[1];
-            info.Velocity = System.Numerics.Vector2.Lerp(info.Velocity, desired, info.Data[2]) * info.Data[3];
-            info.Position += info.Velocity;
-            float shrink = MathHelper.SmoothStep(0f, 1f, System.MathF.Pow(remaining, info.Data[5]));
-            float stretch = 1f + info.Velocity.Length() * info.Data[4];
-            info.Scale = info.InitialScale * new System.Numerics.Vector2(stretch, 1f) * shrink;
-            if (info.Velocity.LengthSquared() > .0001f)
-                info.Rotation = System.MathF.Atan2(info.Velocity.Y, info.Velocity.X);
-            info.Color = Color.White * OpacityAt(info.Data[7], info.Data[6], info.Duration - info.Time, info.Data[8]);
-            info.Time -= LeafRecoveryMaskSystem.LifetimeSteps;
-            if (info.Time <= 0) LeafRecoveryMaskSystem.ParticleExpired();
-        }
-    }
 
     public class LeafRecoveryMetaball : Metaball
     {
@@ -219,12 +157,12 @@ namespace CAmod.Particles
 
         public override void DrawInstances()
         {
-            // Flush Calamity's mask batch before drawing V3 instanced geometry into its target.
+            // Flush Calamity's mask batch before drawing GPU instanced geometry into its target.
             var state = new SpriteBatchState(Main.spriteBatch);
             if (state.BeginCalled) Main.spriteBatch.End();
             try
             {
-                ParticleManagerV3.InstancedParticleEffect.UseOffScreenRange = false;
+                GpuParticleManager.UseOffScreenRange = false;
                 if (IsFront) LeafRecoveryMaskSystem.FrontBuffer?.Render();
                 else LeafRecoveryMaskSystem.Buffer?.Render();
             }

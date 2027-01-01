@@ -1,9 +1,9 @@
-﻿using Terraria;
+using Terraria;
 using Terraria.ModLoader;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
-using global::CAmod.Internal.ParticleLibrary.Utilities;
+using CAmod.Graphics.Particles;
+using global::CAmod.Graphics;
 using System;
 using System.Collections.Generic;
 using CAmod.Particles;
@@ -121,7 +121,7 @@ namespace CAmod.Projectiles
                     start + dir * i;
 
                 // =========================================
-                // V3 파티클
+                // GPU 파티클
                 // =========================================
 
                 if (Main.rand.NextBool(20))
@@ -149,7 +149,7 @@ namespace CAmod.Projectiles
                         );
 
                     CosmicParticleSystem.Buffer.Create(
-                        new ParticleInfo(
+                        new GpuParticleSpawn(
                             position: pos.ToNumerics(),
                             velocity: vel.ToNumerics(),
                             rotation: particleRotation,

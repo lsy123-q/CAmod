@@ -181,7 +181,7 @@ public sealed class LeafShieldChestSystem : ModSystem
   int id=Chest.FindChest(chest.X,chest.Y);if(id<0)return;
   var device=Main.graphics.GraphicsDevice;var batch=Main.spriteBatch;
   var targets=device.GetRenderTargets();var viewport=device.Viewport;
-  var state=new global::CAmod.Internal.ParticleLibrary.Core.SpriteBatchState(batch);
+  var state=new global::CAmod.Graphics.Rendering.SpriteBatchState(batch);
   if(state.BeginCalled)batch.End();
   try
   {
@@ -209,15 +209,15 @@ public sealed class LeafShieldChestSystem : ModSystem
   finally
   {
    maskingPlayer=false;
-   if(new global::CAmod.Internal.ParticleLibrary.Core.SpriteBatchState(batch).BeginCalled)batch.End();
+   if(new global::CAmod.Graphics.Rendering.SpriteBatchState(batch).BeginCalled)batch.End();
    device.SetRenderTargets(targets);device.Viewport=viewport;
-   if(state.BeginCalled)global::CAmod.Internal.ParticleLibrary.Core.SpriteBatchState.Apply(batch,in state);
+   if(state.BeginCalled)global::CAmod.Graphics.Rendering.SpriteBatchState.Apply(batch,in state);
   }
  }
  private bool DrawOverlay()
  {
   if(!Visible || maskedGlow==null || maskedGlow.IsDisposed)return true;
-  var batch=Main.spriteBatch;var state=new global::CAmod.Internal.ParticleLibrary.Core.SpriteBatchState(batch);
+  var batch=Main.spriteBatch;var state=new global::CAmod.Graphics.Rendering.SpriteBatchState(batch);
   if(state.BeginCalled)batch.End();
   try
   {
@@ -225,7 +225,7 @@ public sealed class LeafShieldChestSystem : ModSystem
    batch.Draw(maskedGlow,new Vector2(chest.X*16,chest.Y*16)-Main.screenPosition,Color.White);
    batch.End();
   }
-  finally{if(state.BeginCalled)global::CAmod.Internal.ParticleLibrary.Core.SpriteBatchState.Apply(batch,in state);}
+  finally{if(state.BeginCalled)global::CAmod.Graphics.Rendering.SpriteBatchState.Apply(batch,in state);}
   return true;
  }
 }

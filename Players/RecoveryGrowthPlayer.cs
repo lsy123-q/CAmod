@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -64,7 +64,7 @@ namespace CAmod.Players
                 float speed = Main.rand.NextFloat(speedMin, speedMax);
                 var position = Player.Center + offset;
                 var velocity = (-offset).SafeNormalize(Vector2.UnitY) * speed;
-                Particles.LeafRecoveryMaskSystem.Create(new global::CAmod.Internal.ParticleLibrary.Core.V3.Particles.ParticleInfo(
+                Particles.LeafRecoveryMaskSystem.Create(new global::CAmod.Graphics.Particles.GpuParticleSpawn(
                     new System.Numerics.Vector2(position.X, position.Y),
                     new System.Numerics.Vector2(velocity.X, velocity.Y), 0f,
                     new System.Numerics.Vector2(Main.rand.NextFloat(sizeMin, sizeMax)), Color.White,

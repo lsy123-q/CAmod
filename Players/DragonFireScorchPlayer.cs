@@ -26,8 +26,8 @@ public sealed class DragonFireScorchPlayer : ModPlayer
  public float DragonFireBurstTipScale=0f;
  public float DragonFireBurstTaperPower=1f;
  public float DragonFireShrinkPower=1f,DragonFireLineFadePower=1f,DragonFireBurstFadePower=1f,DragonFireDamping=.9f;
- public Color DragonFireMaskColor=new Color(128,128,128);
- public Color DragonFireEdgeColor=new Color(128,56,0);
+ public Color DragonFireMaskColor=new Color(139,139,139);
+ public Color DragonFireEdgeColor=new Color(151,78,0);
  public float DragonFireSideLengthScale=.78f;
  public float DragonFireClawSpacing=22f;
  public float DragonFireClawCurvature=20f;

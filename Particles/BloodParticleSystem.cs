@@ -1,25 +1,24 @@
-﻿using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
-using global::CAmod.Internal.ParticleLibrary.Core.V3;
+using CAmod.Graphics.Particles;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Terraria.ModLoader;
-using global::CAmod.Internal.ParticleLibrary.Core;
+using global::CAmod.Graphics.Rendering;
 namespace CAmod.Particles
 {
     public class BloodParticleSystem : ModSystem
     {
-        public static ParticleBuffer<BloodParticleBehavior> Buffer;
+        public static GpuParticleBuffer<BloodProfile> Buffer;
 
         public override void OnModLoad()
         {
-            Buffer = new ParticleBuffer<BloodParticleBehavior>(50000)
+            Buffer = new GpuParticleBuffer<BloodProfile>(50000)
     .SetBlendState(Microsoft.Xna.Framework.Graphics.BlendState.AlphaBlend);
 
-            ParticleManagerV3.RegisterUpdatable(Buffer);
-            ParticleManagerV3.RegisterRenderable(
+            GpuParticleManager.RegisterUpdatable(Buffer);
+            GpuParticleManager.RegisterRenderable(
     Layer.BeforeDust,
     Buffer
 );

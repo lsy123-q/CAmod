@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework; // CombatText 색상용
+using Microsoft.Xna.Framework; // CombatText 색상용
 using System;
 using Terraria;
 using Terraria.ID;

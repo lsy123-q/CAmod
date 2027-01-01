@@ -1,12 +1,12 @@
-﻿using Terraria;
+using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 using Microsoft.Xna.Framework;
 using Terraria.DataStructures;
 using Microsoft.Xna.Framework.Graphics;
 using System;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
-using global::CAmod.Internal.ParticleLibrary.Utilities;
+using CAmod.Graphics.Particles;
+using global::CAmod.Graphics;
 using CAmod.Particles;
 
 namespace CAmod.Items.Weapons
@@ -87,7 +87,7 @@ namespace CAmod.Items.Weapons
             // 커서 조준 각도다
 
             // =========================================
-            // V3 파티클 발사 연출
+            // GPU 파티클 발사 연출
             // =========================================
 
             for (int i = 0; i < 75; i++)
@@ -131,7 +131,7 @@ namespace CAmod.Items.Weapons
                 float particleScale = 1.6f;
 
                 CosmicParticleSystem.Buffer.Create(
-                    new ParticleInfo(
+                    new GpuParticleSpawn(
                         position: muzzlePos.ToNumerics(),
                         velocity: puffVelocity.ToNumerics(),
                         rotation: particleRotation,

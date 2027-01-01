@@ -1,9 +1,8 @@
-﻿using System;
+using System;
 using Terraria;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
-using global::CAmod.Internal.ParticleLibrary.Core.V3;
+using CAmod.Graphics.Particles;
 using Terraria.ModLoader;
-using global::CAmod.Internal.ParticleLibrary.Core;
+using global::CAmod.Graphics.Rendering;
 
 namespace CAmod.Particles
 {
@@ -49,60 +48,60 @@ namespace CAmod.Particles
             lastUpdateTick = ulong.MaxValue;
         }
 
-        public static ParticleBuffer<FireParticleBehavior> Buffer1;
-        public static ParticleBuffer<FireParticleBehavior2> Buffer2;
-        public static ParticleBuffer<FireParticleBehavior3> Buffer3;
+        public static GpuParticleBuffer<FireProfile> Buffer1;
+        public static GpuParticleBuffer<Fire2Profile> Buffer2;
+        public static GpuParticleBuffer<Fire3Profile> Buffer3;
 
-        public static ParticleBuffer<AdditiveFireParticleBehavior> AdditiveBuffer1;
-        public static ParticleBuffer<AdditiveFireParticleBehavior2> AdditiveBuffer2;
-        public static ParticleBuffer<AdditiveFireParticleBehavior3> AdditiveBuffer3;
+        public static GpuParticleBuffer<AdditiveFireProfile> AdditiveBuffer1;
+        public static GpuParticleBuffer<AdditiveFire2Profile> AdditiveBuffer2;
+        public static GpuParticleBuffer<AdditiveFire3Profile> AdditiveBuffer3;
 
         public override void OnModLoad()
         {
             ResetLoadTracking();
-            Buffer1 = new ParticleBuffer<FireParticleBehavior>(CapacityPerBuffer)
+            Buffer1 = new GpuParticleBuffer<FireProfile>(CapacityPerBuffer)
                 .SetBlendState(Microsoft.Xna.Framework.Graphics.BlendState.NonPremultiplied);
 
-            Buffer2 = new ParticleBuffer<FireParticleBehavior2>(CapacityPerBuffer)
+            Buffer2 = new GpuParticleBuffer<Fire2Profile>(CapacityPerBuffer)
                 .SetBlendState(Microsoft.Xna.Framework.Graphics.BlendState.NonPremultiplied);
 
-            Buffer3 = new ParticleBuffer<FireParticleBehavior3>(CapacityPerBuffer)
+            Buffer3 = new GpuParticleBuffer<Fire3Profile>(CapacityPerBuffer)
                 .SetBlendState(Microsoft.Xna.Framework.Graphics.BlendState.NonPremultiplied);
 
             // Same textures and motion; additive variants retain the original long gray palette.
-            AdditiveBuffer1 = new ParticleBuffer<AdditiveFireParticleBehavior>(CapacityPerBuffer)
+            AdditiveBuffer1 = new GpuParticleBuffer<AdditiveFireProfile>(CapacityPerBuffer)
                 .SetBlendState(Microsoft.Xna.Framework.Graphics.BlendState.Additive);
-            AdditiveBuffer2 = new ParticleBuffer<AdditiveFireParticleBehavior2>(CapacityPerBuffer)
+            AdditiveBuffer2 = new GpuParticleBuffer<AdditiveFire2Profile>(CapacityPerBuffer)
                 .SetBlendState(Microsoft.Xna.Framework.Graphics.BlendState.Additive);
-            AdditiveBuffer3 = new ParticleBuffer<AdditiveFireParticleBehavior3>(CapacityPerBuffer)
+            AdditiveBuffer3 = new GpuParticleBuffer<AdditiveFire3Profile>(CapacityPerBuffer)
                 .SetBlendState(Microsoft.Xna.Framework.Graphics.BlendState.Additive);
 
-            ParticleManagerV3.RegisterUpdatable(AdditiveBuffer1);
-            ParticleManagerV3.RegisterUpdatable(AdditiveBuffer2);
-            ParticleManagerV3.RegisterUpdatable(AdditiveBuffer3);
+            GpuParticleManager.RegisterUpdatable(AdditiveBuffer1);
+            GpuParticleManager.RegisterUpdatable(AdditiveBuffer2);
+            GpuParticleManager.RegisterUpdatable(AdditiveBuffer3);
 
-            ParticleManagerV3.RegisterUpdatable(Buffer1);
-            ParticleManagerV3.RegisterUpdatable(Buffer2);
-            ParticleManagerV3.RegisterUpdatable(Buffer3);
+            GpuParticleManager.RegisterUpdatable(Buffer1);
+            GpuParticleManager.RegisterUpdatable(Buffer2);
+            GpuParticleManager.RegisterUpdatable(Buffer3);
 
-            ParticleManagerV3.RegisterRenderable(
+            GpuParticleManager.RegisterRenderable(
     Layer.BeforeNPCsBehindTiles,
     Buffer1
 );
 
-            ParticleManagerV3.RegisterRenderable(
+            GpuParticleManager.RegisterRenderable(
                 Layer.BeforeNPCsBehindTiles,
                 Buffer2
             );
 
-            ParticleManagerV3.RegisterRenderable(
+            GpuParticleManager.RegisterRenderable(
                 Layer.BeforeNPCsBehindTiles,
                 Buffer3
             );
             // Draw the glowing particles after the translucent particles on the same layer.
-            ParticleManagerV3.RegisterRenderable(Layer.BeforeNPCsBehindTiles, AdditiveBuffer1);
-            ParticleManagerV3.RegisterRenderable(Layer.BeforeNPCsBehindTiles, AdditiveBuffer2);
-            ParticleManagerV3.RegisterRenderable(Layer.BeforeNPCsBehindTiles, AdditiveBuffer3);
+            GpuParticleManager.RegisterRenderable(Layer.BeforeNPCsBehindTiles, AdditiveBuffer1);
+            GpuParticleManager.RegisterRenderable(Layer.BeforeNPCsBehindTiles, AdditiveBuffer2);
+            GpuParticleManager.RegisterRenderable(Layer.BeforeNPCsBehindTiles, AdditiveBuffer3);
         }
 
         public override void Unload()

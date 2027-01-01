@@ -43,7 +43,7 @@ namespace CAmod.Globals
             // The 40x52 emblem uses the same 48x66 presentation bounds as the arcane accessories.
             Vector2 drawScale = new(scale);
 
-            var state = new global::CAmod.Internal.ParticleLibrary.Core.SpriteBatchState(spriteBatch);
+            var state = new global::CAmod.Graphics.Rendering.SpriteBatchState(spriteBatch);
             if (state.BeginCalled) spriteBatch.End();
             try
             {
@@ -56,7 +56,7 @@ namespace CAmod.Globals
             }
             finally
             {
-                if (state.BeginCalled) global::CAmod.Internal.ParticleLibrary.Core.SpriteBatchState.Apply(spriteBatch, in state);
+                if (state.BeginCalled) global::CAmod.Graphics.Rendering.SpriteBatchState.Apply(spriteBatch, in state);
             }
             return false;
         }

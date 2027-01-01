@@ -2,10 +2,8 @@ using System;
 using System.Collections.Generic;
 
 using CAmod.Projectiles;
-using CAmod.Internal.ParticleLibrary.Core;
-using CAmod.Internal.ParticleLibrary.Core.V3;
-using CAmod.Internal.ParticleLibrary.Core.V3.Interfaces;
-using CAmod.Internal.ParticleLibrary.Core.V3.Particles;
+using CAmod.Graphics.Rendering;
+using CAmod.Graphics.Particles;
 using CalamityMod.Enums;
 using CalamityMod.Graphics.Metaballs;
 using Microsoft.Xna.Framework;
@@ -18,9 +16,9 @@ using NVector2 = System.Numerics.Vector2;
 
 namespace CAmod.Particles
 {
-    public sealed class PrometheusMaskSystem : ModSystem, IUpdatable
+    public sealed class PrometheusMaskSystem : ModSystem, IGpuUpdatable
     {
-        internal static ParticleBuffer<PrometheusTrailBehavior> Buffer;
+        internal static GpuParticleBuffer<TrailProfile> Buffer;
         internal static bool Clearing;
         private static bool pendingClear;
         private static ulong visibleUntil;
@@ -28,9 +26,9 @@ namespace CAmod.Particles
         public override void OnModLoad()
         {
             if (Main.dedServ) return;
-            Buffer = new ParticleBuffer<PrometheusTrailBehavior>(30000)
+            Buffer = new GpuParticleBuffer<TrailProfile>(30000)
                 .SetBlendState(BlendState.AlphaBlend).SetSamplerState(SamplerState.LinearClamp);
-            ParticleManagerV3.RegisterUpdatable(this);
+            GpuParticleManager.RegisterUpdatable(this);
         }
         public static void EmitExplosion(Projectile projectile)
         {
@@ -50,7 +48,7 @@ namespace CAmod.Particles
                 Vector2 position = projectile.Center + Main.rand.NextVector2Circular(radius, radius);
                 Vector2 velocity = Main.rand.NextFloat(MathHelper.TwoPi).ToRotationVector2()
                     * Main.rand.NextFloat(speedMin, speedMax);
-                Buffer.Create(new ParticleInfo(new NVector2(position.X, position.Y),
+                Buffer.Create(new GpuParticleSpawn(new NVector2(position.X, position.Y),
                     new NVector2(velocity.X, velocity.Y), MathF.Atan2(velocity.Y, velocity.X),
                     new NVector2(Main.rand.NextFloat(sizeMin, sizeMax)), Color.White,
                     Main.rand.Next(lifeMin, lifeMax + 1),
@@ -90,7 +88,7 @@ namespace CAmod.Particles
                 // is the final axis extent, rather than an initial spawn radius.
                 float travel = damping >= .99999f ? lifeMax : (1f - MathF.Pow(damping, lifeMax)) / (1f - damping);
                 Vector2 velocity = offset / Math.Max(.0001f, travel);
-                Buffer.Create(new ParticleInfo(new NVector2(position.X, position.Y),
+                Buffer.Create(new GpuParticleSpawn(new NVector2(position.X, position.Y),
                     new NVector2(velocity.X, velocity.Y), MathF.Atan2(velocity.Y, velocity.X),
                     new NVector2(Main.rand.NextFloat(sizeMin, sizeMax)), Color.White,
                     Main.rand.Next(lifeMin, lifeMax + 1),
@@ -110,7 +108,7 @@ namespace CAmod.Particles
             int life = Math.Clamp(s.HolyAsteroidRandomLifetime, 1, 300);
             for (int i=0;i<Math.Clamp(s.HolyAsteroidRandomCount,0,2000);i++) {
                 Vector2 v = Main.rand.NextFloat(MathHelper.TwoPi).ToRotationVector2() * Main.rand.NextFloat(Safe(s.HolyAsteroidRandomSpeedMin,1,0,100),Safe(s.HolyAsteroidRandomSpeedMax,5,Safe(s.HolyAsteroidRandomSpeedMin,1,0,100),100));
-                Buffer.Create(new ParticleInfo(new NVector2(projectile.Center.X,projectile.Center.Y),new NVector2(v.X,v.Y),v.ToRotation(),
+                Buffer.Create(new GpuParticleSpawn(new NVector2(projectile.Center.X,projectile.Center.Y),new NVector2(v.X,v.Y),v.ToRotation(),
                     new NVector2(Main.rand.NextFloat(Safe(s.HolyAsteroidRandomSizeMin,3,1,200),Safe(s.HolyAsteroidRandomSizeMax,8,Safe(s.HolyAsteroidRandomSizeMin,3,1,200),200))),Color.White,life,
                     Safe(s.HolyAsteroidRandomShrinkPower,1,.01f,10),Safe(s.HolyAsteroidRandomOpacity,1,0,1),Safe(s.HolyAsteroidRandomFadePower,1,.01f,10),Safe(s.HolyAsteroidRandomDamping,.94f,0,1),Safe(s.HolyAsteroidRandomStretch,1,0,10),Safe(s.HolyAsteroidRandomStretchMax,3,1,20)));
             }
@@ -139,31 +137,11 @@ namespace CAmod.Particles
         public override void OnWorldUnload() => Clear();
         public override void Unload()
         {
-            if (!Main.dedServ) ParticleManagerV3.UnregisterUpdatable(this);
+            if (!Main.dedServ) GpuParticleManager.UnregisterUpdatable(this);
             Buffer = null; visibleUntil = 0; pendingClear = Clearing = false;
         }
     }
-    public sealed class PrometheusTrailBehavior : Behavior<ParticleInfo>
-    {
-        public override string Texture => "CalamityMod/ExtraTextures/BasicCircle";
-        public override void Update(ref ParticleInfo info)
-        {
-            // Explosion particles keep their independent velocity, shrink, alpha and stretch.
-            if (PrometheusMaskSystem.Clearing || ParticleCulling.Cull(ref info))
-            { info.Time = 0; info.Color = Color.Transparent; return; }
-            info.Position += info.Velocity;
-            info.Velocity *= info.Data[3];
-            float remaining = Math.Clamp(info.Time / (float)info.Duration, 0f, 1f);
-            float speed = info.Velocity.Length();
-            float stretch = Math.Min(1f + speed * info.Data[4], info.Data[5]);
-            info.Scale = info.InitialScale * MathF.Pow(remaining, info.Data[0]) * new NVector2(stretch, 1f);
-            if (speed > .0001f) info.Rotation = MathF.Atan2(info.Velocity.Y, info.Velocity.X);
-            float fade = Math.Clamp((info.Time - 1f) / Math.Max(1, info.Duration - 1), 0f, 1f);
-            float alphaFade = info.Data[2] == 0f ? 1f : MathF.Pow(fade, info.Data[2]);
-            info.Color = Color.White * (info.Data[1] * alphaFade);
-            info.Time--;
-        }
-    }
+
     public class PrometheusMetaball : Metaball
     {
         private Asset<Texture2D> layer;
@@ -226,7 +204,7 @@ namespace CAmod.Particles
         public override void ClearInstances() => PrometheusMaskSystem.Clear();
         public override void DrawInstances()
         {
-            // The complete spear and V3 parts share a filled mask with a plain exterior line.
+            // The complete spear and GPU parts share a filled mask with a plain exterior line.
             int type = ModContent.ProjectileType<DivineRetributionSpear>();
             foreach (Projectile p in Main.ActiveProjectiles)
                 if (p.type == type) DivineRetributionSpear.DrawBody(Main.spriteBatch, p);
@@ -234,7 +212,7 @@ namespace CAmod.Particles
             if (state.BeginCalled) Main.spriteBatch.End();
             try
             {
-                ParticleManagerV3.InstancedParticleEffect.UseOffScreenRange = false;
+                GpuParticleManager.UseOffScreenRange = false;
                 PrometheusRibbonSystem.Draw(state.Matrix);
                 PrometheusMaskSystem.Buffer?.Render();
             }

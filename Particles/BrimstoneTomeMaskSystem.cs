@@ -1,23 +1,21 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using CAmod.Players;
 using CalamityMod.Enums;
 using CalamityMod.Graphics.Metaballs;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using global::CAmod.Internal.ParticleLibrary.Core;
-using global::CAmod.Internal.ParticleLibrary.Core.V3;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Interfaces;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
+using global::CAmod.Graphics.Rendering;
+using CAmod.Graphics.Particles;
 using ReLogic.Content;
 using Terraria;
 using Terraria.ModLoader;
 
 namespace CAmod.Particles
 {
-    public sealed class BrimstoneTomeMaskSystem : ModSystem, IUpdatable
+    public sealed class BrimstoneTomeMaskSystem : ModSystem, IGpuUpdatable
     {
-        internal static ParticleBuffer<BrimstoneTomeSpiralBehavior> Buffer;
+        internal static GpuParticleBuffer<BrimstoneTomeProfile> Buffer;
         internal static bool Clearing;
         public const int ParticleLimit = 30000;
         public static int ActiveParticleCount { get; private set; }
@@ -41,16 +39,16 @@ namespace CAmod.Particles
         {
             ResetLifetimeLoad();
             if (Main.dedServ) return;
-            Buffer = new ParticleBuffer<BrimstoneTomeSpiralBehavior>(ParticleLimit)
+            Buffer = new GpuParticleBuffer<BrimstoneTomeProfile>(ParticleLimit)
                 .SetBlendState(BlendState.AlphaBlend).SetSamplerState(SamplerState.LinearClamp);
-            ParticleManagerV3.RegisterUpdatable(this);
+            GpuParticleManager.RegisterUpdatable(this);
         }
-        public static void Create(ParticleInfo info)
+        public static void Create(GpuParticleSpawn info)
         {
             if (Buffer == null || Main.dedServ) return;
             FlushClear();
             visibleUntil = Math.Max(visibleUntil, Main.GameUpdateCount + (ulong)info.Duration + 2);
-            if (ActiveParticleCount >= ParticleLimit || info.Duration <= 0) return;
+            if (info.Duration <= 0) return;
             Buffer.Create(info);
         }
         public void Update()
@@ -75,86 +73,12 @@ namespace CAmod.Particles
         public override void OnWorldUnload() => Clear();
         public override void Unload()
         {
-            if (!Main.dedServ) ParticleManagerV3.UnregisterUpdatable(this);
+            if (!Main.dedServ) GpuParticleManager.UnregisterUpdatable(this);
             Buffer = null; visibleUntil = 0; pendingClear = Clearing = false;
             ResetLifetimeLoad();
         }
     }
-    public sealed class BrimstoneTomeSpiralBehavior : Behavior<ParticleInfo>
-    {
-        public override string Texture => "CalamityMod/ExtraTextures/BasicCircle";
-        public override void Initialize(ref ParticleInfo info) => BrimstoneTomeMaskSystem.ParticleCreated();
-        private static void Age(ref ParticleInfo info)
-        {
-            info.Time -= BrimstoneTomeMaskSystem.LifetimeSteps;
-            if (info.Time <= 0) BrimstoneTomeMaskSystem.ParticleExpired();
-        }
-        public override void Update(ref ParticleInfo info)
-        {
-            if (BrimstoneTomeMaskSystem.Clearing || ParticleCulling.Cull(ref info))
-            { BrimstoneTomeMaskSystem.ParticleExpired(); info.Time = 0; info.Color = Color.Transparent; return; }
-            var d = info.Data;
-            // Flower firework: shared origin and expansion time preserve the curve as it spreads.
-            if (d != null && d.Length == 11)
-            {
-                float elapsed = info.Duration - info.Time;
-                if (elapsed < d[10])
-                {
-                    info.Color = Color.Transparent;
-                    Age(ref info);
-                    return;
-                }
-                float lifetime = info.Duration - d[10];
-                float ticks = elapsed - d[10] + 1f;
-                float expansion = MathF.Pow(Math.Clamp(ticks / d[8], 0f, 1f), d[9]);
-                var flowerPosition = new System.Numerics.Vector2(d[4] + d[6] * expansion, d[5] + d[7] * expansion);
-                info.Velocity = flowerPosition - info.Position;
-                info.Position = flowerPosition;
-                float age = Math.Clamp((ticks - 1f) / lifetime, 0f, 1f);
-                info.Scale = info.InitialScale * MathHelper.Lerp(d[1], 1f, MathF.Pow(1f - age, d[0]));
-                info.Color = Color.White * Math.Min(1f, ticks / lifetime / d[2]) * (1f - age) * d[3];
-                Age(ref info);
-                return;
-            }
-            // Four values identify the stationary central trail; never rotate or drift.
-            if (d != null && d.Length == 4)
-            {
-                float age = Math.Clamp((info.Duration - info.Time) / (float)info.Duration, 0f, 1f);
-                float scale = MathHelper.Lerp(d[1], 1f, MathF.Pow(1f - age, d[0]));
-                info.Scale = info.InitialScale * scale;
-                float fadeIn = Math.Min(1f, (age + 1f / info.Duration) / d[2]);
-                info.Color = Color.White * fadeIn * (1f - age) * d[3];
-                Age(ref info);
-                return;
-            }
-            // The muzzle astroid shares this mask, but retains its outward trajectory.
-            if (d == null || d.Length == 0)
-            {
-                info.Position += info.Velocity;
-                info.Velocity *= .94f;
-                float remaining = info.Time / (float)info.Duration;
-                info.Scale = info.InitialScale * remaining;
-                info.Color = Color.White * remaining;
-                if (info.Velocity.LengthSquared() > .0001f)
-                    info.Rotation = MathF.Atan2(info.Velocity.Y, info.Velocity.X);
-                Age(ref info);
-                return;
-            }
-            float progress = Math.Clamp((info.Duration - info.Time + 1f) / info.Duration, 0f, 1f);
-            float turn = MathHelper.TwoPi * d[5] * (1f - MathF.Pow(1f - progress, d[6]));
-            d[1] -= d[8];
-            float radius = d[3] * MathF.Exp(Math.Clamp(d[7] * turn, -10f, 10f));
-            float angle = d[2] + turn * d[4] * d[12];
-            var next = new System.Numerics.Vector2(d[0] + MathF.Cos(angle) * radius, d[1] + MathF.Sin(angle) * radius);
-            info.Velocity = next - info.Position;
-            info.Position = next;
-            info.Rotation = MathF.Atan2(info.Velocity.Y, info.Velocity.X);
-            float shrink = MathHelper.Lerp(1f, d[10], progress);
-            info.Scale = info.InitialScale * new System.Numerics.Vector2(1f + info.Velocity.Length() * d[9], 1f) * shrink;
-            info.Color = Color.White * Math.Min(1f, progress / d[11]) * (info.Time / (float)info.Duration);
-            Age(ref info);
-        }
-    }
+
     public sealed class BrimstoneTomeMetaball : Metaball
     {
         private Asset<Texture2D> layer;
@@ -195,7 +119,7 @@ namespace CAmod.Particles
             if (state.BeginCalled) Main.spriteBatch.End();
             try
             {
-                ParticleManagerV3.InstancedParticleEffect.UseOffScreenRange = false;
+                GpuParticleManager.UseOffScreenRange = false;
                 BrimstoneTomeMaskSystem.Buffer?.Render();
             }
             finally { if (state.BeginCalled) SpriteBatchState.Apply(Main.spriteBatch, in state); }

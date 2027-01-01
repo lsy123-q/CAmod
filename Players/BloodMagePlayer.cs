@@ -4,9 +4,8 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using CAmod.Projectiles;
 using CAmod.Particles;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
-using global::CAmod.Internal.ParticleLibrary.Utilities;
-using System;
+using CAmod.Graphics.Particles;
+using global::CAmod.Graphics;
 using System;
 using Terraria.Audio;
 
@@ -289,7 +288,7 @@ namespace CAmod.Players
                     Main.rand.NextVector2Circular(1f, 1f) * scale;
 
                 BloodOrbMaskSystem.Create(
-                    new ParticleInfo(
+                    new GpuParticleSpawn(
                         position: origin.ToNumerics(),
                         velocity: vel.ToNumerics(),
                         rotation: 0f,

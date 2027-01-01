@@ -1,4 +1,4 @@
-using CAmod.Internal.ParticleLibrary.Core;
+using CAmod.Graphics.Rendering;
 using CAmod.Projectiles;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;

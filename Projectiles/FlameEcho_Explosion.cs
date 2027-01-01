@@ -1,4 +1,4 @@
-﻿using CalamityMod.NPCs.StormWeaver;
+using CalamityMod.NPCs.StormWeaver;
 using Terraria;
 using Terraria.ModLoader;
 using Microsoft.Xna.Framework;
@@ -6,8 +6,8 @@ using Terraria.ID;
 using System;
 using CAmod.Particles;
 
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
-using global::CAmod.Internal.ParticleLibrary.Utilities;
+using CAmod.Graphics.Particles;
+using global::CAmod.Graphics;
 
 namespace CAmod.Projectiles
 {
@@ -143,7 +143,7 @@ namespace CAmod.Projectiles
     );
 
                 CosmicParticleSystem.Buffer.Create(
-                    new ParticleInfo(
+                    new GpuParticleSpawn(
                         position:
                             position.ToNumerics(),
 

@@ -448,15 +448,6 @@ Configs: {
 		}
 	}
 
-	InternalParticleConfig: {
-		DisplayName: Internal Particle Config
-
-		Detail: {
-			Label: Detail
-			Tooltip: ""
-		}
-	}
-
 	ParticleLimit: {
 		Tooltip: ""
 
@@ -484,6 +475,15 @@ Configs: {
 			Label: Unlimited
 			Tooltip: ""
 		}
+	}
+
+	GpuParticleConfig: {
+		ParticleLimit: {
+			Tooltip: ""
+			Label: Particle Limit
+		}
+
+		DisplayName: Gpu Particle Config
 	}
 }
 

@@ -444,15 +444,6 @@ Configs: {
 		}
 	}
 
-	InternalParticleConfig: {
-		DisplayName: 内置粒子
-
-		Detail: {
-			Label: 粒子质量
-			Tooltip: 缓冲区容量：关闭 / 八分之一 / 四分之一 / 二分之一 / 全部。重新加载后生效。
-		}
-	}
-
 	ParticleLimit: {
 		Tooltip: ""
 
@@ -480,6 +471,15 @@ Configs: {
 			Label: 无限
 			Tooltip: ""
 		}
+	}
+
+	GpuParticleConfig: {
+		ParticleLimit: {
+			// Tooltip: ""
+			// Label: Particle Limit
+		}
+
+		// DisplayName: Gpu Particle Config
 	}
 }
 

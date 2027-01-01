@@ -1,24 +1,22 @@
-using CAmod.Internal.ParticleLibrary.Core.V3.Particles;
+using CAmod.Graphics.Particles;
 using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.ModLoader;
-using CAmod.Internal.ParticleLibrary.Core;
-using CAmod.Internal.ParticleLibrary.Core.V3;
-using CAmod.Internal.ParticleLibrary.Core.V3.Interfaces;
-using CAmod.Internal.ParticleLibrary.Utilities;
+using CAmod.Graphics.Rendering;
+using CAmod.Graphics;
 using NVector2=System.Numerics.Vector2;
 namespace CAmod.Particles;
-public sealed class DragonFireClawParticles : ModSystem,IUpdatable
+public sealed class DragonFireClawParticles : ModSystem,IGpuUpdatable
 {
- internal static ParticleBuffer<PrometheusTrailBehavior> Buffer;
+ internal static GpuParticleBuffer<TrailProfile> Buffer;
  internal static ulong Until;
- internal static ParticleBuffer<PrometheusTrailBehavior> BurstBuffer;
- public override void OnModLoad(){if(Main.dedServ)return;Buffer=new ParticleBuffer<PrometheusTrailBehavior>(30000).SetBlendState(BlendState.AlphaBlend).SetSamplerState(SamplerState.LinearClamp);BurstBuffer=new ParticleBuffer<PrometheusTrailBehavior>(30000).SetBlendState(BlendState.AlphaBlend).SetSamplerState(SamplerState.LinearClamp);ParticleManagerV3.RegisterUpdatable(this);}
+ internal static GpuParticleBuffer<TrailProfile> BurstBuffer;
+ public override void OnModLoad(){if(Main.dedServ)return;Buffer=new GpuParticleBuffer<TrailProfile>(30000).SetBlendState(BlendState.AlphaBlend).SetSamplerState(SamplerState.LinearClamp);BurstBuffer=new GpuParticleBuffer<TrailProfile>(30000).SetBlendState(BlendState.AlphaBlend).SetSamplerState(SamplerState.LinearClamp);GpuParticleManager.RegisterUpdatable(this);}
  public void Update(){Buffer?.Update();BurstBuffer?.Update();}
  public override void OnWorldUnload(){Until=0;}
- public override void Unload(){if(!Main.dedServ)ParticleManagerV3.UnregisterUpdatable(this);var burst=BurstBuffer;BurstBuffer=null;if(burst!=null)Main.QueueMainThreadAction(()=>burst.Dispose());var buffer=Buffer;Buffer=null;if(buffer!=null)Main.QueueMainThreadAction(()=>buffer.Dispose());}
+ public override void Unload(){if(!Main.dedServ)GpuParticleManager.UnregisterUpdatable(this);var burst=BurstBuffer;BurstBuffer=null;if(burst!=null)Main.QueueMainThreadAction(()=>burst.Dispose());var buffer=Buffer;Buffer=null;if(buffer!=null)Main.QueueMainThreadAction(()=>buffer.Dispose());}
  public static void Emit(Projectile p,float from,float to){ int count=Math.Clamp(Main.player[p.owner].GetModPlayer<Players.DragonFireScorchPlayer>().DragonFireClawCount,1,15); for(int i=0;i<count;i++) EmitClaw(p,i-(count-1)*.5f,from,to); }
  static void EmitClaw(Projectile p,float claw,float from,float to){
   if(Main.dedServ || Buffer==null)return;
@@ -28,7 +26,7 @@ public sealed class DragonFireClawParticles : ModSystem,IUpdatable
   Vector2 normal=new(-dir.Y,dir.X);
   Vector2 Point(float along)=>p.Center+dir*length*(along-.5f)+normal*(claw*s.DragonFireClawSpacing+claw*s.DragonFireClawCurvature*MathF.Pow(Math.Abs(along*2f-1f),Math.Clamp(s.DragonFireCurvaturePower,.01f,10f)));
   int count=Math.Clamp((int)(length/PrometheusMaskSystem.Safe(s.DragonFireLineSpacing,3,.5f,100))+1,2,2000);
-  void Add(Vector2 pos,Vector2 vel,float size,int life,float fadePower,bool burst=false){life=Math.Clamp(life,1,300);(burst?BurstBuffer:Buffer).Create(new ParticleInfo(new NVector2(pos.X,pos.Y),new NVector2(vel.X,vel.Y),vel.ToRotation(),new NVector2(PrometheusMaskSystem.Safe(size,5,.001f,200)),Color.White*Math.Clamp(s.DragonFireParticleOpacity,0f,1f),life,PrometheusMaskSystem.Safe(s.DragonFireShrinkPower,1,.01f,10),1f,PrometheusMaskSystem.Safe(fadePower,1,.01f,10),PrometheusMaskSystem.Safe(s.DragonFireDamping,.94f,0,1),0f,1f));Until=Math.Max(Until,Main.GameUpdateCount+(ulong)life+2);}
+  void Add(Vector2 pos,Vector2 vel,float size,int life,float fadePower,bool burst=false){life=Math.Clamp(life,1,300);(burst?BurstBuffer:Buffer).Create(new GpuParticleSpawn(new NVector2(pos.X,pos.Y),new NVector2(vel.X,vel.Y),vel.ToRotation(),new NVector2(PrometheusMaskSystem.Safe(size,5,.001f,200)),Color.White*Math.Clamp(s.DragonFireParticleOpacity,0f,1f),life,PrometheusMaskSystem.Safe(s.DragonFireShrinkPower,1,.01f,10),1f,PrometheusMaskSystem.Safe(fadePower,1,.01f,10),PrometheusMaskSystem.Safe(s.DragonFireDamping,.94f,0,1),0f,1f));Until=Math.Max(Until,Main.GameUpdateCount+(ulong)life+2);}
   for(int i=0;i<count;i++) {
    float along=i/(float)(count-1);
    if(along<from || along>=to && to<1f)continue;
@@ -59,12 +57,12 @@ public class DragonFireClawMetaball : PrometheusMetaball
  public override Color EdgeColor=>Main.LocalPlayer.GetModPlayer<Players.DragonFireScorchPlayer>().DragonFireEdgeColor;
  public override void ClearInstances(){}
  public override void PrepareShaderForTarget(int index){base.PrepareShaderForTarget(index);var shader=ModContent.Request<Effect>("CAmod/Effects/PrometheusMask").Value;var s=Main.LocalPlayer.GetModPlayer<Players.DragonFireScorchPlayer>();var texture=ModContent.Request<Texture2D>("CAmod/Particles/dragonFireLayer").Value;Main.graphics.GraphicsDevice.Textures[1]=texture;Main.graphics.GraphicsDevice.Textures[2]=texture;shader.Parameters["LayerSize"].SetValue(new Vector2(texture.Width,texture.Height));shader.Parameters["NightLayerSize"].SetValue(new Vector2(texture.Width,texture.Height));shader.Parameters["NightBlend"].SetValue(0f);shader.Parameters["DaySaturation"].SetValue(1f);shader.Parameters["LayerTint"].SetValue(s.DragonFireMaskColor.ToVector4());shader.Parameters["EdgeTint"].SetValue(s.DragonFireEdgeColor.ToVector4());shader.Parameters["DayAdditiveEdgeTint"].SetValue(s.DragonFireEdgeColor.ToVector4());shader.Parameters["NightAdditiveEdgeTint"].SetValue(s.DragonFireEdgeColor.ToVector4());shader.Parameters["OuterEdgeTint"].SetValue(s.DragonFireEdgeColor.ToVector4());shader.CurrentTechnique.Passes[0].Apply();}
- protected virtual ParticleBuffer<PrometheusTrailBehavior> RenderBuffer=>DragonFireClawParticles.Buffer;
- public override void DrawInstances(){var state=new SpriteBatchState(Main.spriteBatch);if(state.BeginCalled)Main.spriteBatch.End();try{ParticleManagerV3.InstancedParticleEffect.UseOffScreenRange=false;RenderBuffer?.Render();}finally{if(state.BeginCalled)SpriteBatchState.Apply(Main.spriteBatch,in state);}}
+ protected virtual GpuParticleBuffer<TrailProfile> RenderBuffer=>DragonFireClawParticles.Buffer;
+ public override void DrawInstances(){var state=new SpriteBatchState(Main.spriteBatch);if(state.BeginCalled)Main.spriteBatch.End();try{GpuParticleManager.UseOffScreenRange=false;RenderBuffer?.Render();}finally{if(state.BeginCalled)SpriteBatchState.Apply(Main.spriteBatch,in state);}}
 }
 
 // Separate metaball instance owns its own render targets and edge extraction.
 public sealed class DragonFireBurstMetaball : DragonFireClawMetaball
 {
- protected override ParticleBuffer<PrometheusTrailBehavior> RenderBuffer=>DragonFireClawParticles.BurstBuffer;
+ protected override GpuParticleBuffer<TrailProfile> RenderBuffer=>DragonFireClawParticles.BurstBuffer;
 }

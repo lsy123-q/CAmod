@@ -1,13 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using CAmod.Players;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using global::CAmod.Internal.ParticleLibrary.Core;
-using global::CAmod.Internal.ParticleLibrary.Core.V3;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Interfaces;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
-using global::CAmod.Internal.ParticleLibrary.Utilities;
+using global::CAmod.Graphics.Rendering;
+using CAmod.Graphics.Particles;
+using global::CAmod.Graphics;
 using ReLogic.Content;
 using Terraria;
 using Terraria.DataStructures;
@@ -16,7 +14,7 @@ using Terraria.ModLoader;
 
 namespace CAmod.Particles
 {
-    public sealed class LumenHitParticleSystem : ModSystem, IUpdatable, IRenderable
+    public sealed class LumenHitParticleSystem : ModSystem, IGpuUpdatable, IGpuRenderable
     {
         private static readonly Dictionary<int, LumenHitBuffer> buffers = new();
         private static readonly Dictionary<int, DyeSurfaces> surfaces = new();
@@ -29,8 +27,8 @@ namespace CAmod.Particles
             star = ModContent.Request<Texture2D>("CAmod/Particles/Star");
             inputEffect = ModContent.Request<Effect>("CAmod/Effects/LumenDyeInput");
             correctionEffect = ModContent.Request<Effect>("CAmod/Effects/LumenDyeBrightness");
-            ParticleManagerV3.RegisterUpdatable(this);
-            ParticleManagerV3.RegisterRenderable(Layer.BeforeDust, this);
+            GpuParticleManager.RegisterUpdatable(this);
+            GpuParticleManager.RegisterRenderable(Layer.BeforeDust, this);
             Main.OnPreDraw += PrepareTextures;
         }
         public static void Emit(Player player, int count)
@@ -49,7 +47,7 @@ namespace CAmod.Particles
                 Vector2 velocity = direction * Main.rand.NextFloat(minSpeed, maxSpeed);
                 // Exact DimGatePlayer start-particle size formula, progress 1..20:20.2..24px.
                 float size = ((Main.rand.Next(1, 21) + 100f) / 100f) * 2f * 10f;
-                buffer.Create(new ParticleInfo(position.ToNumerics(), velocity.ToNumerics(),
+                buffer.Create(new GpuParticleSpawn(position.ToNumerics(), velocity.ToNumerics(),
                     Main.rand.NextFloat(MathHelper.TwoPi), new System.Numerics.Vector2(size), Color.White,
                     lifetime, owner));
             }
@@ -63,7 +61,7 @@ namespace CAmod.Particles
             for (int i = 0; i < Math.Min(40, count); i++)
             {
                 Vector2 offset = Main.rand.NextVector2Square(-40f, 40f);
-                buffer.Create(new ParticleInfo((player.Center + offset).ToNumerics(),
+                buffer.Create(new GpuParticleSpawn((player.Center + offset).ToNumerics(),
                     (-offset * .075f).ToNumerics(), Main.rand.NextFloat(MathHelper.TwoPi),
                     new System.Numerics.Vector2(12f), Color.White, 20, owner, 1f));
             }
@@ -97,7 +95,7 @@ namespace CAmod.Particles
         }
         public override void Unload()
         {
-            if (!Main.dedServ) { Main.OnPreDraw -= PrepareTextures; ParticleManagerV3.UnregisterUpdatable(this); }
+            if (!Main.dedServ) { Main.OnPreDraw -= PrepareTextures; GpuParticleManager.UnregisterUpdatable(this); }
             ClearSurfaces(); buffers.Clear(); star = null; inputEffect = correctionEffect = null; Clearing = false;
             // Geometry buffers are disposed by ParticleLibrary's manager on unload.
         }
@@ -177,27 +175,8 @@ namespace CAmod.Particles
             }
         }
     }
-    public sealed class LumenHitStarBehavior : CosmicParticleBehavior
-    {
-        public override void Initialize(ref ParticleInfo info) => LumenHitParticleSystem.Created((int)info.Data[0]);
-        public override void Update(ref ParticleInfo info)
-        {
-            if (LumenHitParticleSystem.Clearing) { info.Time = 0; info.Color = Color.Transparent; }
-            else if (info.Data.Length > 1 && info.Data[1] == 1f)
-            {
-                var p = Main.player[(int)info.Data[0]];
-                var target = p.Center.ToNumerics();
-                info.Position = System.Numerics.Vector2.Lerp(info.Position, target, .16f);
-                float fade = info.Time / (float)info.Duration;
-                info.Color = info.InitialColor * fade;
-                info.Scale = info.InitialScale * fade;
-                info.Time--;
-            }
-            else base.Update(ref info);
-            if (info.Time <= 0) LumenHitParticleSystem.Expired((int)info.Data[0]);
-        }
-    }
-    public sealed class LumenHitBuffer : ParticleBuffer<LumenHitStarBehavior>
+
+    public sealed class LumenHitBuffer : GpuParticleBuffer<LumenHitProfile>
     {
         private readonly int owner;
         public int Live;
@@ -205,15 +184,8 @@ namespace CAmod.Particles
         { this.owner = owner; SetBlendState(Microsoft.Xna.Framework.Graphics.BlendState.Additive); SetSamplerState(Microsoft.Xna.Framework.Graphics.SamplerState.LinearClamp); }
         public override void Render()
         {
-            Texture2D texture = LumenHitParticleSystem.TextureFor(owner);
-            if (!PrepareForRender() || Live <= 0 || texture == null) return;
-            GetBuffers(out var vertices, out var indices);
-            var device = Main.graphics.GraphicsDevice;
-            device.RasterizerState = Main.LocalPlayer.gravDir == -1f ? RasterizerState.CullClockwise : RasterizerState.CullCounterClockwise;
-            device.BlendState = BlendState; device.SamplerStates[0] = SamplerState;
-            device.SetVertexBuffers(vertices); device.Indices = indices; device.Textures[0] = texture;
-            ParticleManagerV3.InstancedParticleEffect.Apply();
-            device.DrawInstancedPrimitives(PrimitiveType.TriangleList, 0, 0, 4, 0, 2, GetMaxInstances());
+            Texture2D texture=LumenHitParticleSystem.TextureFor(owner);
+            if(Live>0 && texture!=null)RenderTexture(texture);
         }
     }
 }

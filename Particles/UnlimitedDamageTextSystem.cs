@@ -1,12 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using global::CAmod.Internal.ParticleLibrary.Core;
-using global::CAmod.Internal.ParticleLibrary.Core.V3;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Interfaces;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
+using global::CAmod.Graphics.Rendering;
+using CAmod.Graphics.Particles;
 using ReLogic.Content;
 using ReLogic.Graphics;
 using Terraria.GameContent;
@@ -15,9 +13,10 @@ using Terraria.ModLoader;
 
 namespace CAmod.Particles
 {
-    // One V3 renderable preserves whole-number creation order across all digit textures.
-    public sealed class UnlimitedDamageTextSystem : ModSystem, IUpdatable, IRenderable
+    // One GPU renderable preserves whole-number creation order across all digit textures.
+    public sealed class UnlimitedDamageTextSystem : ModSystem, IGpuUpdatable, IGpuRenderable
     {
+        private readonly record struct CombatGlyph(Vector2 Position,Vector2 Scale,float Rotation,Color Color);
         private sealed class Label
         {
             public bool Pyromancer;
@@ -26,7 +25,7 @@ namespace CAmod.Particles
             public string Text;
             public Vector2 TextSize;
             public int[] Digits;
-            public ParticleInfo[] Particles;
+            public CombatGlyph[] Particles;
         }
         private static readonly int[] Widths = {22,16,20,21,23,20,22,21,22,22};
         private const float GlyphHeight = 37f;
@@ -40,9 +39,9 @@ namespace CAmod.Particles
             {
                 textures[i] = ModContent.Request<Texture2D>("CAmod/Particles/UnlimitedDigit" + i);
             }
-            ParticleManagerV3.RegisterUpdatable(this);
+            GpuParticleManager.RegisterUpdatable(this);
             // Vanilla combat text is drawn before DrawInterface; render here behind all UI.
-            ParticleManagerV3.RegisterRenderable(Layer.BeforeInterface, this);
+            GpuParticleManager.RegisterRenderable(Layer.BeforeInterface, this);
         }
         public override void Unload()
         {
@@ -82,7 +81,7 @@ namespace CAmod.Particles
             }
             if (dot) motion.velocity.Y = -4f; // Vanilla dot override runs after gravity handling.
             var label = new Label { Pyromancer = dot, Motion = motion, Scale = scale, Text = text, TextSize = textSize,
-                Digits = dot ? Array.Empty<int>() : new int[text.Length], Particles = dot ? Array.Empty<ParticleInfo>() : new ParticleInfo[text.Length] };
+                Digits = dot ? Array.Empty<int>() : new int[text.Length], Particles = dot ? Array.Empty<CombatGlyph>() : new CombatGlyph[text.Length] };
             for (int i = 0; i < label.Digits.Length; i++) label.Digits[i] = text[i] - '0';
             if (Labels.Count >= 512) Labels.RemoveAt(0);
             Labels.Add(label);
@@ -101,9 +100,9 @@ namespace CAmod.Particles
             for (int i = 0; i < label.Digits.Length; i++)
             {
                 float w = Widths[label.Digits[i]] * scale;
-                label.Particles[i] = new ParticleInfo(new System.Numerics.Vector2(x + w * .5f, center.Y),
-                    System.Numerics.Vector2.Zero, motion.rotation, new System.Numerics.Vector2(w, GlyphHeight * scale),
-                    new Color(255, 255, 255, (int)(255f * (label.Pyromancer ? 1f : Math.Clamp(motion.alpha, 0f, 1f)))), Math.Max(1, motion.lifeTime));
+                label.Particles[i] = new CombatGlyph(new Vector2(x + w * .5f, center.Y),
+                    new Vector2(w, GlyphHeight * scale), motion.rotation,
+                    new Color(255, 255, 255, (int)(255f * (label.Pyromancer ? 1f : Math.Clamp(motion.alpha, 0f, 1f)))));
                 x += w - scale;
             }
         }
@@ -136,7 +135,7 @@ namespace CAmod.Particles
                 if (label.Pyromancer) { DrawVanillaFont(label); continue; }
                 for (int i = 0; i < label.Digits.Length; i++)
                 {
-                    ParticleInfo p = label.Particles[i];
+                    CombatGlyph p = label.Particles[i];
                     Texture2D texture = textures[label.Digits[i]].Value;
                     Main.spriteBatch.Draw(texture, new Vector2(p.Position.X, p.Position.Y) - Main.screenPosition,
                         null, p.Color, p.Rotation, new Vector2(texture.Width, texture.Height) * .5f,

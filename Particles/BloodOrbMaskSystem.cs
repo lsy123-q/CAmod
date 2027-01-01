@@ -1,23 +1,21 @@
-﻿using global::CAmod.Internal.ParticleLibrary.Core;
+using global::CAmod.Graphics.Rendering;
 using Terraria.GameContent;
 using System.Collections.Generic;
 using CalamityMod.Enums;
 using CalamityMod.Graphics.Metaballs;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using global::CAmod.Internal.ParticleLibrary.Core.V3;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Interfaces;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
+using CAmod.Graphics.Particles;
 using ReLogic.Content;
 using Terraria;
 using Terraria.ModLoader;
 
 namespace CAmod.Particles
 {
-    // V3 owns simulation and instanced geometry; Calamity owns the mask/composite pass.
-    public sealed class BloodOrbMaskSystem : ModSystem, IUpdatable
+    // GPU owns simulation and instanced geometry; Calamity owns the mask/composite pass.
+    public sealed class BloodOrbMaskSystem : ModSystem, IGpuUpdatable
     {
-        public static ParticleBuffer<BloodOrbMaskBehavior> Buffer { get; private set; }
+        public static GpuParticleBuffer<BloodOrbProfile> Buffer { get; private set; }
         internal static bool Clearing;
         public static int ActiveParticleCount { get; private set; }
         public static float LifetimeAcceleration { get; private set; } = 1f;
@@ -48,13 +46,13 @@ namespace CAmod.Particles
         {
             ResetLifetimeLoad();
             if (Main.dedServ) return;
-            Buffer = new ParticleBuffer<BloodOrbMaskBehavior>(20000)
+            Buffer = new GpuParticleBuffer<BloodOrbProfile>(20000)
                 .SetBlendState(BlendState.AlphaBlend)
                 .SetSamplerState(SamplerState.LinearClamp);
-            ParticleManagerV3.RegisterUpdatable(this);
+            GpuParticleManager.RegisterUpdatable(this);
         }
 
-        public static void Create(ParticleInfo info)
+        public static void Create(GpuParticleSpawn info)
         {
             if (Main.dedServ || Buffer == null) return;
             FlushClear();
@@ -95,8 +93,8 @@ namespace CAmod.Particles
 
         public override void Unload()
         {
-            if (!Main.dedServ) ParticleManagerV3.UnregisterUpdatable(this);
-            // The V3 manager owns GPU buffer disposal on the graphics thread.
+            if (!Main.dedServ) GpuParticleManager.UnregisterUpdatable(this);
+            // The GPU manager owns GPU buffer disposal on the graphics thread.
             Buffer = null;
             visibleUntil = 0;
             pendingClear = false;
@@ -105,39 +103,6 @@ namespace CAmod.Particles
         }
     }
 
-    public sealed class BloodOrbMaskBehavior : Behavior<ParticleInfo>
-    {
-        public override string Texture => "CalamityMod/ExtraTextures/BasicCircle";
-
-        public override void Initialize(ref ParticleInfo info)
-        {
-            BloodOrbMaskSystem.ParticleCreated();
-            info.Color = Color.White;
-        }
-
-        public override void Update(ref ParticleInfo info)
-        {
-            if (BloodOrbMaskSystem.Clearing || ParticleCulling.Cull(ref info))
-            {
-                BloodOrbMaskSystem.ParticleExpired();
-                info.Time = 0;
-                info.Color = Color.Transparent;
-                return;
-            }
-            info.Position += info.Velocity;
-            info.Velocity *= 0.96f;
-            // Keep the mask opaque, then shrink it rather than fading the blood texture.
-            float remaining = MathHelper.Clamp(info.Time / (float)System.Math.Max(1, info.Duration), 0f, 1f);
-            float shrink = MathHelper.SmoothStep(0f, 1f, remaining);
-            float stretch = 1f + info.Velocity.Length() * 0.25f;
-            info.Scale = info.InitialScale * new System.Numerics.Vector2(stretch, 1f) * shrink;
-            if (info.Velocity.LengthSquared() > 0.0001f)
-                info.Rotation = System.MathF.Atan2(info.Velocity.Y, info.Velocity.X);
-            info.Color = Color.White;
-            info.Time -= BloodOrbMaskSystem.LifetimeSteps;
-            if (info.Time <= 0) BloodOrbMaskSystem.ParticleExpired();
-        }
-    }
 
     public sealed class BloodOrbMetaball : Metaball
     {
@@ -182,12 +147,12 @@ namespace CAmod.Particles
 
         public override void DrawInstances()
         {
-            // Flush Calamity's mask batch before drawing V3 instanced geometry into its target.
+            // Flush Calamity's mask batch before drawing GPU instanced geometry into its target.
             var state = new SpriteBatchState(Main.spriteBatch);
             if (state.BeginCalled) Main.spriteBatch.End();
             try
             {
-                ParticleManagerV3.InstancedParticleEffect.UseOffScreenRange = false;
+                GpuParticleManager.UseOffScreenRange = false;
                 BloodOrbMaskSystem.Buffer?.Render();
             }
             finally

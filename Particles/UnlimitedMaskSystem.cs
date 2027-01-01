@@ -1,25 +1,23 @@
-﻿using global::CAmod.Internal.ParticleLibrary.Core;
+using global::CAmod.Graphics.Rendering;
 using Terraria.GameContent;
 using System.Collections.Generic;
 using CalamityMod.Enums;
 using CalamityMod.Graphics.Metaballs;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using global::CAmod.Internal.ParticleLibrary.Core.V3;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Interfaces;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
+using CAmod.Graphics.Particles;
 using ReLogic.Content;
 using Terraria;
 using Terraria.ModLoader;
 
 namespace CAmod.Particles
 {
-    // V3 owns simulation and instanced geometry; Calamity owns the mask/composite pass.
-    public sealed class UnlimitedMaskSystem : ModSystem, IUpdatable
+    // GPU owns simulation and instanced geometry; Calamity owns the mask/composite pass.
+    public sealed class UnlimitedMaskSystem : ModSystem, IGpuUpdatable
     {
-        public static ParticleBuffer<UnlimitedMaskBehavior> Buffer { get; private set; }
-        public static UnlimitedSpiralBuffer FrontBuffer { get; private set; }
-        public static UnlimitedSpiralBuffer SpiralBuffer { get; private set; }
+        public static GpuParticleBuffer<UnlimitedMaskProfile> Buffer { get; private set; }
+        public static GpuParticleBuffer<UnlimitedSpiralProfile> FrontBuffer { get; private set; }
+        public static GpuParticleBuffer<UnlimitedSpiralProfile> SpiralBuffer { get; private set; }
         internal static bool Clearing;
         public static int ActiveParticleCount { get; private set; }
         public static float LifetimeAcceleration { get; private set; } = 1f;
@@ -50,21 +48,20 @@ namespace CAmod.Particles
         {
             ResetLifetimeLoad();
             if (Main.dedServ) return;
-            Buffer = new ParticleBuffer<UnlimitedMaskBehavior>(20000)
+            Buffer = new GpuParticleBuffer<UnlimitedMaskProfile>(20000)
                 .SetBlendState(BlendState.AlphaBlend)
                 .SetSamplerState(SamplerState.LinearClamp);
-            FrontBuffer = new UnlimitedSpiralBuffer(20000);
-            SpiralBuffer = new UnlimitedSpiralBuffer(20000);
-            ParticleManagerV3.RegisterUpdatable(this);
+            FrontBuffer = new GpuParticleBuffer<UnlimitedSpiralProfile>(20000).SetBlendState(BlendState.AlphaBlend).SetSamplerState(SamplerState.LinearClamp);
+            SpiralBuffer = new GpuParticleBuffer<UnlimitedSpiralProfile>(20000).SetBlendState(BlendState.AlphaBlend).SetSamplerState(SamplerState.LinearClamp);
+            GpuParticleManager.RegisterUpdatable(this);
         }
 
-        public static void Create(ParticleInfo info, bool front = false)
+        public static void Create(GpuParticleSpawn info, bool front = false)
         {
             if (Main.dedServ || Buffer == null) return;
             FlushClear();
             visibleUntil = System.Math.Max(visibleUntil,
                 Main.GameUpdateCount + (ulong)System.Math.Max(1, info.Duration) + 2);
-            if (ActiveParticleCount >= 20000) return;
             if (front) FrontBuffer.Create(info);
             else if (info.Data != null && info.Data.Length >= 8) SpiralBuffer.Create(info);
             else Buffer.Create(info);
@@ -107,8 +104,8 @@ namespace CAmod.Particles
 
         public override void Unload()
         {
-            if (!Main.dedServ) ParticleManagerV3.UnregisterUpdatable(this);
-            // The V3 manager owns GPU buffer disposal on the graphics thread.
+            if (!Main.dedServ) GpuParticleManager.UnregisterUpdatable(this);
+            // The GPU manager owns GPU buffer disposal on the graphics thread.
             Buffer = null; FrontBuffer = null; SpiralBuffer = null;
             visibleUntil = 0;
             pendingClear = false;
@@ -117,52 +114,6 @@ namespace CAmod.Particles
         }
     }
 
-    public sealed class UnlimitedMaskBehavior : Behavior<ParticleInfo>
-    {
-        public override string Texture => "CalamityMod/ExtraTextures/BasicCircle";
-
-        public override void Initialize(ref ParticleInfo info)
-        {
-            UnlimitedMaskSystem.ParticleCreated();
-            info.Color = Color.White;
-
-        }
-
-        public override void Update(ref ParticleInfo info)
-        {
-            if (UnlimitedMaskSystem.Clearing || ParticleCulling.Cull(ref info))
-            {
-                UnlimitedMaskSystem.ParticleExpired();
-                info.Time = 0;
-                info.Color = Color.Transparent;
-                return;
-            }
-            if (info.Data != null && info.Data.Length == 2)
-            {
-                info.Position += info.Velocity;
-                info.Velocity *= info.Data[0];
-                float age = info.Duration - info.Time + 1f;
-                info.Scale = info.InitialScale * System.MathF.Pow(info.Data[1], age);
-                info.Color = Color.White;
-                info.Time -= UnlimitedMaskSystem.LifetimeSteps;
-                if (info.Time <= 0) UnlimitedMaskSystem.ParticleExpired();
-                return;
-            }
-            info.Position += info.Velocity;
-            info.Velocity *= new System.Numerics.Vector2(0.93f * 0.97f, 0.93f * 0.99f);
-            // Keep the mask opaque, then shrink it rather than fading the blood texture.
-            float remaining = MathHelper.Clamp(info.Time / (float)System.Math.Max(1, info.Duration), 0f, 1f);
-            float shrink = MathHelper.SmoothStep(0f, 1f, remaining);
-            float stretch = 1f;
-            info.Scale = info.InitialScale * new System.Numerics.Vector2(stretch, 1f) * shrink;
-            if (info.Velocity.LengthSquared() > 0.0001f)
-                info.Rotation = System.MathF.Atan2(info.Velocity.Y, info.Velocity.X);
-            info.Color = Color.White;
-            info.Time -= UnlimitedMaskSystem.LifetimeSteps;
-            if (info.Time <= 0) UnlimitedMaskSystem.ParticleExpired();
-        }
-
-    }
 
     public class UnlimitedMetaball : Metaball
     {
@@ -214,12 +165,12 @@ namespace CAmod.Particles
 
         public override void DrawInstances()
         {
-            // Flush Calamity's mask batch before drawing V3 instanced geometry into its target.
+            // Flush Calamity's mask batch before drawing GPU instanced geometry into its target.
             var state = new SpriteBatchState(Main.spriteBatch);
             if (state.BeginCalled) Main.spriteBatch.End();
             try
             {
-                ParticleManagerV3.InstancedParticleEffect.UseOffScreenRange = false;
+                GpuParticleManager.UseOffScreenRange = false;
                 if (IsFront) UnlimitedMaskSystem.FrontBuffer?.Render();
                 else if (IsSpiral) UnlimitedMaskSystem.SpiralBuffer?.Render();
                 else UnlimitedMaskSystem.Buffer?.Render();

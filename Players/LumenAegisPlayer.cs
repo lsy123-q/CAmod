@@ -6,7 +6,6 @@ using Terraria.ModLoader;
 using CAmod.Projectiles;
 using Terraria.ID;
 using System;
-using Terraria;
 using CalamityMod.CalPlayer;
 namespace CAmod.Players
 {

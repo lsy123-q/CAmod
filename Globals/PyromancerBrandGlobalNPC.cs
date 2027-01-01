@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Microsoft.Xna.Framework;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
+using CAmod.Graphics.Particles;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -291,7 +291,7 @@ namespace CAmod.Globals
                     float scaleValue = MathHelper.Clamp(
                         Main.rand.NextFloat(0.7f, 1.2f) * (0.7f + intensity * 0.6f)
                         * 0.3f * hitboxAverage, 25f, 40f);
-                    ParticleInfo info = new ParticleInfo(
+                    GpuParticleSpawn info = new GpuParticleSpawn(
                         new System.Numerics.Vector2(spawnPos.X, spawnPos.Y),
                         new System.Numerics.Vector2(velocity.X, velocity.Y),
                         0f,

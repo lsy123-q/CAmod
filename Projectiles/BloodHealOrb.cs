@@ -1,11 +1,11 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using System;
 using Terraria;
 using Terraria.ModLoader;
 using CAmod.Players;
 using CAmod.Particles;
-using global::CAmod.Internal.ParticleLibrary.Core.V3.Particles;
-using global::CAmod.Internal.ParticleLibrary.Utilities;
+using CAmod.Graphics.Particles;
+using global::CAmod.Graphics;
 
 namespace CAmod.Projectiles
 {
@@ -96,7 +96,7 @@ namespace CAmod.Projectiles
                         Main.rand.NextVector2Circular(2f, 2f) * scale;
 
                     BloodOrbMaskSystem.Create(
-                        new ParticleInfo(
+                        new GpuParticleSpawn(
                             position: Projectile.Center.ToNumerics(),
                             velocity: vel.ToNumerics(),
                             rotation: 0f,
@@ -191,7 +191,7 @@ namespace CAmod.Projectiles
                             Vector2.Lerp(oldPos, nextPos, t);
 
                         BloodOrbMaskSystem.Create(
-                            new ParticleInfo(
+                            new GpuParticleSpawn(
                                 position: particlePos.ToNumerics(),
                                 velocity: Vector2.Zero.ToNumerics(),
                                 rotation: 0f,

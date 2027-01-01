@@ -488,13 +488,6 @@ namespace CAmod.Projectiles
 }
 /*
 
-using Terraria;
-using Terraria.ModLoader;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using Terraria.ID;
-using System;
-using Terraria.Audio;
 
 namespace CAmod.Projectiles
 {

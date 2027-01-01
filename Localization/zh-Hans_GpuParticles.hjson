@@ -1,0 +1,14 @@
+Mods: {
+	CAmod: {
+		Configs: {
+			GpuParticleConfig: {
+				DisplayName: GPU 粒子
+
+				ParticleLimit: {
+					Label: 总活动粒子上限
+					Tooltip: 默认 250,000，由 CAmod 所有 GPU 粒子共享。设为 0 停止生成新粒子。
+				}
+			}
+		}
+	}
+}
