@@ -96,3 +96,4 @@ public class LazharWarbannerProfile:GpuParticleProfile
  public override void Expired(int owner)=>LazharWarbannerGpuSystem.LiveCount=Math.Max(0,LazharWarbannerGpuSystem.LiveCount-1);
  public override GpuProfileFrame Capture()=>new(LazharWarbannerGpuSystem.Clearing,1,1,LazharWarbannerGpuSystem.LifetimeRate,1,false);
 }
+

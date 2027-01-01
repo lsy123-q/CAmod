@@ -6,14 +6,19 @@ using Terraria;
 using Terraria.ModLoader;
 using CAmod.Graphics.Rendering;
 namespace CAmod.Graphics.Particles;
-public class GpuParticleBuffer<TProfile>:IGpuUpdatable,IGpuRenderable,IGpuParticleBuffer where TProfile:GpuParticleProfile,new()
+public class GpuParticleBuffer<TProfile>:IGpuUpdatable,IGpuRenderable,IGpuParticleBuffer,IGpuAliveReceiver where TProfile:GpuParticleProfile,new()
 {
  private readonly List<GpuParticlePage> pages=new();
  public TProfile Profile{get;}=new();
  public BlendState BlendState{get;private set;}=BlendState.AlphaBlend;
  public SamplerState SamplerState{get;private set;}=SamplerState.PointClamp;
  private bool disposed;
- public GpuParticleBuffer(int initialHint=1024){if(!Main.dedServ)GpuParticleManager.Register(this);}
+ private readonly ForkParticleStream<TProfile> fork;
+ private readonly List<GpuParticlePage> livePages=new();
+ private GpuProfileFrame pendingFrame;
+ private Vector2 pendingPosition,pendingScreen;
+ private Matrix pendingCull;
+ public GpuParticleBuffer(int initialHint=1024){fork=new(Profile);if(!Main.dedServ)GpuParticleManager.Register(this);}
  public GpuParticleBuffer<TProfile> SetBlendState(BlendState value){BlendState=value;return this;}
  public GpuParticleBuffer<TProfile> SetSamplerState(SamplerState value){SamplerState=value;return this;}
  public void Create(GpuParticleSpawn info)
@@ -21,7 +26,9 @@ public class GpuParticleBuffer<TProfile>:IGpuUpdatable,IGpuRenderable,IGpuPartic
   if(disposed || Main.dedServ || info.Time<=0 || !GpuParticleManager.Reserve())return;
   try
   {
-   Profile.Initialize(ref info);GpuParticlePage page=null;
+   Profile.Initialize(ref info);
+   if(ForkParticleStream<TProfile>.CanRender(info,Profile.Kernel)){fork.Create(info);return;}
+   GpuParticlePage page=null;
    for(int i=pages.Count-1;i>=0;i--)if(pages[i].Free.Count>0){page=pages[i];break;}
    if(page==null){page=new();pages.Add(page);}page.Add(info,Profile.OwnerOf(info));
   }
@@ -29,29 +36,36 @@ public class GpuParticleBuffer<TProfile>:IGpuUpdatable,IGpuRenderable,IGpuPartic
  }
  public void Update()
  {
-  if(disposed || Main.dedServ)return;var frame=Profile.Capture();if(frame.Clear){Clear();return;}
+  if(disposed || Main.dedServ)return;GpuParticleManager.FlushPending(this);var frame=Profile.Capture();if(frame.Clear){Clear();return;}
+  fork.Update(frame);
   var position=Main.screenPosition;var screen=new Vector2(Main.screenWidth,Main.screenHeight);var cull=Main.GameViewMatrix.TransformationMatrix;
   if(pages.Count==0)return;
+  livePages.Clear();
+  foreach(var page in pages){page.RetireReported();if(page.Held>0)livePages.Add(page);}
+  if(livePages.Count==0)return;
   GpuParticleManager.Execute(gpu=>
   {
    if(disposed)return;
-   var livePages=new List<GpuParticlePage>();
-   foreach(var page in pages){page.RetireReported();if(page.Held>0)livePages.Add(page);}
-   if(livePages.Count==0)return;
+   if(Profile.Kernel==4 || Profile.Kernel==9 || Profile.Kernel==11)GpuParticleManager.PrepareOwners(gpu);
    foreach(var page in livePages)gpu.Simulate(page,Profile.Kernel,frame,position,screen,cull,true);
-   var mask=gpu.ReadAlive(livePages);
-   for(int i=0;i<livePages.Count;i++)
-   {
-    var page=livePages[i];if(page.Held==0)continue;
-    for(int word=0;word<32;word++)
-    {
-     uint dead=page.Owned[word]&~page.ReportedDead[word]&~mask[i*32+word].PackedValue;page.ReportedDead[word]|=dead;
-     while(dead!=0){int bit=System.Numerics.BitOperations.TrailingZeroCount(dead);Profile.Expired(page.Owners[word*32+bit]);GpuParticleManager.Release();dead&=dead-1;}
-    }
-   }
-   int light=Profile.Kernel==3?1:Profile.Kernel==4?3:Profile.Kernel==2 && frame.BloodLight?2:0;
-   if(light!=0)SubmitLights(gpu,livePages,light,position,screen,cull);
+   pendingFrame=frame;pendingPosition=position;pendingScreen=screen;pendingCull=cull;
+   GpuParticleManager.CompleteSimulation(this,livePages,gpu);
   });
+ }
+ void IGpuAliveReceiver.ApplyAliveMasks(GpuParticleDevice gpu,Color[] masks,int offset,int pageCount)
+ {
+  for(int i=0;i<pageCount;i++)
+  {
+   var page=livePages[i];
+   for(int word=0;word<32;word++)
+   {
+    uint dead=page.Owned[word]&~page.ReportedDead[word]&~masks[(offset+i)*32+word].PackedValue;
+    page.ReportedDead[word]|=dead;
+    while(dead!=0){int bit=System.Numerics.BitOperations.TrailingZeroCount(dead);Profile.Expired(page.Owners[word*32+bit]);GpuParticleManager.Release();dead&=dead-1;}
+   }
+  }
+  int light=Profile.Kernel==3?1:Profile.Kernel==4?3:Profile.Kernel==2 && pendingFrame.BloodLight?2:0;
+  if(light!=0)SubmitLights(gpu,livePages,light,pendingPosition,pendingScreen,pendingCull);
  }
  private void SubmitLights(GpuParticleDevice gpu,IReadOnlyList<GpuParticlePage> livePages,int mode,Vector2 position,Vector2 screen,Matrix cull)
  {
@@ -65,22 +79,29 @@ public class GpuParticleBuffer<TProfile>:IGpuUpdatable,IGpuRenderable,IGpuPartic
  public virtual void Render()=>RenderTexture(ModContent.Request<Texture2D>(Profile.Texture).Value);
  protected void RenderTexture(Texture2D texture)
  {
-  if(disposed || Main.dedServ || texture==null || pages.Count==0)return;
+  if(disposed || Main.dedServ || texture==null || pages.Count==0 && !fork.HasChunks)return;
   // Emission can precede the next update. Initialize new texels without advancing their age.
   bool dirty=false;foreach(var p in pages)dirty|=p.Held>0 && p.HasDirty;
   if(dirty)GpuParticleManager.Execute(gpu=>{foreach(var page in pages)if(page.Held>0 && page.HasDirty)gpu.Simulate(page,Profile.Kernel,Profile.Capture(),Main.screenPosition,new(Main.screenWidth,Main.screenHeight),Main.GameViewMatrix.TransformationMatrix,false);});
   var state=new SpriteBatchState(Main.spriteBatch);if(state.BeginCalled)Main.spriteBatch.End();
-  try{var gpu=GpuParticleManager.Device;var offset=GpuParticleManager.ConsumeOffset();foreach(var page in pages)if(page.Held>0)gpu.Render(page,texture,BlendState,SamplerState,Main.GameViewMatrix.NormalizedTransformationmatrix,offset);}
+  try
+  {
+   var offset=GpuParticleManager.ConsumeOffset();var transform=Main.GameViewMatrix.NormalizedTransformationmatrix;
+   fork.Render(texture,BlendState,SamplerState,transform,offset);
+   if(pages.Count>0){var gpu=GpuParticleManager.Device;foreach(var page in pages)if(page.Held>0)gpu.Render(page,texture,BlendState,SamplerState,transform,offset);}
+  }
   finally{if(state.BeginCalled)SpriteBatchState.Apply(Main.spriteBatch,in state);}
  }
  public void Clear()
  {
   if(disposed)return;
+  GpuParticleManager.FlushPending();
+  fork.Clear();
   foreach(var page in pages)
   {
    for(int word=0;word<32;word++){uint active=page.Owned[word]&~page.ReportedDead[word];while(active!=0){int bit=System.Numerics.BitOperations.TrailingZeroCount(active);Profile.Expired(page.Owners[word*32+bit]);GpuParticleManager.Release();active&=active-1;}}
    page.Reset();
   }
  }
- public void Dispose(){if(disposed)return;Clear();disposed=true;foreach(var page in pages)page.Dispose();pages.Clear();}
+ public void Dispose(){if(disposed)return;Clear();disposed=true;fork.Dispose();foreach(var page in pages)page.Dispose();pages.Clear();}
 }

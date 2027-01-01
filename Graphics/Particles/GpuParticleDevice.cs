@@ -52,6 +52,7 @@ internal sealed class GpuParticleDevice:IDisposable
   fx.Parameters["ScreenPosition"].SetValue(screenPosition);fx.Parameters["ScreenSize"].SetValue(screenSize);fx.Parameters["CullTransform"].SetValue(cull);
   FullQuad(fx);page.Read=1-page.Read;
  }
+ internal int AliveReadbacks {get;private set;}
  internal Color[] ReadAlive(IReadOnlyList<GpuParticlePage> pages)
  {
   Unbind();int height=Math.Max(1,pages.Count);
@@ -62,7 +63,7 @@ internal sealed class GpuParticleDevice:IDisposable
    Device.Viewport=new Viewport(0,row,32,1);alive.Parameters["State1"].SetValue(pages[row].State[pages[row].Read][1]);FullQuad(alive);
   }
   Device.SetRenderTarget(null);int length=32*height;if(countReadback.Length<length)countReadback=new Color[length];
-  countTarget.GetData(0,new Rectangle(0,0,32,height),countReadback,0,length);return countReadback;
+  AliveReadbacks++;countTarget.GetData(0,new Rectangle(0,0,32,height),countReadback,0,length);return countReadback;
  }
  private void BindDraw(GpuParticlePage page,string technique)
  {

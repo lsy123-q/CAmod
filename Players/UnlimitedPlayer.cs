@@ -237,7 +237,7 @@ namespace CAmod.Players
             spiralCredit += Math.Clamp(Microsoft.Xna.Framework.MathHelper.Lerp(SpiralRateMin, SpiralRateMax, growth), 0f, 200f);
             int count = (int)spiralCredit;
             spiralCredit -= count;
-            float width = Math.Max(0f, SpiralSpawnWidth) * Player.width;
+            float width = Math.Max(0f, SpiralSpawnWidth) * Player.width * growth;
             float height = Math.Max(0f, SpiralSpawnHeight) * Player.height;
             var endpoint = new Microsoft.Xna.Framework.Vector2(
                 Main.rand.NextFloat(-width, width), Main.rand.NextFloat(-height, height))

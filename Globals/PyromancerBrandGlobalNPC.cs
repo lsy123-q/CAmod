@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using Microsoft.Xna.Framework;
@@ -8,6 +8,7 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 using CAmod.Particles;
+using CAmod.Graphics;
 using CAmod.Players;
 using static CAmod.Items.Pyromancer;
 

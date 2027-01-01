@@ -203,3 +203,4 @@ technique Leaf {pass LeafPass {VertexShader=compile vs_3_0 Fullscreen();PixelSha
 technique Brimstone {pass BrimstonePass {VertexShader=compile vs_3_0 Fullscreen();PixelShader=compile ps_3_0 SimBrimstone();}}
 technique Spiral {pass SpiralPass {VertexShader=compile vs_3_0 Fullscreen();PixelShader=compile ps_3_0 SimSpiral();}}
 technique Warbanner {pass WarbannerPass {VertexShader=compile vs_3_0 Fullscreen();PixelShader=compile ps_3_0 SimWarbanner();}}
+

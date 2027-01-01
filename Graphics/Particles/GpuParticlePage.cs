@@ -14,7 +14,8 @@ internal sealed class GpuParticlePage:IDisposable
  internal readonly uint[] Owned=new uint[32],ReportedDead=new uint[32];
  internal readonly int[] Owners=new int[Capacity];
  private readonly ushort[] generation=new ushort[Capacity];
- private readonly bool[] dirty=new bool[Side];
+ private readonly uint[] dirty=new uint[9];
+ internal int UploadCalls {get;private set;}
  internal int Read,HighWater,Held;
  private bool ready,uploaded;
  internal GpuParticlePage(){for(int i=0;i<9;i++)Seeds[i]=new Vector4[Capacity];for(int i=Capacity-1;i>=0;i--)Free.Push(i);}
@@ -22,11 +23,16 @@ internal sealed class GpuParticlePage:IDisposable
  {
   int slot=Free.Pop();generation[slot]=(ushort)(generation[slot]==65535?1:generation[slot]+1);Owners[slot]=owner;
   Owned[slot/32]|=1u<<(slot%32);ReportedDead[slot/32]&=~(1u<<(slot%32));Held++;HighWater=Math.Max(HighWater,slot+1);
-  Seeds[0][slot]=new(p.Position.X,p.Position.Y,p.Velocity.X,p.Velocity.Y);
-  Seeds[1][slot]=new(p.InitialScale.X,p.InitialScale.Y,p.Rotation,p.Duration);
-  Seeds[2][slot]=p.InitialColor.ToVector4();Seeds[3][slot]=new(generation[slot],p.Depth,p.Data.Length,p.Time);
-  for(int i=0;i<4;i++)Seeds[4+i][slot]=new(Get(p.Data,i*4),Get(p.Data,i*4+1),Get(p.Data,i*4+2),Get(p.Data,i*4+3));
-  Seeds[8][slot]=new(p.Auxiliary,0);dirty[slot/Side]=true;return slot;
+  SetSeed(0,slot,new(p.Position.X,p.Position.Y,p.Velocity.X,p.Velocity.Y));
+  SetSeed(1,slot,new(p.InitialScale.X,p.InitialScale.Y,p.Rotation,p.Duration));
+  SetSeed(2,slot,p.InitialColor.ToVector4());SetSeed(3,slot,new(generation[slot],p.Depth,p.Data.Length,p.Time));
+  for(int i=0;i<4;i++)SetSeed(4+i,slot,new(Get(p.Data,i*4),Get(p.Data,i*4+1),Get(p.Data,i*4+2),Get(p.Data,i*4+3)));
+  SetSeed(8,slot,new(p.Auxiliary,0));return slot;
+ }
+ private void SetSeed(int map,int slot,Vector4 value)
+ {
+  if(Seeds[map][slot]==value)return;
+  Seeds[map][slot]=value;dirty[map]|=1u<<(slot/Side);
  }
  private static float Get(float[] d,int i)=>i<d.Length?d[i]:0;
  internal void RetireReported()
@@ -36,6 +42,10 @@ internal sealed class GpuParticlePage:IDisposable
    uint bits=ReportedDead[word];Owned[word]&=~bits;ReportedDead[word]=0;
    while(bits!=0){int bit=System.Numerics.BitOperations.TrailingZeroCount(bits);Free.Push(word*32+bit);Held--;bits&=bits-1;}
   }
+  // Dead high slots need not be instanced or checked by the vertex shader.
+  int wordIndex=(HighWater-1)/32;
+  while(HighWater>0 && wordIndex>=0 && Owned[wordIndex]==0)wordIndex--;
+  HighWater=wordIndex<0?0:wordIndex*32+32-System.Numerics.BitOperations.LeadingZeroCount(Owned[wordIndex]);
  }
  internal void Ensure(GraphicsDevice device)
  {
@@ -46,18 +56,25 @@ internal sealed class GpuParticlePage:IDisposable
    State[side][i]=new RenderTarget2D(device,Side,Side,false,SurfaceFormat.Vector4,DepthFormat.None,0,RenderTargetUsage.PreserveContents);
    device.SetRenderTarget(State[side][i]);device.Clear(Color.Transparent);
   }
-  for(int i=0;i<Side;i++)dirty[i]=true;ready=true;
+  ready=true;
  }
  internal void Upload()
  {
-  if(!uploaded){for(int i=0;i<9;i++)SeedMaps[i].SetData(Seeds[i]);Array.Clear(dirty);uploaded=true;return;}
-  for(int row=0;row<Side;row++)if(dirty[row])
+  if(!uploaded)
   {
-   for(int i=0;i<9;i++)SeedMaps[i].SetData(0,new Rectangle(0,row,Side,1),Seeds[i],row*Side,Side);
-   dirty[row]=false;
+   for(int i=0;i<9;i++){SeedMaps[i].SetData(Seeds[i]);UploadCalls++;}
+   Array.Clear(dirty);uploaded=true;return;
+  }
+  for(int map=0;map<9;map++)
+  {
+   uint rows=dirty[map];if(rows==0)continue;
+   int first=System.Numerics.BitOperations.TrailingZeroCount(rows),last=31-System.Numerics.BitOperations.LeadingZeroCount(rows);
+   int height=last-first+1;
+   SeedMaps[map].SetData(0,new Rectangle(0,first,Side,height),Seeds[map],first*Side,height*Side);
+   UploadCalls++;dirty[map]=0;
   }
  }
- internal bool HasDirty {get{foreach(bool value in dirty)if(value)return true;return false;}}
+ internal bool HasDirty {get{foreach(uint rows in dirty)if(rows!=0)return true;return false;}}
  internal void Reset()
  {
   Free.Clear();for(int i=Capacity-1;i>=0;i--)Free.Push(i);Array.Clear(Owned);Array.Clear(ReportedDead);Held=HighWater=0;
