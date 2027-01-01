@@ -28,8 +28,7 @@ namespace CAmod.Players
             if (Flames == SpellScorchFlames.None)
                 return;
 
-            float damageBonus = (Flames & (SpellScorchFlames.GodSlayer | SpellScorchFlames.Dragonfire)) != 0 ? .15f
-                : (Flames & SpellScorchFlames.Holy) != 0 ? .10f : .05f;
+            float damageBonus = (Flames & (SpellScorchFlames.Holy | SpellScorchFlames.GodSlayer | SpellScorchFlames.Dragonfire)) != 0 ? .05f : 0f;
             Player.GetDamage(DamageClass.Magic) += damageBonus;
             Player.GetCritChance(DamageClass.Magic) += 5f;
         }
@@ -56,7 +55,11 @@ namespace CAmod.Players
         {
             // ModPlayer projectile-hit hooks execute on the projectile owner's client.
             // CountsAsClass also accepts damage classes inheriting magic effects.
-            if (Flames == SpellScorchFlames.None || proj.owner != Player.whoAmI
+            if ((proj.type != ModContent.ProjectileType<Projectiles.BrimstoneFlower>()
+                && proj.type != ModContent.ProjectileType<Projectiles.HolyScorchAsteroid>()
+                && proj.type != ModContent.ProjectileType<Projectiles.DragonFireScorchClaw>()
+                && proj.type != ModContent.ProjectileType<Projectiles.GodSlayerScorchSlash>())
+                || Flames == SpellScorchFlames.None || proj.owner != Player.whoAmI
                 || !proj.CountsAsClass(DamageClass.Magic) || damageDone <= 0
                 || target.friendly || target.dontTakeDamage)
                 return;

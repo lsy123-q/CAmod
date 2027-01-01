@@ -1,4 +1,4 @@
-﻿using Terraria;
+using Terraria;
 using Terraria.ModLoader;
 using CAmod.Players;
 using CAmod.Players;
@@ -87,7 +87,6 @@ namespace CAmod.Items
 
                     recipe.AddIngredient(
                         calamity.Find<ModItem>("BloodPact").Type, 1);
-                    recipe.AddIngredient(ModContent.ItemType<Materials.AncientEmblem>(), 1);
 
                   
 

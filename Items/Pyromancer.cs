@@ -86,7 +86,7 @@ namespace CAmod.Items
 
             magicPowerValue = (int)Math.Round(1000 * magicPowerValue);
             int heatCount = owner.GetModPlayer<PyromancerPlayer>().TargetDebuffsApplied;
-            magicPowerValue *= (1f + BRAND_DAMAGE_PER_DEBUFF * heatCount) * .9f;
+            magicPowerValue *= (1f + owner.GetModPlayer<PyromancerPlayer>().BrandDebuffAmplification) * .9f;
             magicPowerValue = Math.Max(1f, magicPowerValue);
             foreach (var line in tooltips)
             {
@@ -99,7 +99,7 @@ namespace CAmod.Items
                 if (line.Text.Contains("[damage]"))
                 {
 
-                    line.Text = line.Text.Replace("[damage]", (heatCount * 15).ToString());
+                    line.Text = line.Text.Replace("[damage]", (owner.GetModPlayer<PyromancerPlayer>().BrandDebuffAmplification * 100f).ToString("0.#"));
                     // Display the additive magic damage and critical chance bonus.
                 }
             }
@@ -121,8 +121,6 @@ namespace CAmod.Items
                 if (ModLoader.TryGetMod("CalamityMod", out Mod calamity))
                 {
                     Recipe recipe = CreateRecipe();
-
-                    recipe.AddIngredient(ModContent.ItemType<Materials.AncientEmblem>(), 1);
                     // 고대의 휘장(Ancient Emblem) 1개를 요구한다
                     recipe.AddIngredient(
                          calamity.Find<ModItem>("UnholyEssence").Type, 10);
@@ -171,6 +169,7 @@ namespace CAmod.Items
                         continue;
                     HashSet<int> seen = new HashSet<int>();
                     int count = 0;
+                    float heatDps = 0f;
 
                     for (int i = 0; i < target.buffType.Length; i++)
                     {
@@ -181,9 +180,13 @@ namespace CAmod.Items
 
                         var data = CalamityBuffSets.DebuffDataset[buff];
                         if (data != null && data.HeatDebuffScaling > 0f)
+                        {
                             count++;
+                            heatDps += Math.Max(0f, data.EnemyLostRegen) * .5f;
+                        }
                     }
 
+                    mp.ObservedHeatDebuffDps = Math.Max(mp.ObservedHeatDebuffDps, heatDps);
                     if (count > maxbuffCount)
                         maxbuffCount = count;
                 }

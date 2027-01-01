@@ -116,30 +116,5 @@ namespace CAmod.Items
 
         }
 
-        public override void AddRecipes()
-        {
-            try
-            {
-                if (!ModLoader.TryGetMod("CalamityMod", out Mod calamity))
-                    return;
-
-                Recipe recipe = CreateRecipe();
-
-                recipe.AddIngredient(
-                    ModContent.ItemType<Materials.AncientEmblem>(), 1);
-
-                recipe.AddIngredient(
-                    calamity.Find<ModItem>("StrangeOrb").Type, 1);
-
-                recipe.AddIngredient(
-                    calamity.Find<ModItem>("PlantyMush").Type, 15);
-
-                recipe.AddTile(TileID.DemonAltar);
-                recipe.Register();
-            }
-            catch
-            {
-            }
-        }
     }
 }

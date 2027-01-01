@@ -63,6 +63,59 @@ namespace CAmod.Particles
             }
             visibleUntil = Math.Max(visibleUntil, Main.GameUpdateCount + (ulong)lifeMax + 2);
         }
+        public static void EmitHolyAsteroidExplosion(Projectile projectile)
+        {
+            if (Main.dedServ || Buffer == null) return;
+            FlushClear();
+
+            var settings = Main.player[projectile.owner].GetModPlayer<global::CAmod.Players.HolyAsteroidPlayer>();
+            bool small = projectile.ai[2] != 0f;
+            float sizeMin = Safe((small ? settings.HolyAsteroidSmallParticleSize : settings.HolyAsteroidParticleSize), 8, 1, 200);
+            float sizeMax = Safe((small ? settings.HolyAsteroidSmallParticleSize : settings.HolyAsteroidParticleSize), 8, sizeMin, 200);
+            int lifeMin = Math.Clamp((small ? settings.HolyAsteroidSmallParticleLifetime : settings.HolyAsteroidParticleLifetime), 1, 300);
+            int lifeMax = Math.Clamp((small ? settings.HolyAsteroidSmallParticleLifetime : settings.HolyAsteroidParticleLifetime), lifeMin, 300);
+            // Same contour density for all scales; the configured count is for the large astroid.
+            float largeScale = Safe(settings.HolyAsteroidLargeScale, 1, .05f, 5);
+            int count = Math.Clamp(small ? settings.HolyAsteroidSmallParticleCount : settings.HolyAsteroidParticleCount, 4, 2000);
+            float radius = Safe(small ? settings.HolyAsteroidSmallRadius : settings.HolyAsteroidRadius, 80, 1, 2000) * projectile.scale;
+            for (int i = 0; i < count; i++)
+            {
+                float angle = MathHelper.TwoPi * i / count;
+                float c = MathF.Cos(angle), sn = MathF.Sin(angle);
+                Vector2 offset = new Vector2(c*c*c, sn*sn*sn).RotatedBy(small ? settings.HolyAsteroidSmallRotation : settings.HolyAsteroidRotation) * radius;
+                // All particles begin at the same point. Their displacement follows cos^3/sin^3.
+                Vector2 position = projectile.Center;
+                float damping = Safe((small ? settings.HolyAsteroidSmallParticleDamping : settings.HolyAsteroidParticleDamping), .94f, 0, 1);
+                // Behavior moves first, then damps. Normalize the geometric sum so radius
+                // is the final axis extent, rather than an initial spawn radius.
+                float travel = damping >= .99999f ? lifeMax : (1f - MathF.Pow(damping, lifeMax)) / (1f - damping);
+                Vector2 velocity = offset / Math.Max(.0001f, travel);
+                Buffer.Create(new ParticleInfo(new NVector2(position.X, position.Y),
+                    new NVector2(velocity.X, velocity.Y), MathF.Atan2(velocity.Y, velocity.X),
+                    new NVector2(Main.rand.NextFloat(sizeMin, sizeMax)), Color.White,
+                    Main.rand.Next(lifeMin, lifeMax + 1),
+                    Safe((small ? settings.HolyAsteroidSmallParticleShrinkPower : settings.HolyAsteroidParticleShrinkPower), 1, .01f, 10),
+                    Safe((small ? settings.HolyAsteroidSmallParticleOpacity : settings.HolyAsteroidParticleOpacity), 1, 0, 1),
+                    Safe((small ? settings.HolyAsteroidSmallParticleFadePower : settings.HolyAsteroidParticleFadePower), 1, .01f, 10),
+                    Safe((small ? settings.HolyAsteroidSmallParticleDamping : settings.HolyAsteroidParticleDamping), .94f, 0, 1),
+                    Safe((small ? settings.HolyAsteroidSmallParticleStretch : settings.HolyAsteroidParticleStretch), .25f, 0, 10),
+                    Safe((small ? settings.HolyAsteroidSmallParticleStretchMax : (small ? settings.HolyAsteroidSmallParticleStretchMax : settings.HolyAsteroidParticleStretchMax)), 3, 1, 20)));
+            }
+            visibleUntil = Math.Max(visibleUntil, Main.GameUpdateCount + (ulong)lifeMax + 2);
+        }
+        public static void EmitHolyRandom(Projectile projectile)
+        {
+            if (Main.dedServ || Buffer == null) return;
+            var s = Main.player[projectile.owner].GetModPlayer<global::CAmod.Players.HolyAsteroidPlayer>();
+            int life = Math.Clamp(s.HolyAsteroidRandomLifetime, 1, 300);
+            for (int i=0;i<Math.Clamp(s.HolyAsteroidRandomCount,0,2000);i++) {
+                Vector2 v = Main.rand.NextFloat(MathHelper.TwoPi).ToRotationVector2() * Main.rand.NextFloat(Safe(s.HolyAsteroidRandomSpeedMin,1,0,100),Safe(s.HolyAsteroidRandomSpeedMax,5,Safe(s.HolyAsteroidRandomSpeedMin,1,0,100),100));
+                Buffer.Create(new ParticleInfo(new NVector2(projectile.Center.X,projectile.Center.Y),new NVector2(v.X,v.Y),v.ToRotation(),
+                    new NVector2(Main.rand.NextFloat(Safe(s.HolyAsteroidRandomSizeMin,3,1,200),Safe(s.HolyAsteroidRandomSizeMax,8,Safe(s.HolyAsteroidRandomSizeMin,3,1,200),200))),Color.White,life,
+                    Safe(s.HolyAsteroidRandomShrinkPower,1,.01f,10),Safe(s.HolyAsteroidRandomOpacity,1,0,1),Safe(s.HolyAsteroidRandomFadePower,1,.01f,10),Safe(s.HolyAsteroidRandomDamping,.94f,0,1),Safe(s.HolyAsteroidRandomStretch,1,0,10),Safe(s.HolyAsteroidRandomStretchMax,3,1,20)));
+            }
+            KeepVisible(life);
+        }
         internal static float ExpireScale(Projectile projectile)
         {
             int ticks = Math.Clamp(PrometheusSettings
@@ -111,7 +164,7 @@ namespace CAmod.Particles
             info.Time--;
         }
     }
-    public sealed class PrometheusMetaball : Metaball
+    public class PrometheusMetaball : Metaball
     {
         private Asset<Texture2D> layer;
         private Asset<Texture2D> nightLayer;

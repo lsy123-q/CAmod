@@ -81,6 +81,7 @@ namespace CAmod.Systems
 
         private static void CaptureHit(ref NPC.HitModifiers modifiers, float baseDamage, bool damageVariation)
         {
+            GodSlayerScorchPlayer.Capture(ref modifiers, baseDamage);
             bool unlimited = pendingHit, adrenaline = pendingAdrenaline;
             pendingHit = pendingAdrenaline = false;
             if (!unlimited && !adrenaline) return;

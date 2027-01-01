@@ -32,7 +32,7 @@ namespace CAmod.Items
             return true;
         }
         public override void AddRecipes()
-            => CreateRecipe().AddIngredient<Materials.AncientEmblem>()
+            => CreateRecipe()
                 .AddIngredient<CalamityMod.Items.Materials.CryonicBar>(45)
                 .AddIngredient<CalamityMod.Items.Materials.EssenceofEleum>(10)
                 .AddTile(TileID.DemonAltar).Register();

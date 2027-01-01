@@ -12,11 +12,14 @@ Items: {
 		DisplayName: Spell Scorch: Brimstone Flames
 		Tooltip:
 			'''
-			5% increased magic damage and +5% magic critical strike chance
-			Magic projectiles inflict Brimstone Flames for 5 seconds on hit
+			+5% magic critical strike chance
+			Shape eruption attacks inflict Brimstone Flames for 5 seconds on hit
+			Magic projectile hits have a 5% chance to bloom a flower dealing 2 times the triggering damage before defense and damage reduction
+			2 second cooldown; successful procs during cooldown add their damage to the next activation
 			Halves the damage over time of Brimstone Flames inflicted on you
 			Stat bonuses do not stack with other Spell Scorch accessories; only the highest bonus applies
 
+				Spell Scorch accessories cannot be equipped together
 			'''
 	}
 
@@ -24,11 +27,14 @@ Items: {
 		DisplayName: Spell Scorch: Holy Flames
 		Tooltip:
 			'''
-			10% increased magic damage and +5% magic critical strike chance
-			Magic projectiles inflict Holy Flames for 5 seconds on hit
+			5% increased magic damage and +5% magic critical strike chance
+			Shape eruption attacks inflict Holy Flames for 5 seconds on hit
+			Magic projectile hits have a 2% chance to release astroid shapes dealing 5 times the triggering damage before defense and damage reduction once per enemy
+			2 second cooldown; successful procs during cooldown add their damage to the next activation
 			Halves the damage over time of Holy Flames inflicted on you
 			Stat bonuses do not stack with other Spell Scorch accessories; only the highest bonus applies
 
+				Spell Scorch accessories cannot be equipped together
 			'''
 	}
 
@@ -36,11 +42,13 @@ Items: {
 		DisplayName: Spell Scorch: God Slayer Inferno
 		Tooltip:
 			'''
-			15% increased magic damage and +5% magic critical strike chance
-			Magic projectiles inflict God Slayer Inferno for 5 seconds on hit
+			Magic projectile hits have a 10% chance to unleash a God Slayer slash using the triggering hit damage before defense and damage reduction; the slash ignores defense but applies damage reduction normally
+			5% increased magic damage and +5% magic critical strike chance
+			Shape eruption attacks inflict God Slayer Inferno for 5 seconds on hit
 			Halves the damage over time of God Slayer Inferno inflicted on you
 			Stat bonuses do not stack with other Spell Scorch accessories; only the highest bonus applies
 
+				Spell Scorch accessories cannot be equipped together
 			'''
 	}
 
@@ -48,11 +56,12 @@ Items: {
 		DisplayName: Spell Scorch: Dragonfire
 		Tooltip:
 			'''
-			15% increased magic damage and +5% magic critical strike chance
-			Magic projectiles inflict Dragonfire for 5 seconds on hit
+			5% increased magic damage and +5% magic critical strike chance
+			Shape eruption attacks inflict Dragonfire for 5 seconds on hit
 			Halves the damage over time of Dragonfire inflicted on you
 			Stat bonuses do not stack with other Spell Scorch accessories; only the highest bonus applies
 
+				Spell Scorch accessories cannot be equipped together
 			'''
 	}
 
@@ -88,7 +97,7 @@ Items: {
 			'''
 			Arcane accessory
 			15% increased magic damage, +5% magic critical strike chance and 15% increased movement speed
-			Magic projectiles inflict God Slayer Inferno for 3 seconds on hit
+			Shape eruption attacks inflict God Slayer Inferno for 3 seconds on hit
 			Press [KEY] to enter another dimension for 5 seconds and become immune to all attacks
 			You cannot attack or dash while in another dimension
 			Press [KEY] again to return early
@@ -116,22 +125,13 @@ Items: {
 			'''
 	}
 
-	AncientEmblem: {
-		DisplayName: Ancient Emblem
-		Tooltip:
-			'''
-			Remnants of ancient magic
-			Crafting material for arcane accessories
-			'''
-	}
-
 	LeafShield: {
 		Tooltip:
 			'''
 			{2:0.#}% increased magic damage
 			{3:0.#}% increased magic critical strike chance
 			+{8} maximum mana
-			Magic projectiles inflict Dryad's Bane for 3 seconds
+			Shape eruption attacks inflict Dryad's Bane for 3 seconds
 			Press [{0}] to use the Dryad NPC's Leaf Shield
 			Automatically uses Leaf Shield when needed while accessory visibility is enabled
 			Your vitality grows stronger with each new boss defeated
@@ -189,7 +189,7 @@ Items: {
 			Magic projectiles brand enemies with a stacking Flame Sigil on hit
 			Flame Sigil power scales with magic damage and magic critical strike chance, ignoring debuff immunity
 			Increases maximum mana by 50
-			Each burning debuff on a branded enemy increases Flame Sigil damage by 15%
+			Burning debuff base DPS increases Flame Sigil damage with diminishing returns, approaching +100%
 			Current maximum Sigil damage: [fire]
 			Current bonus: +[damage]% Flame Sigil damage
 			Unequipping this accessory immediately removes all of your Flame Sigils
@@ -205,19 +205,6 @@ Items: {
 	UltraCosmicDivide: {
 		Tooltip: ""
 		DisplayName: Ultra Cosmic Divide
-	}
-
-	WorldBurner: {
-		DisplayName: World Burner
-		Tooltip:
-			'''
-			Increases maximum mana by 50
-			15% increased magic damage and +5% magic critical strike chance
-			Magic projectiles inflict Brimstone Flames, Holy Flames, God Slayer Inferno and Dragonfire for 5 seconds on hit
-			Stat bonuses do not stack with Spell Scorch accessories
-			Prevents up to 20 damage per second from burning debuffs, including Mana Burn
-			Any burning damage beyond the limit is taken normally
-			'''
 	}
 
 	Aureola: {
@@ -243,6 +230,11 @@ Items: {
 			While recharging, natural life regeneration is increased by 75% and natural recovery accelerates twice as quickly
 			Life regeneration increases based on missing life
 			'''
+	}
+
+	ExoVortex: {
+		DisplayName: Exo Vortex
+		Tooltip: ""
 	}
 }
 
@@ -321,6 +313,10 @@ Projectiles: {
 	PrometheusHoldout.DisplayName: Prometheus Holdout
 	YharonFireBeamTest.DisplayName: Yharon Fire Beam Test
 	LazharHoldout.DisplayName: Lazhar Holdout
+	HolyScorchAsteroid.DisplayName: Holy Scorch Asteroid
+	GodSlayerScorchSlash.DisplayName: God Slayer Scorch Slash
+	ExoVortexHoldout.DisplayName: Exo Vortex Holdout
+	DragonFireScorchClaw.DisplayName: Dragon Fire Scorch Claw
 }
 
 Configs: {
@@ -503,6 +499,8 @@ NPCs: {
 
 UI: {
 	Unbound: Unbound
-	BossSummary: Boss fight: {0} | Pyromancer brand damage: {1:N0} | Unlimited follow-up damage: {2:N0} | Adrenaline bonus damage: {3:N0} | Brimstone Flower bloom damage: {4:N0}
+	BossSummary: Boss fight: {0} | Pyromancer brand damage: {1:N0} | Unlimited follow-up damage: {2:N0} | Adrenaline bonus damage: {3:N0} | Brimstone Flower bloom damage: {4:N0} | Holy Flames explosion damage: {5:N0} | God Slayer slash damage: {6:N0} | Dragonfire claw damage: {7:N0}
 	LeafTitle: Leaf Shield
 }
+
+Tiles.LeafShieldChest.MapEntry: Silva's Legacy

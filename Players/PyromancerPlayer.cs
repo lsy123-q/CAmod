@@ -13,6 +13,23 @@ namespace CAmod.Players
         private bool wasConduitEquipped;
 
         public int TargetDebuffsApplied = 0;
+        public float BrandDebuffAmplificationCap = 1f;
+        public float BrandDebuffDpsOffset = 480f;
+        public float CurrentHeatDebuffDps;
+        public float ObservedHeatDebuffDps;
+        public int BrandDebuffDecayTicks = 300;
+        private float decayStartDps, decayTargetDps;
+        private int decayElapsed;
+
+        public float BrandDebuffAmplification
+        {
+            get
+            {
+                float d = System.Math.Max(0f, CurrentHeatDebuffDps);
+                float k = System.Math.Max(.001f, BrandDebuffDpsOffset);
+                return System.Math.Max(0f, BrandDebuffAmplificationCap) * (d / (d + k));
+            }
+        }
 
         public float CurrentBuffCount = 0;
 
@@ -37,10 +54,34 @@ namespace CAmod.Players
         public override void ResetEffects()
         {
             HasConduitEquipped = false;
+            ObservedHeatDebuffDps = 0f;
         }
 
         public override void PostUpdateEquips()
         {
+            float targetDps = HasConduitEquipped ? System.Math.Max(0f, ObservedHeatDebuffDps) : 0f;
+            if (!HasConduitEquipped || Player.dead)
+            {
+                CurrentHeatDebuffDps = decayStartDps = decayTargetDps = 0f;
+                decayElapsed = 0;
+            }
+            else if (targetDps >= CurrentHeatDebuffDps)
+            {
+                CurrentHeatDebuffDps = decayStartDps = decayTargetDps = targetDps;
+                decayElapsed = 0;
+            }
+            else
+            {
+                if (System.Math.Abs(targetDps - decayTargetDps) > .001f)
+                {
+                    decayStartDps = CurrentHeatDebuffDps;
+                    decayTargetDps = targetDps;
+                    decayElapsed = 0;
+                }
+                int duration = System.Math.Clamp(BrandDebuffDecayTicks, 1, 36000);
+                decayElapsed = System.Math.Min(duration, decayElapsed + 1);
+                CurrentHeatDebuffDps = MathHelper.Lerp(decayStartDps, decayTargetDps, decayElapsed / (float)duration);
+            }
             // Equipment flags are finalized here; ResetEffects alone cannot detect removal.
             if (wasConduitEquipped && !HasConduitEquipped && Player.whoAmI == Main.myPlayer)
                 global::CAmod.Globals.PyromancerBrandGlobalNPC.ClearOwnerBrands(Player.whoAmI, sync: true);

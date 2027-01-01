@@ -16,7 +16,7 @@ namespace CAmod.Players
         private int fightTimer = 0;
         private long pyromancerDamage;
         private long unlimitedDamage, adrenalineDamage;
-        private long brimstoneFlowerDamage;
+        private long brimstoneFlowerDamage, holyExplosionDamage, godSlayerSlashDamage, dragonFireDamage;
         private int adrenalineHitTarget = -1, adrenalineHitDamage;
         private static readonly float TrueMeleeFactor = (float)typeof(CalamityMod.Balancing.BalancingConstants)
             .GetField("TrueMeleeRipperReductionFactor", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
@@ -42,7 +42,14 @@ namespace CAmod.Players
             adrenalineHitTarget = -1; adrenalineHitDamage = 0;
         }
         public override void OnHitNPCWithItem(Item item, NPC target, NPC.HitInfo hit, int damageDone) => RecordAdrenaline(target, damageDone);
-        public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone) => RecordAdrenaline(target, damageDone);
+        public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            RecordAdrenaline(target, damageDone);
+            if (!inBossFight || Player.whoAmI != Main.myPlayer || proj.owner != Player.whoAmI || damageDone <= 0) return;
+            if (proj.type == ModContent.ProjectileType<Projectiles.HolyScorchAsteroid>()) holyExplosionDamage += damageDone;
+            else if (proj.type == ModContent.ProjectileType<Projectiles.GodSlayerScorchSlash>()) godSlayerSlashDamage += damageDone;
+            else if (proj.type == ModContent.ProjectileType<Projectiles.DragonFireScorchClaw>()) dragonFireDamage += damageDone;
+        }
 
         public void RecordUnlimitedDamage(int damage)
         {
@@ -93,7 +100,7 @@ namespace CAmod.Players
                     inBossFight = true;
                     fightTimer = 0;
                     pyromancerDamage = 0;
-                    brimstoneFlowerDamage = 0;
+                    brimstoneFlowerDamage = holyExplosionDamage = godSlayerSlashDamage = dragonFireDamage = 0;
                     unlimitedDamage = 0; adrenalineDamage = 0; adrenalineHitTarget = -1; adrenalineHitDamage = 0;
                     lastBossCount = bossCount;
                 }
@@ -117,12 +124,12 @@ namespace CAmod.Players
 
                     if (Main.netMode != 2) // 서버에서는 로컬 채팅 출력 안 한다
                     {
-                        Main.NewText(Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.BossSummary", timeText, pyromancerDamage, unlimitedDamage, adrenalineDamage, brimstoneFlowerDamage), 255, 200, 80); // 교전시간을 출력한다
+                        Main.NewText(Terraria.Localization.Language.GetTextValue("Mods.CAmod.UI.BossSummary", timeText, pyromancerDamage, unlimitedDamage, adrenalineDamage, brimstoneFlowerDamage, holyExplosionDamage, godSlayerSlashDamage, dragonFireDamage), 255, 200, 80); // 교전시간을 출력한다
                     }
 
                     fightTimer = 0;
                     pyromancerDamage = 0;
-                    brimstoneFlowerDamage = 0;
+                    brimstoneFlowerDamage = holyExplosionDamage = godSlayerSlashDamage = dragonFireDamage = 0;
                     unlimitedDamage = 0; adrenalineDamage = 0; adrenalineHitTarget = -1; adrenalineHitDamage = 0;
                     lastBossCount = 0;
                 }

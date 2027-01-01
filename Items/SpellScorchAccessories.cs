@@ -13,6 +13,9 @@ namespace CAmod.Items
         protected abstract SpellScorchFlames Flame { get; }
         protected abstract int Rarity { get; }
 
+        public override bool CanAccessoryBeEquippedWith(Item equippedItem, Item incomingItem, Player player)
+            => !(equippedItem.ModItem is SpellScorchAccessory && incomingItem.ModItem is SpellScorchAccessory);
+
         public override void SetDefaults()
         {
             Item.width = 28;
@@ -40,6 +43,11 @@ namespace CAmod.Items
         public override string Texture => "CAmod/Items/SpellScorch1";
         protected override SpellScorchFlames Flame => SpellScorchFlames.Brimstone;
         protected override int Rarity => ItemRarityID.Pink;
+        public override void UpdateAccessory(Player player, bool hideVisual)
+        {
+            base.UpdateAccessory(player, hideVisual);
+            player.GetModPlayer<BrimstoneFlowerAccessoryPlayer>().Equipped = true;
+        }
     }
 
     public class SpellScorchHoly : SpellScorchAccessory
@@ -47,6 +55,11 @@ namespace CAmod.Items
         public override string Texture => "CAmod/Items/SpellScorch2";
         protected override SpellScorchFlames Flame => SpellScorchFlames.Holy;
         protected override int Rarity => ModContent.RarityType<CalamityMod.Rarities.Turquoise>();
+        public override void UpdateAccessory(Player player, bool hideVisual)
+        {
+            base.UpdateAccessory(player, hideVisual);
+            player.GetModPlayer<HolyAsteroidPlayer>().Equipped = true;
+        }
     }
 
     public class SpellScorchGodSlayer : SpellScorchAccessory

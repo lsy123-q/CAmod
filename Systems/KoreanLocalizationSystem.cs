@@ -47,8 +47,6 @@ namespace CAmod.Systems
                 original.Clear();
                 // Read English explicitly: the game's native culture may itself be Chinese.
                 ReadFile("Localization/en-US_Mods.CAmod.hjson", "Mods.CAmod", original);
-                ReadFile("Localization/en-US_Mods.CAmod.Items.BrimstoneFlowerAccessory.hjson",
-                    "Mods.CAmod.Items.BrimstoneFlowerAccessory", original);
                 ReadFile("Localization/en-US_InternalParticles.hjson", "", original);
                 ReadFile("Translations/ko-KR_Mods.CAmod.hjson", "Mods.CAmod", korean);
                 ReadFile("Localization/ko-KR_InternalParticles.hjson", "", korean);

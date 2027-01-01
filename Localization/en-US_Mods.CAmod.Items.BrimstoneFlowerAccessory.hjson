@@ -1,8 +1,0 @@
-DisplayName: Brimstone Flower
-Tooltip:
-	'''
-	+5% magic critical strike chance
-	Magic projectiles inflict Brimstone Flames for 5 seconds
-	Every 10,000 damage dealt by magic projectiles blooms a Brimstone Flower, dealing 1000 base damage to nearby enemies
-	This effect has a 2-second cooldown
-	'''

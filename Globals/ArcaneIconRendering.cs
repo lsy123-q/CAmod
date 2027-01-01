@@ -15,7 +15,7 @@ namespace CAmod.Globals
             or "LeafShield" or "Pyromancer" or "PhantomDragonLauncher";
 
         private static bool UsesArcaneRendering(Item item) => item.ModItem?.Mod.Name == "CAmod"
-            && (item.ModItem.Name == "AncientEmblem" || (item.accessory && IsArcaneName(item.ModItem.Name)));
+            && (item.accessory && IsArcaneName(item.ModItem.Name));
 
         public override void SetDefaults(Item item)
         {
@@ -29,7 +29,7 @@ namespace CAmod.Globals
         public static bool AppliesToTexture(string path) => path is "CAmod/Items/BloodMage"
             or "CAmod/Items/DimensionGate" or "CAmod/Items/LeafShield"
             or "CAmod/Items/Pyromancer"
-            or "CAmod/Items/Borderless" or "CAmod/Items/Materials/AncientEmblem";
+            or "CAmod/Items/Borderless";
 
         public override bool PreDrawInWorld(Item item, SpriteBatch spriteBatch, Color lightColor,
             Color alphaColor, ref float rotation, ref float scale, int whoAmI)
@@ -42,8 +42,7 @@ namespace CAmod.Globals
             Rectangle frame = Main.itemAnimations[item.type]?.GetFrame(texture) ?? texture.Bounds;
             // The 40x52 emblem uses the same 48x66 presentation bounds as the arcane accessories.
             Vector2 drawScale = new(scale);
-            if (item.ModItem.Name == "AncientEmblem")
-                drawScale *= new Vector2(48f / frame.Width, 66f / frame.Height);
+
             var state = new global::CAmod.Internal.ParticleLibrary.Core.SpriteBatchState(spriteBatch);
             if (state.BeginCalled) spriteBatch.End();
             try

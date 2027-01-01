@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using CAmod.Particles;
 using CAmod.Players;
 using Microsoft.Xna.Framework;
@@ -13,7 +13,7 @@ namespace CAmod.Projectiles
     {
         private float bloomRadius;
         private const int BloomGrowthTicks = 15;
-        private float CurrentBloomRadius => bloomRadius * Math.Clamp(Projectile.ai[0] / BloomGrowthTicks, 0f, 1f);
+        private float CurrentBloomRadius => bloomRadius * Math.Clamp(Projectile.ai[0] / 1f, 0f, 1f);
         private bool IsBloom => Projectile.ai[1] == 1f;
         public override string Texture => "Terraria/Images/Projectile_0";
         private static float Safe(float value, float fallback, float min, float max)
@@ -37,7 +37,7 @@ namespace CAmod.Projectiles
             Projectile.velocity = Projectile.velocity.SafeNormalize(Vector2.UnitX) * Safe(s.iiProjectileSpeed, 0f, 0f, 100f);
             if (IsBloom)
             {
-                Projectile.timeLeft = BloomGrowthTicks;
+                Projectile.timeLeft = 1;
                 Projectile.friendly = true;
                 Projectile.velocity = Vector2.Zero;
                 bloomRadius = Safe(s.iiRadius, 48f, 0f, 2000f) * Math.Max(1f, Safe(s.iiHypoScale, 1.1f, 0f, 10f));

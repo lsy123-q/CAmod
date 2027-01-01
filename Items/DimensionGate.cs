@@ -96,8 +96,6 @@ namespace CAmod.Items
                 if (ModLoader.TryGetMod("CalamityMod", out Mod calamity))
                 {
                     Recipe recipe = CreateRecipe();
-
-                    recipe.AddIngredient(ModContent.ItemType<Materials.AncientEmblem>(), 1);
                     // 고대의 휘장(Ancient Emblem) 1개를 요구한다
                     recipe.AddIngredient(
                         calamity.Find<ModItem>("CosmiliteBar").Type, 10);

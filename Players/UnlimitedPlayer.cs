@@ -1,4 +1,4 @@
-﻿using Terraria.Audio;
+using Terraria.Audio;
 using ReLogic.Utilities;
 using CalamityMod.CalPlayer;
 using System;
@@ -371,8 +371,15 @@ namespace CAmod.Players
             => PrepareBonus(target, item.DamageType);
         public override void ModifyHitNPCWithProj(Projectile proj, NPC target, ref NPC.HitModifiers modifiers)
         {
-            if (proj.type != ModContent.ProjectileType<global::CAmod.Projectiles.UnlimitedBonusHit>())
-                PrepareBonus(target, proj.DamageType);
+            if (proj.type == ModContent.ProjectileType<global::CAmod.Projectiles.UnlimitedBonusHit>()
+                || proj.type == ModContent.ProjectileType<global::CAmod.Projectiles.BrimstoneFlower>()
+                || proj.type == ModContent.ProjectileType<global::CAmod.Projectiles.HolyScorchAsteroid>()
+                || proj.type == ModContent.ProjectileType<global::CAmod.Projectiles.GodSlayerScorchSlash>() || proj.type==ModContent.ProjectileType<global::CAmod.Projectiles.DragonFireScorchClaw>())
+            {
+                pendingTarget = -1; pendingDamage = 0;
+                return;
+            }
+            PrepareBonus(target, proj.DamageType);
         }
         private void PrepareBonus(NPC target, DamageClass damageClass)
         {

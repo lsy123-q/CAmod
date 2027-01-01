@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using Microsoft.Xna.Framework;
@@ -225,7 +225,7 @@ namespace CAmod.Globals
                 now = rawDamage;
                 // Amplify dealt brand damage after the stack cap; accumulation stays unchanged.
                 int heatCount = owner.GetModPlayer<PyromancerPlayer>().TargetDebuffsApplied;
-                rawDamage = Math.Max(1, (int)(rawDamage * (1d + BRAND_DAMAGE_PER_DEBUFF * heatCount) * .9d));
+                rawDamage = Math.Max(1, (int)(rawDamage * (1d + owner.GetModPlayer<PyromancerPlayer>().BrandDebuffAmplification) * .9d));
                 if (Owner != Main.myPlayer)
                     return true;
 

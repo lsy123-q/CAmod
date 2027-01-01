@@ -7,28 +7,28 @@ namespace CAmod.Players
     public sealed class BrimstoneFlowerAccessoryPlayer : ModPlayer
     {
         public bool Equipped;
-        public int CooldownTicks;
-        public long AccumulatedDamage;
-        public override void ResetEffects() => Equipped = false;
+        public float BrimstoneFlowerProcChance = .05f;
+        public float BrimstoneFlowerDamageMultiplier = 2f;
+        public int BrimstoneFlowerCooldownTicks = 120;
         public override void PostUpdate()
         {
-            if (CooldownTicks > 0) CooldownTicks--;
-            if (!Equipped || Player.dead) AccumulatedDamage = 0;
+            if (!Equipped || Player.dead) ScorchTargetCooldown.Clear(Player,0);
         }
+        public override void ResetEffects() => Equipped = false;
         public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone)
         {
-            if (!Equipped || !proj.CountsAsClass(DamageClass.Magic)) return;
-            target.AddBuff(ModContent.BuffType<CalamityMod.Buffs.DamageOverTime.BrimstoneFlames>(), 300);
+            if (!Equipped || proj.owner != Player.whoAmI || target.friendly || !proj.CountsAsClass(DamageClass.Magic)) return;
             if (damageDone <= 0 || Player.whoAmI != Main.myPlayer
-                || proj.type == ModContent.ProjectileType<Projectiles.BrimstoneFlower>()) return;
-            // Store at most one bloom, discarding damage beyond the threshold.
-            AccumulatedDamage = Math.Min(10000L, Math.Clamp(AccumulatedDamage, 0L, 10000L) + damageDone);
-            if (CooldownTicks > 0 || AccumulatedDamage < 10000) return;
-            AccumulatedDamage -= 10000;
-            CooldownTicks = 120;
+                || proj.type == ModContent.ProjectileType<Projectiles.BrimstoneFlower>()
+                || proj.type == ModContent.ProjectileType<Projectiles.HolyScorchAsteroid>()
+                || proj.type == ModContent.ProjectileType<Projectiles.GodSlayerScorchSlash>() || proj.type==ModContent.ProjectileType<Projectiles.DragonFireScorchClaw>()
+                || proj.type == ModContent.ProjectileType<Projectiles.UnlimitedBonusHit>()) return;
+            if (Main.rand.NextFloat() >= Math.Clamp(BrimstoneFlowerProcChance, 0f, 1f)) return;
+        long procDamage = Player.GetModPlayer<GodSlayerScorchPlayer>().ProcDamage(BrimstoneFlowerDamageMultiplier,BrimstoneFlowerProcChance);
+        if(!ScorchTargetCooldown.TryProc(target,Player,0,BrimstoneFlowerCooldownTicks,(int)procDamage,out int totalDamage))return;
             Projectile.NewProjectile(Player.GetSource_OnHit(target), target.Center,
                 Microsoft.Xna.Framework.Vector2.Zero, ModContent.ProjectileType<Projectiles.BrimstoneFlower>(),
-                1000, 0f, Player.whoAmI, ai1: 1f);
+                totalDamage, 0f, Player.whoAmI, ai1: 1f, ai2: target.whoAmI);
         }
     }
 }

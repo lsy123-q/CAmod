@@ -15,7 +15,7 @@ namespace CAmod.Globals
             (ModContent.NPCType<CalamityMod.NPCs.Cryogen.Cryogen>(), ModContent.ItemType<CryogenBag>(), ModContent.ItemType<MagicAccelerator>()),
             (NPCID.QueenBee, ItemID.QueenBeeBossBag, ModContent.ItemType<HiveLauncher>()),
             (ModContent.NPCType<CalamityMod.NPCs.BrimstoneElemental.BrimstoneElemental>(), ModContent.ItemType<BrimstoneElementalBag>(), ModContent.ItemType<SpellScorchBrimstone>()),
-            (ModContent.NPCType<CalamityMod.NPCs.CalClone.CalamitasClone>(), ModContent.ItemType<CalamitasCloneBag>(), ModContent.ItemType<BrimstoneFlowerAccessory>()),
+            (ModContent.NPCType<CalamityMod.NPCs.CalClone.CalamitasClone>(), ModContent.ItemType<CalamitasCloneBag>(), ModContent.ItemType<SpellScorchBrimstone>()),
             (ModContent.NPCType<CalamityMod.NPCs.Providence.Providence>(), ModContent.ItemType<ProvidenceBag>(), ModContent.ItemType<SpellScorchHoly>()),
             (ModContent.NPCType<CalamityMod.NPCs.ProfanedGuardians.ProfanedGuardianCommander>(), 0, ModContent.ItemType<SpellScorchHoly>()),
             (ModContent.NPCType<CalamityMod.NPCs.DevourerofGods.DevourerofGodsHead>(), ModContent.ItemType<DevourerofGodsBag>(), ModContent.ItemType<SpellScorchGodSlayer>()),
