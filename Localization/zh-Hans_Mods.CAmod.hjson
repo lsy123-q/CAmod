@@ -1,12 +1,4 @@
 Items: {
-	MagicAccelerator: {
-		DisplayName: 魔法加速器
-		Tooltip:
-			'''
-			魔法伤害提高5%
-			魔法弹幕的移动速度提高50%
-			'''
-	}
 
 	SpellScorchBrimstone: {
 		DisplayName: 法术灼烧：硫磺火焰
@@ -73,17 +65,6 @@ Items: {
 			魔力波的触发概率随无限模式的持续时间增长；受伤后5秒内停止增长
 			无限模式持续30秒，每次肾上腺素升级额外延长5秒
 			同一时间只能装备一件奥术饰品
-			'''
-	}
-
-	HiveLauncher: {
-		DisplayName: 蜂巢发射器
-		Tooltip:
-			'''
-			每5秒储存1个蜂巢，最多储存5个
-			魔法攻击命中时连续发射蜂巢
-			每个蜂巢碰撞或被拦截后释放10只小蜜蜂，每只造成25点基础伤害
-			小蜜蜂可被敌方弹幕拦截
 			'''
 	}
 
@@ -198,11 +179,6 @@ Items: {
 		Tooltip: ""
 	}
 
-	UltraCosmicDivide: {
-		Tooltip: ""
-		DisplayName: 超星河断界
-	}
-
 	Aureola: {
 		DisplayName: 光轮
 		Tooltip:
@@ -263,11 +239,6 @@ Buffs: {
 		DisplayName: 魔力过热
 		Description: 你的魔力已过热
 	}
-
-	CosmicDivideCooltime: {
-		DisplayName: 星河断界冷却
-		Description: 星河断界正在充能
-	}
 }
 
 Projectiles: {
@@ -294,10 +265,6 @@ Projectiles: {
 	FlameEcho_ChainNode.DisplayName: 焰之回响连锁节点
 	FuckYou.DisplayName: 追踪魔法弹
 	RuneBoltProj.DisplayName: 符文弹
-	UltraCosmicBeam.DisplayName: 超星河光束
-	CosmicAttack.DisplayName: 星河攻击
-	UltraCosmicDoGBeam.DisplayName: 超星河噬神光束
-	CosmicAttackHitbox.DisplayName: 星河攻击判定
 	ExoProj.DisplayName: 星流弹幕
 	MaskingProjectile.DisplayName: 遮罩弹幕
 	RabbitDamageProjectile.DisplayName: 兔子伤害判定

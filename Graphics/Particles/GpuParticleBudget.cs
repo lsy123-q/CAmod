@@ -9,6 +9,7 @@ internal static class GpuParticleBudget
  {
   lock(gate){int limit=Math.Clamp(configuredLimit,0,250000);if(active>=limit)return false;active++;return true;}
  }
- internal static void Release(){lock(gate)active=Math.Max(0,active-1);}
+ internal static void Release()=>Release(1);
+ internal static void Release(int count){lock(gate)active=Math.Max(0,active-Math.Max(0,count));}
  internal static void Reset(){lock(gate)active=0;}
 }

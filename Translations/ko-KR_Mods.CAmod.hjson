@@ -1,13 +1,5 @@
 {
 	"Items": {
-		"MagicAccelerator": {
-			"DisplayName": "마법 가속기"
-			"Tooltip":
-				'''
-				마법 데미지 5% 증가
-				마법 투사체의 이동속도가 50% 증가합니다.
-				'''
-		}
 		"SpellScorchBrimstone": {
 			"DisplayName": "주문작열 : 유황불꽃"
 			"Tooltip":
@@ -67,16 +59,6 @@
 				아케인 장신구는 1개만 착용 할 수 있습니다.
 				'''
 		}
-		"HiveLauncher": {
-			"DisplayName": "벌집 발사기"
-			"Tooltip":
-				'''
-				5초마다 벌통 1개 충전, 최대 5개 저장
-				마법 공격 적중 시 벌통을 연속 발사합니다.
-				벌통이 충돌하거나 요격되면 각각 25의 기본 피해를 주는 소형 벌 10마리를 방출합니다.
-				소형 벌은 적 투사체에 요격당할 수 있습니다.
-				'''
-		}
 		"DimensionGate": {
 			"DisplayName": "디멘션 게이트"
 			"Tooltip":
@@ -116,6 +98,7 @@
 		"LeafShield": {
 			"Tooltip":
 				'''
+			아케인 장신구
 				아케인 장신구
 				마법 피해 {2:0.#}% 증가
 				마법 크리티컬 {3:0.#}% 증가
@@ -185,10 +168,6 @@
 			"DisplayName": "라자르"
 			"Tooltip": ""
 		}
-		"UltraCosmicDivide": {
-			"Tooltip": ""
-			"DisplayName": "초 은하 절단기"
-		}
 
 		"Aureola": {
 			"Tooltip":
@@ -238,10 +217,6 @@
 			"DisplayName": "마나 과열"
 			"Description": "마나가 과열되었습니다."
 		}
-		"CosmicDivideCooltime": {
-			"DisplayName": "우주 분열 재사용 대기"
-			"Description": "우주 분열이 재충전 중입니다."
-		}
 	}
 	"Projectiles": {
 		"FlameEcho_Controller.DisplayName": "화염 메아리"
@@ -265,10 +240,6 @@
 		"FlameEcho_ChainNode.DisplayName": "화염 메아리 전이"
 		"FuckYou.DisplayName": "추적 마법탄"
 		"RuneBoltProj.DisplayName": "룬 볼트"
-		"UltraCosmicBeam.DisplayName": "초우주 광선"
-		"CosmicAttack.DisplayName": "우주 공격"
-		"UltraCosmicDoGBeam.DisplayName": "초우주 포식자 광선"
-		"CosmicAttackHitbox.DisplayName": "우주 공격 타격"
 		"ExoProj.DisplayName": "엑소 투사체"
 		"MaskingProjectile.DisplayName": "마스크 투사체"
 		"RabbitDamageProjectile.DisplayName": "토끼 타격"

@@ -12,8 +12,6 @@ namespace CAmod.Globals
         // One table keeps normal boss loot and Expert/Master bag loot in sync.
         internal static (int Boss, int Bag, int Accessory)[] Entries => new[]
         {
-            (ModContent.NPCType<CalamityMod.NPCs.Cryogen.Cryogen>(), ModContent.ItemType<CryogenBag>(), ModContent.ItemType<MagicAccelerator>()),
-            (NPCID.QueenBee, ItemID.QueenBeeBossBag, ModContent.ItemType<HiveLauncher>()),
             (ModContent.NPCType<CalamityMod.NPCs.BrimstoneElemental.BrimstoneElemental>(), ModContent.ItemType<BrimstoneElementalBag>(), ModContent.ItemType<SpellScorchBrimstone>()),
             (ModContent.NPCType<CalamityMod.NPCs.CalClone.CalamitasClone>(), ModContent.ItemType<CalamitasCloneBag>(), ModContent.ItemType<SpellScorchBrimstone>()),
             (ModContent.NPCType<CalamityMod.NPCs.Providence.Providence>(), ModContent.ItemType<ProvidenceBag>(), ModContent.ItemType<SpellScorchHoly>()),

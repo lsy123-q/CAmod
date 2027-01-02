@@ -3,6 +3,8 @@ float4x4 Transform;
 float2 Offset;
 float4 Clock,Prefix,OwnerPosition,Orbit0,Orbit1,PreviousOrbit0,PreviousOrbit1;
 float BloodDuration,RateClock,GlobalStep,RateStep;
+float FireAlpha;
+float4 FireHot,FireWarm,FireFlame,FireSmoke,FireDim,FireEnd;
 texture RateHistory;
 sampler History:register(s0)=sampler_state{Texture=<RateHistory>;MinFilter=Point;MagFilter=Point;MipFilter=Point;AddressU=Clamp;AddressV=Clamp;};
 sampler Texture:register(s0);
@@ -12,14 +14,15 @@ struct Pixel{float4 Position:POSITION0;float2 UV:TEXCOORD0;float4 Color:TEXCOORD
 struct Value{float2 Pos,Velocity,Scale;float Rotation;float4 Color;};
 float4 quant(float4 c){return floor(saturate(c)*255+.0001)/255;}
 float smooth(float x){x=saturate(x);return x*x*(3-2*x);}
-float decay(float d,float n){return n<=0?1:pow(max(.000000001,d),n);}
+float decay(float d,float n){if(n<=0)return 1;float value=abs(d)==0?0:pow(abs(d),n);return d<0 && fmod(n,2)>.5?-value:value;}
 float geometric(float d,float n){return n<=0?0:abs(1-d)<.000001?n:(1-decay(d,n))/(1-d);}
-float2 orbit(float4 a,float4 b,float4 c,float progress,float rise)
+float2 orbitLimited(float4 a,float4 b,float4 c,float progress,float rise,float limit)
 {
  float turn=6.283185307*b.x*(1-pow(max(0,1-progress),max(.01,b.y)));
- float radius=a.w*exp(clamp(b.w*turn,-20,20)),angle=a.z+turn*c.x*c.y;
+ float radius=a.w*exp(clamp(b.w*turn,-limit,limit)),angle=a.z+turn*c.x*c.y;
  return float2(a.x+cos(angle)*radius,a.y-rise+sin(angle)*radius);
 }
+float2 orbit(float4 a,float4 b,float4 c,float progress,float rise){return orbitLimited(a,b,c,progress,rise,20);}
 float rateAt(float step)
 {
  float index=fmod(step,8192);return tex2Dlod(History,float4(float2(fmod(index,256)+.5,floor(index/256)+.5)/float2(256,32),0,0)).x;
@@ -34,30 +37,25 @@ float rateStepsBelow(Seed s,float fraction,float n)
 }
 float4 Palette(float progress)
 {
- float t=clamp((1-progress*progress*progress)*5-.5,0,4);
- float4 a,b;
- if(t<1){a=float4(255,255,182,255);b=float4(255,242,106,255);}
- else if(t<2){a=float4(255,242,106,255);b=float4(255,171,93,255);t-=1;}
- else if(t<3){a=float4(255,171,93,255);b=float4(220,220,220,255);t-=2;}
- else{a=float4(220,220,220,255);b=float4(55,55,55,255);t-=3;}
+ float t=clamp((1-progress*progress*progress)*5-.5,0,4);float4 a,b;
+ if(t<1){a=FireHot;b=FireWarm;}
+ else if(t<2){a=FireWarm;b=FireFlame;t-=1;}
+ else if(t<3){a=FireFlame;b=FireSmoke;t-=2;}
+ else{a=FireSmoke;b=FireEnd;t-=3;}
  return floor(lerp(a,b,t))/255;
 }
 float4 AdditivePalette(float r)
 {
- // Match CPU float branch boundaries despite hardware reciprocal approximation.
- if(abs(r-.93)<.0000005)r=.93;
- if(abs(r-.80)<.0000005)r=.80;
- if(abs(r-.60)<.0000005)r=.60;
- if(abs(r-.35)<.0000005)r=.35;
- float t;float3 a,b;
- if(r>.93){t=(r-.93)/.07;a=float3(255,255,182);b=float3(255,242,106);}
- else if(r>.8){t=(r-.8)/.13;a=float3(255,242,106);b=float3(255,171,93);}
- else if(r>.6){t=(r-.6)/.2;a=float3(220,220,220);b=75;}
- else if(r>.35){t=(r-.35)/.25;a=float3(220,220,220);b=55;}
- else return float4(55,55,55,255)/255;
- t=1-pow(max(0,1-t),85);return float4(floor(lerp(a,b,t)),255)/255;
+ if(abs(r-.93)<.0000005)r=.93;if(abs(r-.80)<.0000005)r=.80;
+ if(abs(r-.60)<.0000005)r=.60;if(abs(r-.35)<.0000005)r=.35;
+ float t;float4 a,b;
+ if(r>.93){t=(r-.93)/.07;a=FireHot;b=FireWarm;}
+ else if(r>.8){t=(r-.8)/.13;a=FireWarm;b=FireFlame;}
+ else if(r>.6){t=(r-.6)/.2;a=FireSmoke;b=FireDim;}
+ else if(r>.35){t=(r-.35)/.25;a=FireSmoke;b=FireEnd;}
+ else{t=0;a=FireEnd;b=FireEnd;}
+ t=1-pow(max(0,1-t),85);return floor(lerp(a,b,t))/255;
 }
-
 Value evaluate(Seed s,int kernel)
 {
  Value o;o.Pos=s.PV.xy;o.Velocity=s.PV.zw;o.Scale=s.SR.xy;o.Rotation=s.SR.z;o.Color=s.Color;
@@ -69,7 +67,7 @@ Value evaluate(Seed s,int kernel)
  {
   float inv=1/max(.00000000000000000001,s.Integral.x);
   o.Pos+=s.PV.zw*(Prefix.y-s.Integral.y)*inv;o.Velocity*=Prefix.x*inv;
-  o.Color=kernel==0?Palette(r):AdditivePalette(r);o.Color.a=r*r;
+  o.Color=kernel==0?Palette(r):AdditivePalette(r);o.Color.a*=r*r;
  }
  else if(kernel==2 || kernel==3 || kernel==4)
  {
@@ -137,8 +135,8 @@ Value evaluate(Seed s,int kernel)
   {
    float progress=saturate((elapsed+1)/duration),previous=saturate((elapsed-Clock.w+1)/duration);
    float4 settings=float4(b.y,b.z,c.x,b.w),angular=float4(b.x,d.x,0,0);
-   o.Pos=orbit(a,settings,angular,progress,c.x*n);
-   float2 last=n<1.5?s.PV.xy:orbit(a,settings,angular,previous,c.x*(n-1));o.Velocity=o.Pos-last;
+   o.Pos=orbitLimited(a,settings,angular,progress,c.x*n,10);
+   float2 last=n<1.5?s.PV.xy:orbitLimited(a,settings,angular,previous,c.x*(n-1),10);o.Velocity=o.Pos-last;
    o.Rotation=atan2(o.Velocity.y,o.Velocity.x);
    o.Scale*=float2(1+length(o.Velocity)*c.y,1)*lerp(1,c.z,progress);o.Color=quant(quant(min(1,progress/c.w))*r);
   }
@@ -174,7 +172,7 @@ Value evaluate(Seed s,int kernel)
 }
 Pixel vertex(Q q,Seed seed,int kernel)
 {
- Value v=evaluate(seed,kernel);Pixel o;o.UV=q.UV;o.Color=v.Color;
+ Value v=evaluate(seed,kernel);Pixel o;o.UV=q.UV;o.Color=v.Color;if(kernel<=1)o.Color.a*=FireAlpha;
  if(!any(v.Color)){o.Position=0;return o;}
  float cs=cos(v.Rotation),sn=sin(v.Rotation);float2 local=q.Position.xy*v.Scale;
  local=float2(local.x*cs-local.y*sn,local.x*sn+local.y*cs);
@@ -203,3 +201,4 @@ Pixel VSSpiral(Q q,Seed s){return vertex(q,s,11);}
 technique Spiral{pass SpiralPass{VertexShader=compile vs_3_0 VSSpiral();PixelShader=compile ps_3_0 shade();}}
 Pixel VSWarbanner(Q q,Seed s){return vertex(q,s,12);}
 technique Warbanner{pass WarbannerPass{VertexShader=compile vs_3_0 VSWarbanner();PixelShader=compile ps_3_0 shade();}}
+

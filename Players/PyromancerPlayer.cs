@@ -47,6 +47,22 @@ namespace CAmod.Players
 
         private int dustTimer = 0;
 
+        // -1 preserves automatic emission; nonnegative values specify the full-stack base count.
+        public int BrandParticleCount = 100;
+        // Final per-target, per-tick ceiling including velocity-only movement interpolation.
+        public int BrandInterpolationLimit = 100;
+        public float BrandParticleRiseSpeedMin = 0.5f;
+        public float BrandParticleRiseSpeedMax = 6f;
+        public float BrandParticleAlpha = 0.25f;
+        public Color BrandParticleInitialColor = Color.White;
+        public Color BrandParticleHotColor = new Color(255, 255, 182);
+        public Color BrandParticleWarmColor = new Color(255, 242, 106);
+        public Color BrandParticleFlameColor = new Color(255, 171, 93);
+        public Color BrandParticleSmokeColor = new Color(220, 220, 220);
+        public Color BrandParticleDimColor = new Color(75, 75, 75);
+        public Color BrandParticleEndColor = new Color(55, 55, 55);
+
+
         public bool visualEnabled = true;
 
         public int dustThisFrame = 0;

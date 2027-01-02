@@ -25,16 +25,7 @@ namespace CAmod
                 return;
             }
 
-            if (messageType == global::CAmod.Players.CreatureLauncherPlayer.TargetPacket)
-            {
-                global::CAmod.Players.CreatureLauncherPlayer.HandlePacket(reader, whoAmI);
-                return;
-            }
-            if (messageType == global::CAmod.NPCs.LauncherCreatureNPC.DeathPacket)
-            {
-                global::CAmod.NPCs.LauncherCreatureNPC.HandleDeathPacket(reader);
-                return;
-            }
+
             if (messageType == global::CAmod.Systems.PyromancerBrandSoundSystem.StrikePacket)
             {
                 global::CAmod.Systems.PyromancerBrandSoundSystem.HandlePacket(reader, whoAmI);

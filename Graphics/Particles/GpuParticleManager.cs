@@ -53,6 +53,7 @@ public sealed class GpuParticleManager:ModSystem
   return GpuParticleBudget.TryReserve(ModContent.GetInstance<Configs.GpuParticleConfig>().ParticleLimit);
  }
  internal static void Release()=>GpuParticleBudget.Release();
+ internal static void Release(int count)=>GpuParticleBudget.Release(count);
  internal static void Register(IGpuParticleBuffer buffer)=>buffers.Add(buffer);
  public static void RegisterUpdatable(IGpuUpdatable value){if(!Main.dedServ && !updates.Contains(value))updates.Add(value);}
  public static void UnregisterUpdatable(IGpuUpdatable value)=>updates.Remove(value);

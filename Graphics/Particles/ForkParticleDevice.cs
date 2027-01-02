@@ -7,6 +7,8 @@ internal sealed class ForkParticleDevice:IDisposable
 {
  private readonly GraphicsDevice device;
  private readonly Effect effect;
+ private FireParticlePalette lastFirePalette;
+ private bool firePaletteSet;
  private readonly VertexBuffer quad;
  private readonly IndexBuffer indices;
  private static readonly string[] Techniques={"Fire","AdditiveFire","Blood","Cosmic","Cosmic","FlameWard","Trail","BloodOrb","Unlimited","Cosmic","Brimstone","Spiral","Warbanner"};
@@ -18,7 +20,7 @@ internal sealed class ForkParticleDevice:IDisposable
   quad.SetData(new[]{new VertexPositionTexture(new(-.5f,-.5f,0),new(0,0)),new VertexPositionTexture(new(-.5f,.5f,0),new(0,1)),new VertexPositionTexture(new(.5f,-.5f,0),new(1,0)),new VertexPositionTexture(new(.5f,.5f,0),new(1,1))});
   indices=new IndexBuffer(device,IndexElementSize.SixteenBits,6,BufferUsage.WriteOnly);indices.SetData(new short[]{0,2,3,0,3,1});
  }
- internal void Render(ForkParticleChunk chunk,int kernel,GpuProfileFrame frame,Texture2D texture,BlendState blend,SamplerState sampler,Matrix transform,Vector2 offset,float rateClock=0,long step=0,Texture2D rateHistory=null)
+ internal void Render(ForkParticleChunk chunk,int kernel,GpuProfileFrame frame,Texture2D texture,BlendState blend,SamplerState sampler,Matrix transform,Vector2 offset,float rateClock=0,long step=0,Texture2D rateHistory=null,FireParticlePalette? firePalette=null)
  {
   if(chunk.Window.Count==0)return;
   if(chunk.Buffer==null || chunk.Buffer.IsDisposed || chunk.Buffer.IsContentLost)
@@ -32,6 +34,21 @@ internal sealed class ForkParticleDevice:IDisposable
    chunk.Window.Uploaded=chunk.Window.Count;UploadBytes+=count*ForkParticleSeed.Stride;
   }
   effect.CurrentTechnique=effect.Techniques[Techniques[kernel]];
+  if(kernel<=1)
+  {
+   var palette=firePalette??FireParticlePalette.Default;
+   if(!firePaletteSet || palette!=lastFirePalette)
+   {
+    effect.Parameters["FireHot"].SetValue(FireParticlePalette.Bytes(palette.Hot));
+    effect.Parameters["FireWarm"].SetValue(FireParticlePalette.Bytes(palette.Warm));
+    effect.Parameters["FireFlame"].SetValue(FireParticlePalette.Bytes(palette.Flame));
+    effect.Parameters["FireSmoke"].SetValue(FireParticlePalette.Bytes(palette.Smoke));
+    effect.Parameters["FireDim"].SetValue(FireParticlePalette.Bytes(palette.Dim));
+    effect.Parameters["FireEnd"].SetValue(FireParticlePalette.Bytes(palette.End));
+    effect.Parameters["FireAlpha"].SetValue(palette.Alpha);
+    lastFirePalette=palette;firePaletteSet=true;
+   }
+  }
   effect.Parameters["Transform"].SetValue(transform);effect.Parameters["Offset"].SetValue(offset);
   effect.Parameters["Clock"].SetValue(new Vector4(chunk.Steps,(float)chunk.Life,chunk.LastLifeStep,chunk.PreviousLifeStep));
   effect.Parameters["Prefix"].SetValue(new Vector4((float)chunk.Drag,(float)chunk.Travel,(float)chunk.Rise,(float)chunk.PreviousRise));

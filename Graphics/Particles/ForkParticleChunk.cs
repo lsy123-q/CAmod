@@ -13,11 +13,12 @@ internal sealed class ForkParticleChunk:IDisposable
  internal DynamicVertexBuffer Buffer;
  internal int Generation,Alive,Owner=-1,Steps,LastLifeStep,PreviousLifeStep;
  internal long RetireAfter;
+ internal double DeathClock;
  internal double Life,Drag=1,Travel,Rise,PreviousRise;
  internal Vector4 OwnerPosition,PreviousOwnerPosition,Orbit0,Orbit1,PreviousOrbit0,PreviousOrbit1;
  internal void Reset(long epoch,int owner)
  {
-  Window.Reset(epoch);Generation++;Alive=Steps=LastLifeStep=PreviousLifeStep=0;RetireAfter=long.MaxValue;
+  Window.Reset(epoch);Generation++;Alive=Steps=LastLifeStep=PreviousLifeStep=0;RetireAfter=long.MaxValue;DeathClock=0;
   Life=Travel=Rise=PreviousRise=0;Drag=1;Owner=owner;Array.Clear(Reported);
  }
  internal void Advance(int lifeStep,float motionRate)

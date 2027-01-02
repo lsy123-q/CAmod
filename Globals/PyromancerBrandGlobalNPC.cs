@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using Microsoft.Xna.Framework;
@@ -161,8 +161,8 @@ namespace CAmod.Globals
             private const int HoldDurationTicks = 5 * 60;
             private int timeLeft = HoldDurationTicks;
             private int tickTimer;
-            private Vector2? previousParticleCenter;
             private float particleDistanceRemainder;
+            private float particleEmissionRemainder;
             private int damagePerTick = BASE_TICK_DAMAGE;
             private int now;
             private float max;
@@ -208,8 +208,7 @@ namespace CAmod.Globals
                     EmitParticles(target);
                 else
                 {
-                    previousParticleCenter = null;
-                    particleDistanceRemainder = 0f;
+                    particleDistanceRemainder = particleEmissionRemainder = 0f;
                 }
 
                 tickTimer++;
@@ -259,15 +258,29 @@ namespace CAmod.Globals
                 int magicPowerValue1 = (int)Math.Round(
                     (magicAdd1 + genericAdd1) * TotalMagicCrit1 * 1000f);
                 float intensity = MathHelper.Clamp(damagePerTick / (float)magicPowerValue1, 0f, 1f);
-                int fireCount = 1 + (int)((target.width + target.height) / 10 * intensity / 2);
+                var visualSettings = owner1.GetModPlayer<PyromancerPlayer>();
+                int automaticCount = 1 + (int)((target.width + target.height) / 10 * intensity / 2);
                 const float particleSpacing = 2.5f;
                 Vector2 center = target.Center;
-                Vector2 previous = previousParticleCenter ?? center;
-                previousParticleCenter = center;
-                float totalDistance = Vector2.Distance(previous, center) + particleDistanceRemainder;
-                int movementCount = (int)(totalDistance / particleSpacing);
-                particleDistanceRemainder = totalDistance - movementCount * particleSpacing;
-                fireCount = Math.Min(100, Math.Max(fireCount, movementCount));
+                int placementLimit = Math.Clamp(visualSettings.BrandInterpolationLimit, 0, 250000);
+                Vector2 previous = ParticleInterpolation.FromVelocity(center, target.velocity, particleSpacing,
+                    placementLimit, ref particleDistanceRemainder, out int movementCount);
+                int fireCount;
+                if (visualSettings.BrandParticleCount < 0)
+                {
+                    particleEmissionRemainder = 0f;
+                    fireCount = Math.Min(placementLimit, Math.Max(automaticCount, movementCount));
+                }
+                else
+                {
+                    int fullStackCount = Math.Clamp(visualSettings.BrandParticleCount, 0, 250000);
+                    float stackFraction = float.IsFinite(intensity) ? intensity : 0f;
+                    // Interpolation must not bypass the stack-dependent density.
+                    float desiredCount = Math.Min(placementLimit, Math.Max(fullStackCount, movementCount) * stackFraction);
+                    particleEmissionRemainder += desiredCount;
+                    fireCount = (int)particleEmissionRemainder;
+                    particleEmissionRemainder -= fireCount;
+                }
     
                 float stackRatio = max > 0f
                     ? MathHelper.Clamp(damagePerTick / max, 0f, 1f)
@@ -288,7 +301,9 @@ namespace CAmod.Globals
                     Vector2 spawnPos = Vector2.Lerp(previous, center, (i + 1f) / fireCount) + offset;
                     Vector2 velocity = new Vector2(
                         Main.rand.NextFloat(-0.6f, 0.6f),
-                        Main.rand.NextFloat(-5.0f, -0.5f));
+                        -Main.rand.NextFloat(
+                            Math.Max(0f, Math.Min(visualSettings.BrandParticleRiseSpeedMin, visualSettings.BrandParticleRiseSpeedMax)),
+                            Math.Max(0f, Math.Max(visualSettings.BrandParticleRiseSpeedMin, visualSettings.BrandParticleRiseSpeedMax))));
                     float scaleValue = MathHelper.Clamp(
                         Main.rand.NextFloat(0.7f, 1.2f) * (0.7f + intensity * 0.6f)
                         * 0.3f * hitboxAverage, 25f, 40f);
@@ -297,8 +312,9 @@ namespace CAmod.Globals
                         new System.Numerics.Vector2(velocity.X, velocity.Y),
                         0f,
                         new System.Numerics.Vector2(scaleValue, scaleValue),
-                        Color.White,
-                        (int)MathF.Round(Main.rand.Next(40, 80) * MathHelper.Lerp(0.5f, 1f, stackRatio)));
+                        visualSettings.BrandParticleInitialColor,
+                        (int)MathF.Round(Main.rand.Next(40, 80) * MathHelper.Lerp(0.5f, 1f, stackRatio)),
+                        Owner, FireProfile.PaletteOwnerTag);
 
                     // The sampled radius is normalized to the actual elliptical spawn area.
                     // When the spawn area collapses to the center, all particles use the center odds.

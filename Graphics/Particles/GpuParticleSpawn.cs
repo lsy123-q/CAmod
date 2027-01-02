@@ -32,6 +32,7 @@ public abstract class GpuParticleProfile
  public abstract string Texture {get;}
  public virtual void Initialize(ref GpuParticleSpawn spawn){}
  public virtual void Expired(int owner){}
+ public virtual bool TracksExpiry=>false;
  public virtual int OwnerOf(GpuParticleSpawn spawn)=>-1;
  public virtual GpuProfileFrame Capture()=>new(false,1,1,1,1,false);
 }

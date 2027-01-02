@@ -1,12 +1,4 @@
 Items: {
-	MagicAccelerator: {
-		DisplayName: Magic Accelerator
-		Tooltip:
-			'''
-			5% increased magic damage
-			Increases magic projectile velocity by 50%
-			'''
-	}
 
 	SpellScorchBrimstone: {
 		DisplayName: Spell Scorch: Brimstone Flames
@@ -80,17 +72,6 @@ Items: {
 			'''
 	}
 
-	HiveLauncher: {
-		DisplayName: Hive Launcher
-		Tooltip:
-			'''
-			Charges one hive every 5 seconds, storing up to 5
-			Magic hits launch hives in succession
-			Each hive releases 10 small bees when it collides or is intercepted
-			Each bee deals 25 base damage and can be intercepted by enemy projectiles
-			'''
-	}
-
 	DimensionGate: {
 		DisplayName: Dimension Gate
 		Tooltip:
@@ -128,6 +109,7 @@ Items: {
 	LeafShield: {
 		Tooltip:
 			'''
+			Arcane accessory
 			{2:0.#}% increased magic damage
 			{3:0.#}% increased magic critical strike chance
 			+{8} maximum mana
@@ -202,11 +184,6 @@ Items: {
 		Tooltip: ""
 	}
 
-	UltraCosmicDivide: {
-		Tooltip: ""
-		DisplayName: Ultra Cosmic Divide
-	}
-
 	Aureola: {
 		DisplayName: Aureola
 		Tooltip:
@@ -267,11 +244,6 @@ Buffs: {
 		DisplayName: Mana Overheat
 		Description: Your mana is overheated.
 	}
-
-	CosmicDivideCooltime: {
-		DisplayName: Cosmic Divide Cooldown
-		Description: Cosmic Divide is recharging.
-	}
 }
 
 Projectiles: {
@@ -298,10 +270,6 @@ Projectiles: {
 	FlameEcho_ChainNode.DisplayName: Flame Echo Chain Node
 	FuckYou.DisplayName: Homing Magic Bolt
 	RuneBoltProj.DisplayName: Rune Bolt Proj
-	UltraCosmicBeam.DisplayName: Ultra Cosmic Beam
-	CosmicAttack.DisplayName: Cosmic Attack
-	UltraCosmicDoGBeam.DisplayName: Ultra Cosmic DoG Beam
-	CosmicAttackHitbox.DisplayName: Cosmic Attack Hitbox
 	ExoProj.DisplayName: Exo Proj
 	MaskingProjectile.DisplayName: Masking Projectile
 	RabbitDamageProjectile.DisplayName: Rabbit Damage Projectile

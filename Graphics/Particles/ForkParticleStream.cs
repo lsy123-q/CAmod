@@ -23,12 +23,13 @@ internal sealed class ForkParticleStream<TProfile>:IDisposable where TProfile:Gp
  private double lifeClock,rateClock;
  private GpuProfileFrame frame;
  internal bool HasChunks=>chunks.Count>0;
+ internal int ResidentChunkCount=>chunks.Count;
  internal ForkParticleStream(TProfile profile){this.profile=profile;if(profile.Kernel==12)rateSamples=new Vector4[8192];}
  internal static bool CanRender(GpuParticleSpawn spawn,int kernel)=>kernel!=9 && !(kernel==4 && spawn.Data.Length>1 && spawn.Data[1]==1);
  private static int LifeStep(int kernel,GpuProfileFrame frame)=>kernel==0 || kernel==1 || kernel==7 || kernel==8 || kernel==10 || kernel==11?frame.LifeSteps:1;
- private static bool CaptureOwner(ForkParticleChunk chunk)
+ private bool CaptureOwner(ForkParticleChunk chunk)
  {
-  if(chunk.Owner<0)return true;
+  if(profile.Kernel!=11 || chunk.Owner<0)return true;
   if(chunk.Owner>=Main.maxPlayers)return false;
   var player=Main.player[chunk.Owner];if(!player.active || player.dead)return false;
   chunk.PreviousOwnerPosition=chunk.OwnerPosition;chunk.PreviousOrbit0=chunk.Orbit0;chunk.PreviousOrbit1=chunk.Orbit1;
@@ -40,9 +41,9 @@ internal sealed class ForkParticleStream<TProfile>:IDisposable where TProfile:Gp
  }
  internal void Create(GpuParticleSpawn spawn)
  {
-  int owner=profile.Kernel==11?profile.OwnerOf(spawn):-1;
+  int owner=profile.Kernel==11 || profile.Kernel<=1?profile.OwnerOf(spawn):-1;
   open.TryGetValue(owner,out var chunk);
-  if(chunk==null || chunk.Window.Count>=ForkParticleChunk.Capacity || step-chunk.Window.Epoch>30 || chunk.Alive==0 && step>chunk.RetireAfter)
+  if(chunk==null || chunk.Window.Count>=ForkParticleChunk.Capacity || step-chunk.Window.Epoch>30 || profile.Kernel<=1 && chunk.Drag<.125 || chunk.Alive==0 && step>chunk.RetireAfter)
   {
    chunk=free.Count>0?free.Pop():new ForkParticleChunk();chunk.Reset(step,owner);CaptureOwner(chunk);
    chunks.Add(chunk);open[owner]=chunk;
@@ -52,7 +53,8 @@ internal sealed class ForkParticleStream<TProfile>:IDisposable where TProfile:Gp
   chunk.Owners[slot]=profile.OwnerOf(spawn);chunk.Reported[slot]=false;chunk.Alive++;
   chunk.Window.Append(step,spawn.Time);
   double death=profile.Kernel==12?rateClock+spawn.Duration-(spawn.Data.Length>4?spawn.Data[4]:0):lifeClock+spawn.Time;
-  deaths.Enqueue((chunk,slot,chunk.Generation),death);
+  chunk.DeathClock=Math.Max(chunk.DeathClock,death);
+  if(profile.TracksExpiry)deaths.Enqueue((chunk,slot,chunk.Generation),death);
  }
  private void Report(ForkParticleChunk chunk,int slot)
  {
@@ -63,7 +65,8 @@ internal sealed class ForkParticleStream<TProfile>:IDisposable where TProfile:Gp
  private void Retire(int index)
  {
   var chunk=chunks[index];
-  for(int i=0;i<chunk.Window.Count;i++){Report(chunk,i);GpuParticleManager.Release();}
+  if(profile.TracksExpiry)for(int i=0;i<chunk.Window.Count;i++)Report(chunk,i);
+  GpuParticleManager.Release(chunk.Window.Count);
   if(open.TryGetValue(chunk.Owner,out var current) && ReferenceEquals(current,chunk))open.Remove(chunk.Owner);
   chunks.RemoveAt(index);free.Push(chunk);
  }
@@ -82,8 +85,8 @@ internal sealed class ForkParticleStream<TProfile>:IDisposable where TProfile:Gp
   }
   for(int i=chunks.Count-1;i>=0;i--)
   {
-   var chunk=chunks[i];bool ownerDead=chunk.Owner>=0 && (chunk.Owner>=Main.maxPlayers || !Main.player[chunk.Owner].active || Main.player[chunk.Owner].dead);
-   if(ownerDead || chunk.Alive==0 && chunk.RetireAfter<step){Retire(i);continue;}
+   var chunk=chunks[i];bool ownerDead=profile.Kernel==11 && chunk.Owner>=0 && (chunk.Owner>=Main.maxPlayers || !Main.player[chunk.Owner].active || Main.player[chunk.Owner].dead);
+   if(ownerDead || (!profile.TracksExpiry?clock>chunk.DeathClock:chunk.Alive==0 && chunk.RetireAfter<step)){Retire(i);continue;}
    SubmitOriginalLights(chunk);
   }
  }
@@ -122,7 +125,18 @@ internal sealed class ForkParticleStream<TProfile>:IDisposable where TProfile:Gp
   {
    PrepareRateHistory(Main.graphics.GraphicsDevice);
    var device=GpuParticleManager.ForkDevice;
-   foreach(var chunk in chunks)device.Render(chunk,profile.Kernel,frame,texture,blend,sampler,transform,offset,(float)rateClock,step,rateHistory);
+   foreach(var chunk in chunks)
+   {
+    FireParticlePalette? palette=null;
+    if(profile.Kernel<=1 && chunk.Owner>=0 && chunk.Owner<Main.maxPlayers)
+    {
+     var v=Main.player[chunk.Owner].GetModPlayer<PyromancerPlayer>();
+     palette=new FireParticlePalette(v.BrandParticleHotColor,v.BrandParticleWarmColor,v.BrandParticleFlameColor,
+         v.BrandParticleSmokeColor,v.BrandParticleDimColor,v.BrandParticleEndColor,
+         float.IsFinite(v.BrandParticleAlpha)?Math.Clamp(v.BrandParticleAlpha,0f,1f):1f);
+    }
+    device.Render(chunk,profile.Kernel,frame,texture,blend,sampler,transform,offset,(float)rateClock,step,rateHistory,palette);
+   }
   });
  }
  internal void Clear()
